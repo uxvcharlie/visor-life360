@@ -9,3 +9,10 @@ class PruebasCliente(ConLifeFalsa):
     def test_yo(self):
         """Pide tu propia cuenta."""
         self.assertEqual(self.cliente.yo()["id"], "u-ana")
+
+    def test_circulos(self):
+        nombres = [c["name"] for c in self.cliente.circulos()]
+        self.assertEqual(nombres, ["Familia", "Amigos"])
+
+    def test_miembros(self):
+        self.assertEqual(len(self.cliente.miembros("c-familia")), 4)
