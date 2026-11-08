@@ -15,3 +15,12 @@ def correr(*argumentos):
     with contextlib.redirect_stdout(salida):
         codigo = cli.main(list(argumentos) + ["--puerto", "1"])
     return codigo, salida.getvalue()
+
+
+class PruebasComandos(ConConfig):
+    def test_token_bueno(self):
+        with mock.patch("getpass.getpass", return_value=f"LIFE360_AUTH_TOKEN={EJEMPLO}"):
+            codigo, texto = correr("token")
+        self.assertEqual(codigo, 0)
+        self.assertIn("[OK]", texto)
+        self.assertEqual(credencial.leer(), EJEMPLO)
