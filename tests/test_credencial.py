@@ -71,3 +71,9 @@ class PruebasGuardar(ConConfig):
         with self.assertRaises(credencial.TokenInvalido):
             credencial.guardar("una imagen o cualquier otra cosa")
         self.assertEqual(credencial.leer(), EJEMPLO)
+
+    def test_leer_sin_token(self):
+        """Sin token guardado, el error dice qué hacer."""
+        with self.assertRaises(credencial.TokenInvalido) as error:
+            credencial.leer()
+        self.assertIn("visor.py token", str(error.exception))
