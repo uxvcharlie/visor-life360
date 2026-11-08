@@ -16,3 +16,11 @@ class PruebasEspera(unittest.TestCase):
         """La espera nunca pasa del máximo de cada caso."""
         self.assertEqual(espera_tras_error(-1, 50), 300)
         self.assertEqual(espera_tras_error(429, 50), 1800)
+
+    def test_demasiadas_peticiones(self):
+        """Con 429 se espera más que con un corte de internet."""
+        self.assertGreater(espera_tras_error(429, 1), espera_tras_error(-1, 1))
+
+    def test_respeta_retry_after(self):
+        """Si Life360 dice cuánto esperar, se le hace caso."""
+        self.assertEqual(espera_tras_error(429, 1, retry_after=90), 90)
