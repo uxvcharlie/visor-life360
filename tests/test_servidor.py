@@ -42,3 +42,12 @@ class PruebasServidor(ConLifeFalsa):
         status, datos = self.pedir("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn(b"Visor", datos)
+
+    def test_archivos_de_la_pagina(self):
+        for ruta in ("/app.js", "/estilos.css", "/icono.svg"):
+            self.assertEqual(self.pedir("GET", ruta)[0], 200, ruta)
+
+    def test_no_se_sale_de_la_carpeta(self):
+        """No se pueden leer archivos fuera de la carpeta web."""
+        self.assertEqual(self.pedir("GET", "/../servidor.py")[0], 404)
+        self.assertEqual(self.pedir("GET", "/%2e%2e/servidor.py")[0], 404)
