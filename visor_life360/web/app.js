@@ -414,3 +414,13 @@ $("formLibre").onsubmit = (e) => {
   pintarNotas(circuloActual());
 };
 
+$("notas").onclick = (e) => {
+  const boton = e.target.closest("[data-accion]");
+  if (!boton || enviando) return;
+  const accion = boton.dataset.accion;
+  if (accion === "elegir") pendiente = NOTAS[+boton.dataset.i];
+  else if (accion === "cancelar") pendiente = null;
+  else if (accion === "enviar") return enviarMensaje(pendiente);
+  pintarNotas(circuloActual());
+};
+
