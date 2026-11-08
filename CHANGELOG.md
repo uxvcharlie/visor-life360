@@ -21,3 +21,9 @@ Primera versión.
 - Quick Notes y texto libre, siempre con confirmación de a quién le llega.
 - Privados con comprobación en un círculo de 2 antes de habilitarlos en los demás.
 
+### Uso
+- Comandos `token`, `circulos`, `olvidar`, `parar`, `--demo`, `--puerto` y `--no-abrir`.
+- Lanzadores para Windows (`iniciar.bat`, `poner-token.bat`, `demo.bat`) y Linux (`iniciar.sh`).
+- Accesos directos para el Escritorio de Windows y el menú de Linux.
+- Modo demo con una Life360 falsa y datos inventados.
+
