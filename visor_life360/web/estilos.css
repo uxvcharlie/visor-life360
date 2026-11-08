@@ -126,3 +126,8 @@ li:hover, li.activo { border-color: var(--vino); }
   background: #141216cc; color: var(--dorado); border: 1px solid #c9a45c66; border-radius: 6px;
   box-shadow: none; font-size: 11px; padding: 1px 6px;
 }
+.etiqueta-lugar::before { display: none; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--texto); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--suave); }
+.leaflet-control-attribution { background: #141216cc !important; color: var(--suave) !important; }
+.leaflet-control-attribution a { color: var(--vino-claro) !important; }
