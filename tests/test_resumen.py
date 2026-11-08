@@ -112,3 +112,18 @@ class PruebasMiembro(unittest.TestCase):
     def test_no_comparte(self):
         m = resumen.miembro({"features": {"shareLocation": "0"}})
         self.assertFalse(m["comparte"])
+
+
+class PruebasMensajes(unittest.TestCase):
+    DATOS = {
+        "messages": [
+            {"id": "1", "userId": "u-1", "text": "👋 ¡Hola!", "toUserId": [], "timestamp": 1700000000},
+            {"id": "2", "userId": "u-2", "text": "solo para ti", "toUserId": ["u-1"], "timestamp": 1700000100},
+            {"id": "3", "userId": "u-x", "title": "sin texto", "photo": "https://ejemplo.com/f.jpg"},
+        ],
+        "names": {"u-1": {"name": "Ana", "status": "A"}, "u-2": {"name": "Beto", "status": "A"}},
+    }
+
+    def test_autor(self):
+        lista = resumen.mensajes(self.DATOS)
+        self.assertEqual([m["autor"] for m in lista[:2]], ["Ana", "Beto"])
