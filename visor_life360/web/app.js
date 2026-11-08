@@ -282,3 +282,24 @@ function enfocar(m) {
   capa.marca.openPopup();
 }
 
+// --- Lugares guardados ----------------------------------------------------
+
+function pintarLugares(circulo) {
+  const lugares = (circulo?.lugares || []).filter((p) => p.lat != null);
+  const clave = circulo?.id + JSON.stringify(lugares);
+  if (clave === claveLugares) return;
+  claveLugares = clave;
+  capaLugares.clearLayers();
+  for (const p of lugares) {
+    const radio = p.radio || 100;
+    L.circle([p.lat, p.lon], {
+      radius: radio, color: "#c9a45c", weight: 1.5, dashArray: "5 5", fillOpacity: 0.06, interactive: false,
+    }).addTo(capaLugares);
+    // La etiqueta va en el borde de arriba para no tapar a quien esté adentro (1° de latitud ≈ 111 320 m)
+    L.tooltip({ permanent: true, direction: "top", className: "etiqueta-lugar", interactive: false })
+      .setLatLng([p.lat + radio / 111320, p.lon])
+      .setContent(`🏠 ${texto(p.nombre)}`)
+      .addTo(capaLugares);
+  }
+}
+
