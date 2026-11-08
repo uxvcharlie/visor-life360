@@ -188,3 +188,14 @@ class LifeFalsa:
                 self.json(200, {})
 
         return Manejador
+
+    def iniciar(self, puerto=0):
+        """Arranca en un hilo y devuelve la URL base (http://127.0.0.1:PUERTO)."""
+        self.servidor = ThreadingHTTPServer(("127.0.0.1", puerto), self.manejador())
+        threading.Thread(target=self.servidor.serve_forever, daemon=True).start()
+        return f"http://127.0.0.1:{self.servidor.server_address[1]}"
+
+    def detener(self):
+        if self.servidor:
+            self.servidor.shutdown()
+            self.servidor.server_close()
