@@ -14,3 +14,12 @@ def puerto_libre():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
+
+
+class ConConfig(unittest.TestCase):
+    """Cada prueba usa su propia carpeta de configuración (nunca la tuya)."""
+
+    def setUp(self):
+        self.carpeta = tempfile.mkdtemp(prefix="visor-prueba-")
+        self.antes = os.environ.get("VISOR_LIFE360_CONFIG")
+        os.environ["VISOR_LIFE360_CONFIG"] = self.carpeta
