@@ -406,3 +406,11 @@ $("destino").onchange = () => {
   pintarNotas(circuloActual());
 };
 
+$("formLibre").onsubmit = (e) => {
+  e.preventDefault();
+  const t = $("textoLibre").value.trim();
+  if (!t || enviando) return;
+  pendiente = t;
+  pintarNotas(circuloActual());
+};
+
