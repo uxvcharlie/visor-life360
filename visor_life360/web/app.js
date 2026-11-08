@@ -234,3 +234,11 @@ function botonesFicha(m) {
   return botones;
 }
 
+mapa.getContainer().addEventListener("click", (e) => {
+  const b = e.target.closest("[data-privado-id]");
+  if (!b) return;
+  if (!privadoPermitido(circuloActual())) return avisar(AVISO_PRIVADOS, true);
+  mapa.closePopup();
+  elegirDestino(b.dataset.privadoId);
+});
+
