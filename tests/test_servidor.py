@@ -36,3 +36,9 @@ class PruebasServidor(ConLifeFalsa):
         cabeceras = {"content-type": "application/json", "x-visor-life360": "1"}
         cabeceras.update(extra)
         return self.pedir("POST", ruta, json.dumps(cuerpo), cabeceras)
+
+    def test_pagina(self):
+        """La raíz devuelve la página."""
+        status, datos = self.pedir("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"Visor", datos)
