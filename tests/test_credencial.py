@@ -77,3 +77,11 @@ class PruebasGuardar(ConConfig):
         with self.assertRaises(credencial.TokenInvalido) as error:
             credencial.leer()
         self.assertIn("visor.py token", str(error.exception))
+
+    def test_leer_archivo_binario(self):
+        """Si el archivo tiene basura (por ejemplo, una imagen), se avisa claro."""
+        rutas.crear_carpeta()
+        rutas.archivo_token().write_bytes(b"\x89PNG\r\n\x1a\n\xff\xfe")
+        with self.assertRaises(credencial.TokenInvalido) as error:
+            credencial.leer()
+        self.assertIn("no es texto", str(error.exception))
