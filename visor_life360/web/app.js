@@ -468,3 +468,17 @@ function pintar() {
   }
 }
 
+function pintarEstado() {
+  const err = $("error");
+  err.hidden = !datos?.error;
+  err.textContent = datos?.error || "";
+  $("punto").classList.toggle("mal", !!datos?.error);
+  $("demo").hidden = !datos?.demo;
+  $("version").textContent = datos?.version ? `v${datos.version}` : "";
+  if (!datos?.actualizado) {
+    $("textoEstado").textContent = datos?.error ? "Sin datos" : "Pidiendo a Life360…";
+    return;
+  }
+  $("textoEstado").textContent = `Actualizado ${haceCuanto(datos.actualizado)}`;
+}
+
