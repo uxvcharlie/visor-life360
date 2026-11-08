@@ -39,3 +39,12 @@ let claveDestinos = "";
 let claveLugares = "";
 let temporizadorAviso = null;
 
+// --- Utilidades -----------------------------------------------------------
+
+// Escapa texto para meterlo en HTML (nombres, mensajes: nunca se confía en ellos)
+function texto(s) {
+  const d = document.createElement("div");
+  d.textContent = s ?? "";
+  return d.innerHTML;
+}
+
