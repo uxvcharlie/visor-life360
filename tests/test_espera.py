@@ -24,3 +24,10 @@ class PruebasEspera(unittest.TestCase):
     def test_respeta_retry_after(self):
         """Si Life360 dice cuánto esperar, se le hace caso."""
         self.assertEqual(espera_tras_error(429, 1, retry_after=90), 90)
+
+    def test_retry_after_minimo(self):
+        """Pero nunca menos de 30 s, para no insistir."""
+        self.assertEqual(espera_tras_error(429, 1, retry_after=2), 30)
+
+    def test_retry_after_maximo(self):
+        self.assertEqual(espera_tras_error(429, 1, retry_after=99999), TOPE)
