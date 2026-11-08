@@ -189,3 +189,12 @@ li:hover, li.activo { border-color: var(--vino); }
 .confirmar button { background: var(--vino); border-color: var(--vino); }
 .confirmar button.sec { background: transparent; }
 .confirmar button:disabled { opacity: .6; cursor: wait; }
+
+/* --- Avisos flotantes -------------------------------------------------- */
+#aviso {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000;
+  background: var(--panel); border: 1px solid var(--verde); color: var(--texto);
+  padding: 10px 16px; border-radius: 10px; box-shadow: 0 4px 16px #000a; font-size: 14px;
+  max-width: calc(100vw - 32px);
+}
+#aviso.mal { border-color: var(--rojo); }
