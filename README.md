@@ -150,3 +150,15 @@ En Windows usa `py visor.py …`; en Linux, `./iniciar.sh …` o `python3 visor.
 
 Más respuestas en [docs/preguntas-frecuentes.md](docs/preguntas-frecuentes.md).
 
+## 🔐 Seguridad y privacidad
+
+- Tu token se guarda **solo en tu compu** (`%APPDATA%\visor-life360` en Windows, `~/.config/visor-life360` en Linux).
+  En Linux, con permisos para que solo tú lo leas.
+- El visor solo escucha en `127.0.0.1`: **nadie más en tu red** lo puede abrir.
+- El token **nunca llega al navegador**. Solo el visor habla con Life360.
+- Otras páginas web **no pueden** mandar mensajes a tu nombre ni leer las ubicaciones (está probado).
+- No se muestran datos que Life360 guarda pero que no hacen falta (PIN, datos médicos).
+- Las únicas conexiones a internet son a **Life360** y a los mapas de **OpenStreetMap**.
+
+Detalles en [docs/seguridad-y-privacidad.md](docs/seguridad-y-privacidad.md).
+
