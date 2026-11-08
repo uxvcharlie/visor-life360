@@ -121,3 +121,18 @@ def cmd_abrir(args):
     except KeyboardInterrupt:
         print("\nVisor cerrado.")
     return 0
+
+
+def crear_parser():
+    p = argparse.ArgumentParser(
+        prog="visor.py",
+        description="Visor no oficial de Life360: tu círculo en un mapa en la compu.",
+    )
+    p.add_argument("accion", nargs="?", default="abrir",
+                   choices=["abrir", "token", "circulos", "olvidar", "parar"],
+                   help="qué hacer (por defecto: abrir)")
+    p.add_argument("--demo", action="store_true", help="usar datos inventados, sin cuenta")
+    p.add_argument("--puerto", type=int, help=f"puerto local (por defecto {PUERTO}, demo {PUERTO_DEMO})")
+    p.add_argument("--no-abrir", action="store_true", help="no abrir el navegador")
+    p.add_argument("--version", action="version", version=f"visor-life360 {__version__}")
+    return p
