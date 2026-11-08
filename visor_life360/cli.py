@@ -136,3 +136,12 @@ def crear_parser():
     p.add_argument("--no-abrir", action="store_true", help="no abrir el navegador")
     p.add_argument("--version", action="version", version=f"visor-life360 {__version__}")
     return p
+
+
+ACCIONES = {
+    "abrir": cmd_abrir,
+    "token": cmd_token,
+    "circulos": cmd_circulos,
+    "olvidar": cmd_olvidar,
+    "parar": cmd_parar,
+}
