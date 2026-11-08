@@ -20,3 +20,11 @@ class PruebasLimpiar(unittest.TestCase):
     def test_quita_bearer(self):
         """También acepta 'Bearer ...' (como sale en la cabecera)."""
         self.assertEqual(credencial.limpiar(f"Bearer {EJEMPLO}"), EJEMPLO)
+
+    def test_quita_comillas_y_espacios(self):
+        """Comillas, espacios y saltos de línea al copiar no estorban."""
+        self.assertEqual(credencial.limpiar(f'  "{EJEMPLO}"\n'), EJEMPLO)
+
+    def test_quita_punto_y_coma_final(self):
+        """Al copiar de la cabecera Cookie a veces queda un ';' al final."""
+        self.assertEqual(credencial.limpiar(f"{EJEMPLO};"), EJEMPLO)
