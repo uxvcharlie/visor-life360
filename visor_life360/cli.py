@@ -63,3 +63,11 @@ def cmd_circulos(args):
     print("[OK] La lista de círculos se va a pedir otra vez.")
     llamar(args.puerto, "/api/recargar", "POST")
     return 0
+
+
+def cmd_olvidar(args):
+    if credencial.borrar():
+        print(f"[OK] Token borrado de {rutas.archivo_token()}")
+    else:
+        print("No había token guardado.")
+    return 0
