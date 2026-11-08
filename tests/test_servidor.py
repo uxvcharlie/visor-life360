@@ -104,3 +104,7 @@ class PruebasServidor(ConLifeFalsa):
         time.sleep(0.5)
         with self.assertRaises(OSError):
             self.pedir("GET", "/api/estado")
+
+
+if __name__ == "__main__":
+    unittest.main()
