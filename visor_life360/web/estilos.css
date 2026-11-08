@@ -83,3 +83,11 @@ select {
   margin: 12px 18px 0; padding: 10px 12px; border-radius: 8px; font-size: 13px;
   background: #3a1f24; border: 1px solid var(--vino);
 }
+
+/* --- Lista de personas ------------------------------------------------- */
+ul { list-style: none; margin: 0; padding: 12px; overflow-y: auto; flex: 1; }
+li {
+  display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 10px;
+  border-radius: 12px; background: var(--tarjeta); border: 1px solid transparent;
+  margin-bottom: 8px; cursor: pointer;
+}
