@@ -121,3 +121,18 @@ Toca el ícono de cualquiera en el mapa (como en la app):
   El visor revisa que Life360 haya respetado el destinatario y, si es así, los habilita en todos los círculos.
   ¿Por qué? Si Life360 ignorara a quién va, el privado le llegaría a todo el círculo. En un círculo de 2 da igual.
 
+## ⌨️ Comandos
+
+En Windows usa `py visor.py …`; en Linux, `./iniciar.sh …` o `python3 visor.py …`.
+
+| Comando | Qué hace |
+|---|---|
+| `visor.py` | Abre el mapa |
+| `visor.py token` | Guarda tu token |
+| `visor.py --demo` | Abre el modo demo |
+| `visor.py circulos` | Vuelve a pedir tus círculos (si entraste a uno nuevo) |
+| `visor.py olvidar` | Borra tu token de esta compu |
+| `visor.py parar` | Cierra el visor |
+| `--puerto 8370` | Usa otro puerto (si el 8360 está ocupado) |
+| `--no-abrir` | No abre el navegador |
+
