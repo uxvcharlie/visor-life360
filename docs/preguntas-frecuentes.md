@@ -14,3 +14,12 @@ No. Esa es la idea: el visor habla directo con Life360 usando el token de tu ses
 No. Tu teléfono sigue igual. El visor solo **mira** el círculo (y manda mensajes si tú lo pides).
 No comparte la ubicación de tu computadora.
 
+## ¿Puedo ver la IP de las personas?
+
+No. Life360 no manda esa información y el visor no intenta sacarla de otras formas.
+
+## ¿Por qué me pide un token y no mi contraseña?
+
+Life360 ya casi no deja entrar con usuario y contraseña desde otros programas, sobre todo si tu cuenta
+tiene un teléfono verificado. Con el token no tienes que escribir tu contraseña en ningún lado.
+
