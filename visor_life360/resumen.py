@@ -105,3 +105,8 @@ def lugar(p):
         "lon": numero(p.get("longitude")),
         "radio": numero(p.get("radius")),
     }
+
+
+def con_bateria_baja(alertas):
+    """Ids de los miembros a los que Life360 les marca batería baja."""
+    return [a.get("memberId") for a in alertas if a.get("lowBattery")]
