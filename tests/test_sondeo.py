@@ -56,3 +56,11 @@ class PruebasSondeo(ConLifeFalsa):
         self.assertEqual(intento, 0)
         self.assertIsNone(self.estado.error)
         self.assertGreater(self.estado.proxima, time.time())
+
+    def test_vuelta_con_error(self):
+        """Un 429 queda anotado y la siguiente vuelta se aplaza."""
+        self.falsa.siguiente_error = (429, {})
+        intento, _ = sondeo.una_vuelta(self.cliente, self.estado, 0, 0.0)
+        self.assertEqual(intento, 1)
+        self.assertIn("429", self.estado.error)
+        self.assertGreaterEqual(self.estado.proxima - time.time(), 100)
