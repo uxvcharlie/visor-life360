@@ -38,3 +38,11 @@ aside {
   flex-direction: column;
   min-height: 0;
 }
+header { padding: 18px 18px 12px; border-bottom: 1px solid var(--borde); }
+h1 { margin: 0 0 6px; font-size: 18px; letter-spacing: .02em; }
+h1 span { color: var(--vino-claro); }
+h1 small {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--tinta); background: var(--dorado); border-radius: 6px; padding: 1px 6px; vertical-align: middle;
+}
+footer { padding: 8px 18px; font-size: 11px; color: var(--suave); border-top: 1px solid var(--borde); }
