@@ -71,3 +71,11 @@ def cmd_olvidar(args):
     else:
         print("No había token guardado.")
     return 0
+
+
+def cmd_parar(args):
+    if llamar(args.puerto, "/api/apagar", "POST") is None:
+        print("No hay ningún visor abierto en ese puerto.")
+        return 1
+    print("[OK] Visor cerrado.")
+    return 0
