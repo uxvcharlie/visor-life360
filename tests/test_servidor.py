@@ -16,3 +16,8 @@ class PruebasServidor(ConLifeFalsa):
         self.servidor, self.estado, _ = crear_servidor(self.cliente, self.puerto, {"demo": True})
         self.estado.circulos = sondeo.consultar(self.cliente, self.estado, con_extras=True)
         threading.Thread(target=self.servidor.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.servidor.shutdown()
+        self.servidor.server_close()
+        super().tearDown()
