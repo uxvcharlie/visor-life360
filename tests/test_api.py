@@ -34,3 +34,8 @@ class PruebasCliente(ConLifeFalsa):
         self.cliente.enviar_mensaje("c-amigos", "👋 ¡Hola!")
         self.assertEqual(self.falsa.enviados[-1]["text"], "👋 ¡Hola!")
         self.assertEqual(self.falsa.enviados[-1]["toUserId"], [])
+
+    def test_enviar_privado(self):
+        """Con destinatario, viaja en toUserId[]."""
+        self.cliente.enviar_mensaje("c-familia", "solo para ti", ["u-caro"])
+        self.assertEqual(self.falsa.enviados[-1]["toUserId"], ["u-caro"])
