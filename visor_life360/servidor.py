@@ -22,3 +22,5 @@ TIPOS = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
 }
+LARGO_MAX_PETICION = 4096
+CABECERA_PROPIA = "x-visor-life360"
