@@ -34,3 +34,8 @@ def archivo_token():
 def archivo_circulos():
     """La lista de tus círculos (Life360 limita mucho esa consulta)."""
     return carpeta_config() / "circulos.json"
+
+
+def archivo_privados():
+    """Si ya se comprobó que los mensajes privados funcionan."""
+    return carpeta_config() / "privados.json"
