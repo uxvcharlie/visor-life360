@@ -327,3 +327,9 @@ function mensajeHTML(x) {
          `<div class="txt${emoji}">${texto(cuerpo)}</div></div>`;
 }
 
+function pintarMensajes(circulo) {
+  const msgs = circulo?.mensajes || [];
+  pintarNotas(circulo);
+  $("mensajes").innerHTML = msgs.length ? msgs.map(mensajeHTML).join("") : `<div class="msg vacio">Sin mensajes todavía</div>`;
+}
+
