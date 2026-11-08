@@ -21,3 +21,13 @@ class PruebasServidor(ConLifeFalsa):
         self.servidor.shutdown()
         self.servidor.server_close()
         super().tearDown()
+
+    def pedir(self, metodo, ruta, cuerpo=None, cabeceras=None, host=None):
+        conexion = http.client.HTTPConnection("127.0.0.1", self.puerto, timeout=5)
+        todas = {"Host": host or f"127.0.0.1:{self.puerto}"}
+        todas.update(cabeceras or {})
+        conexion.request(metodo, ruta, body=cuerpo, headers=todas)
+        respuesta = conexion.getresponse()
+        datos = respuesta.read()
+        conexion.close()
+        return respuesta.status, datos
