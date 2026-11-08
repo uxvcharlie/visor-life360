@@ -35,3 +35,9 @@ Si agregas algo nuevo, agrega su prueba.
 - La página no usa frameworks: HTML, CSS y JavaScript simples, más Leaflet para el mapa.
 - Todo texto que venga de Life360 se escapa antes de meterlo en el HTML (`texto()` en `app.js`).
 
+## Ideas pendientes
+
+- Probar y empaquetar para macOS.
+- Avisos de escritorio cuando alguien llega o sale de un lugar.
+- Historial del día (si la API lo permite).
+- Página en inglés.
