@@ -111,3 +111,10 @@ li:hover, li.activo { border-color: var(--vino); }
   font-weight: 700; color: var(--texto); overflow: hidden;
 }
 .avatar.viejo { border-color: var(--suave); filter: grayscale(.6); }
+
+/* --- Mapa y marcadores ------------------------------------------------- */
+#mapa { height: 100%; background: var(--tinta); }
+/* OpenStreetMap no tiene modo oscuro: se invierten los colores */
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
+.marca .avatar { width: 40px; height: 40px; box-shadow: 0 2px 8px #000a; }
+.marca.moviendo .avatar { border-color: var(--dorado); }
