@@ -69,3 +69,18 @@ class PruebasEnvio(ConLifeFalsa):
         codigo, respuesta = self.enviar("c-familia", "hola")
         self.assertEqual(codigo, 502)
         self.assertIn("500", respuesta["error"])
+
+
+class PruebasLife360IgnoraDestinatario(ConLifeFalsa):
+    """Si Life360 ignorara a quién va, los privados quedan bloqueados."""
+
+    respetar_destinatario = False
+
+    def test_quedan_bloqueados(self):
+        estado = Estado()
+        estado.circulos = sondeo.consultar(self.cliente, estado, con_extras=False)
+        codigo, respuesta = envio.enviar(self.cliente, estado, "c-amigos", "prueba", ["u-caro"])
+        self.assertEqual((codigo, respuesta.get("comprobacion")), (200, False))
+        self.assertFalse(envio.privados_comprobados())
+        codigo, _ = envio.enviar(self.cliente, estado, "c-familia", "secreto", ["u-caro"])
+        self.assertEqual(codigo, 409)
