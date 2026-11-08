@@ -24,3 +24,12 @@ MIEMBRO = {
         "isDriving": "0", "inTransit": "0", "userActivity": "unknown", "speed": -1,
     },
 }
+
+
+class PruebasAyudas(unittest.TestCase):
+    def test_numero(self):
+        """Los números en texto se convierten; lo demás da None."""
+        self.assertEqual(resumen.numero("12.5"), 12.5)
+        self.assertEqual(resumen.numero(3), 3.0)
+        self.assertIsNone(resumen.numero(None))
+        self.assertIsNone(resumen.numero("abc"))
