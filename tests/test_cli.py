@@ -38,3 +38,9 @@ class PruebasComandos(ConConfig):
         with mock.patch("getpass.getpass", return_value=EJEMPLO):
             _, texto = correr("token")
         self.assertNotIn(EJEMPLO, texto)
+
+    def test_olvidar(self):
+        credencial.guardar(EJEMPLO)
+        codigo, texto = correr("olvidar")
+        self.assertEqual(codigo, 0)
+        self.assertFalse(rutas.archivo_token().exists())
