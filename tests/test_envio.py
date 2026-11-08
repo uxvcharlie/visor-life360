@@ -38,3 +38,10 @@ class PruebasEnvio(ConLifeFalsa):
     def test_no_a_alguien_de_otro_circulo(self):
         """Beto no está en Amigos: no se le puede escribir por ese círculo."""
         self.assertEqual(self.enviar("c-amigos", "hola", ["u-beto"])[0], 400)
+
+    def test_privado_bloqueado_sin_comprobar(self):
+        """En un círculo grande, los privados esperan a la comprobación."""
+        codigo, respuesta = self.enviar("c-familia", "secreto", ["u-caro"])
+        self.assertEqual(codigo, 409)
+        self.assertIn("círculo de 2", respuesta["error"])
+        self.assertEqual(self.falsa.enviados, [])
