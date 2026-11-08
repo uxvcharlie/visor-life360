@@ -22,3 +22,16 @@
   </header>
   <div class="error" id="error" hidden></div>
   <ul id="lista"></ul>
+  <section id="chat">
+    <h2>Mensajes y Quick Notes</h2>
+    <div id="mensajes"></div>
+    <div id="notas">
+      <label class="destino">Para <select id="destino"></select></label>
+      <div id="botonesNotas"></div>
+      <form id="formLibre" autocomplete="off">
+        <input id="textoLibre" maxlength="200" placeholder="Escribe un mensaje…" aria-label="Mensaje">
+        <button>Enviar</button>
+      </form>
+      <div id="confirmacion"></div>
+    </div>
+  </section>
