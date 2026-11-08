@@ -135,3 +135,9 @@ function avisos(m) {
   return lista;
 }
 
+function lineaLugar(m) {
+  if (!m.comparte) return "No está compartiendo su ubicación";
+  if (m.lat == null) return "Sin ubicación todavía";
+  return m.lugar || m.direccion || `${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
+}
+
