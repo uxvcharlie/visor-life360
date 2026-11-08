@@ -16,3 +16,8 @@ class PruebasCliente(ConLifeFalsa):
 
     def test_miembros(self):
         self.assertEqual(len(self.cliente.miembros("c-familia")), 4)
+
+    def test_mensajes(self):
+        datos = self.cliente.mensajes("c-familia")
+        self.assertIn("messages", datos)
+        self.assertIn("names", datos)
