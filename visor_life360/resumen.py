@@ -62,3 +62,24 @@ def miembro(m):
         "actividad": loc.get("userActivity") or "unknown",
         "velocidad": numero(loc.get("speed")),
     }
+
+
+def mensajes(datos, cuantos=20):
+    """Chat del círculo. Ahí llegan también las Quick Notes ("❤️ ¡Te quiero!")."""
+    nombres = datos.get("names") or {}
+
+    def nombre(uid):
+        n = nombres.get(uid) or {}
+        return n.get("name") if isinstance(n, dict) else str(n)
+
+    salida = []
+    for msg in (datos.get("messages") or [])[:cuantos]:
+        salida.append({
+            "id": msg.get("id"),
+            "autor": nombre(msg.get("userId")),
+            "para": [nombre(u) or "¿?" for u in (msg.get("toUserId") or [])],
+            "texto": msg.get("text") or msg.get("title") or "",
+            "ts": numero(msg.get("timestamp")),
+            "foto": bool(msg.get("photo")),
+        })
+    return salida
