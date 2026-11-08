@@ -28,3 +28,11 @@ class ErrorLife360(Exception):
         super().__init__(mensaje)
         self.status = status
         self.retry_after = retry_after
+
+
+def leer_retry_after(cabeceras):
+    """Retry-After en segundos, o None si no vino o no es un número."""
+    try:
+        return float(cabeceras.get("retry-after") or "")
+    except (TypeError, ValueError):
+        return None
