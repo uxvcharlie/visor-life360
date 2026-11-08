@@ -424,3 +424,15 @@ $("notas").onclick = (e) => {
   pintarNotas(circuloActual());
 };
 
+// --- Pintar todo ----------------------------------------------------------
+
+function pintarSelectorCirculos() {
+  const sel = $("circulo");
+  sel.hidden = datos.circulos.length < 2;
+  if (sel.options.length !== datos.circulos.length) {
+    sel.innerHTML = datos.circulos.map((c) => `<option value="${texto(c.id)}">${texto(c.nombre)}</option>`).join("");
+    if (circuloSel) sel.value = circuloSel;
+  }
+  circuloSel = sel.value || datos.circulos[0]?.id;
+}
+
