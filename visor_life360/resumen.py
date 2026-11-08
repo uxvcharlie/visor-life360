@@ -17,3 +17,11 @@ def si(valor):
 def unir(*partes):
     """Une las partes que no estén vacías: ("Calle 1", None, "Centro") -> "Calle 1, Centro"."""
     return ", ".join(p for p in partes if p) or None
+
+
+def contacto(miembro, canal, respaldo):
+    """Teléfono ("Voice") o correo ("Email") de la lista communications."""
+    for c in miembro.get("communications") or []:
+        if c.get("channel") == canal and c.get("value"):
+            return c["value"]
+    return miembro.get(respaldo) or None
