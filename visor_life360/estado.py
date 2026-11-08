@@ -2,3 +2,15 @@
 
 import threading
 import time
+
+
+class Estado:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.circulos = []           # lo que se muestra en el mapa
+        self.actualizado = None      # cuándo fue la última consulta buena
+        self.error = None            # último error, para mostrarlo en la página
+        self.proxima = 0.0           # cuándo toca la siguiente consulta
+        self.ultima_vista = time.time()
+        self.forzar = threading.Event()  # "Actualizar" en la página
+        self.yo = None               # tu id de Life360
