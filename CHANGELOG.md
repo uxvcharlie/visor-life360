@@ -10,3 +10,9 @@ Primera versión.
 - Lugares guardados dibujados con su radio y su nombre.
 - Avatares grises cuando la ubicación tiene más de 30 minutos.
 
+### Personas
+- Movimiento: manejando (con km/h), caminando, corriendo, en bici, quieto o "en X desde hace…".
+- Batería, cargando, WiFi y avisos de Life360 traducidos al español.
+- Ficha al tocar el ícono: distancia a ti, teléfono, correo, admin, desde cuándo está en Life360,
+  coordenadas y botones para Waze, Google Maps, llamar, WhatsApp y mensaje.
+
