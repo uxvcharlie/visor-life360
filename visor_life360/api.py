@@ -89,3 +89,11 @@ class Cliente:
     def yo(self):
         """Tu propia cuenta (sirve para saber cuál de los miembros eres tú)."""
         return self.pedir("/v3/users/me")
+
+    def circulos(self):
+        """Tus círculos. Ojo: Life360 limita mucho esta consulta."""
+        return self.pedir("/v4/circles").get("circles", [])
+
+    def circulo(self, cid):
+        """Datos del círculo: color, fecha, cuántos son, Premium."""
+        return self.pedir(f"/v3/circles/{cid}")
