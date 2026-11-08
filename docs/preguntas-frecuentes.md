@@ -61,3 +61,11 @@ No, a propósito: solo escucha en `127.0.0.1` para que nadie más en tu red vea 
 python visor.py --puerto 8370
 ```
 
+## ¿Funciona en macOS?
+
+Todavía no está probado. Está pensado para Windows y Linux.
+
+## ¿Gasta mucho internet o batería?
+
+No. Pide los datos cada 30 segundos solo mientras tienes el mapa abierto. Si cierras la pestaña, deja
+de pedir a los 2 minutos y se cierra solo a los 15.
