@@ -44,3 +44,13 @@ def leer_motivo(error):
         return json.loads(error.read() or b"{}").get("errorMessage")
     except (ValueError, AttributeError, OSError):
         return None
+
+
+class Cliente:
+    """Habla con Life360 usando tu token. `base` y `leer_token` se pueden
+    cambiar (el modo demo y las pruebas usan una Life360 falsa)."""
+
+    def __init__(self, base=API, leer_token=credencial.leer, tiempo=20):
+        self.base = base.rstrip("/")
+        self.leer_token = leer_token
+        self.tiempo = tiempo
