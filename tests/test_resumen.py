@@ -127,3 +127,9 @@ class PruebasMensajes(unittest.TestCase):
     def test_autor(self):
         lista = resumen.mensajes(self.DATOS)
         self.assertEqual([m["autor"] for m in lista[:2]], ["Ana", "Beto"])
+
+    def test_privado(self):
+        """Los privados traen a quién iban."""
+        lista = resumen.mensajes(self.DATOS)
+        self.assertEqual(lista[0]["para"], [])
+        self.assertEqual(lista[1]["para"], ["Ana"])
