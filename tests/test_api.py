@@ -48,3 +48,9 @@ class PruebasErrores(ConLifeFalsa):
         with self.assertRaises(ErrorLife360) as error:
             cliente.yo()
         self.assertEqual(error.exception.status, 401)
+
+    def test_motivo_en_el_mensaje(self):
+        """El errorMessage de Life360 aparece en el error."""
+        with self.assertRaises(ErrorLife360) as error:
+            self.cliente.pedir("/v3/no-existe")
+        self.assertIn("Not Found", str(error.exception))
