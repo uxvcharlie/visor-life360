@@ -73,3 +73,10 @@ def consultar(cliente, estado, con_extras):
             nuevo.update(extras(cliente, c["id"]))
         salida.append(nuevo)
     return salida
+
+
+def anotar_error(estado, mensaje, espera):
+    print(f"[error] {mensaje} (reintento en {espera:.0f} s)", flush=True)
+    with estado.lock:
+        estado.error = mensaje
+        estado.proxima = time.time() + espera
