@@ -20,3 +20,31 @@ HACE_UN_ANIO = 365 * 24 * 3600
 
 def ahora():
     return int(time.time())
+
+
+def persona(uid, nombre, apellido, dlat, dlon, bateria, **extra):
+    """Un miembro inventado, con la misma forma que los de Life360."""
+    t = ahora()
+    loc = {
+        "latitude": str(CENTRO[0] + dlat), "longitude": str(CENTRO[1] + dlon),
+        "accuracy": "20", "timestamp": str(t - 120), "since": str(t - 2 * 3600),
+        "battery": str(bateria), "charge": "0", "wifiState": "1",
+        "name": None, "address1": "Calle Inventada 1", "address2": "Madrid",
+        "shortAddress": "Calle Inventada", "isDriving": "0", "inTransit": "0",
+        "userActivity": "unknown", "speed": 0,
+    }
+    loc.update(extra.pop("loc", {}))
+    numero = "+346000000" + str(sum(map(ord, uid)) % 100).zfill(2)  # inventado
+    datos = {
+        "id": uid, "firstName": nombre, "lastName": apellido, "avatar": None,
+        "isAdmin": "0", "createdAt": str(t - HACE_UN_ANIO),
+        "features": {"shareLocation": "1", "disconnected": "0"},
+        "issues": {"title": None},
+        "communications": [
+            {"channel": "Voice", "value": numero, "type": "Mobile"},
+            {"channel": "Email", "value": f"{nombre.lower()}@ejemplo.com", "type": None},
+        ],
+        "location": loc,
+    }
+    datos.update(extra)
+    return datos
