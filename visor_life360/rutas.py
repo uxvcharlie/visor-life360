@@ -39,3 +39,12 @@ def archivo_circulos():
 def archivo_privados():
     """Si ya se comprobó que los mensajes privados funcionan."""
     return carpeta_config() / "privados.json"
+
+
+def crear_carpeta():
+    """Crea la carpeta de configuración; en Linux, solo tú puedes entrar."""
+    carpeta = carpeta_config()
+    carpeta.mkdir(parents=True, exist_ok=True)
+    if sys.platform != "win32":
+        os.chmod(carpeta, 0o700)
+    return carpeta
