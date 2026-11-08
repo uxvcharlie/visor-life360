@@ -49,3 +49,27 @@ def extras(cliente, cid):
                 raise
             print(f"[extras] {clave}: {e}", flush=True)
     return salida
+
+
+def consultar(cliente, estado, con_extras):
+    """Una vuelta completa: miembros de todos los círculos (y extras si toca)."""
+    circulos = cargar_circulos(cliente)
+    if estado.yo is None:
+        estado.yo = cliente.yo().get("id")
+    anteriores = {c["id"]: c for c in estado.circulos}
+    salida = []
+    for c in circulos:
+        previo = anteriores.get(c["id"], {})
+        nuevo = {
+            "id": c["id"],
+            "nombre": c["nombre"],
+            "miembros": [resumen.miembro(m) for m in cliente.miembros(c["id"])],
+            "mensajes": previo.get("mensajes", []),
+            "info": previo.get("info", {}),
+            "lugares": previo.get("lugares", []),
+            "bateria_baja": previo.get("bateria_baja", []),
+        }
+        if con_extras:
+            nuevo.update(extras(cliente, c["id"]))
+        salida.append(nuevo)
+    return salida
