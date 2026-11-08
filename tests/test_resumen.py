@@ -90,3 +90,10 @@ class PruebasMiembro(unittest.TestCase):
     def test_aviso(self):
         """El aviso de Life360 se pasa tal cual; la página lo traduce."""
         self.assertEqual(self.m["aviso"], "Location Services Off")
+
+    def test_no_pasa_datos_sensibles(self):
+        """El PIN y los datos médicos nunca llegan a la página."""
+        texto = repr(self.m)
+        self.assertNotIn("1234", texto)
+        self.assertNotIn("O+", texto)
+        self.assertNotIn("pin", texto.lower())
