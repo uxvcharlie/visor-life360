@@ -35,3 +35,9 @@ class PruebasSondeo(ConLifeFalsa):
         self.estado.circulos = sondeo.consultar(self.cliente, self.estado, con_extras=True)
         otra = sondeo.consultar(self.cliente, self.estado, con_extras=False)
         self.assertEqual(otra[0]["lugares"], self.estado.circulos[0]["lugares"])
+
+    def test_guarda_los_circulos(self):
+        """La lista de círculos se guarda en disco para no pedirla siempre."""
+        sondeo.consultar(self.cliente, self.estado, con_extras=False)
+        guardados = json.loads(rutas.archivo_circulos().read_text(encoding="utf-8"))
+        self.assertEqual(guardados[0], {"id": "c-familia", "nombre": "Familia"})
