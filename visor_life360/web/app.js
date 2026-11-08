@@ -498,3 +498,11 @@ async function sondear() {
   pintarEstado();
 }
 
+$("circulo").onchange = () => {
+  circuloSel = $("circulo").value;
+  yaEncuadre = false;
+  pendiente = null;
+  destino = "";
+  pintar();
+};
+
