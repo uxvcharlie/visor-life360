@@ -154,3 +154,10 @@ class PruebasCirculo(unittest.TestCase):
                                      "features": {"premium": "0"}})
         self.assertEqual(info, {"color": "#123456", "creado": 1600000000.0, "miembros": 4.0,
                                 "sin_leer": 2.0, "premium": False})
+
+    def test_lugar(self):
+        p = resumen.lugar({"name": "Escuela", "latitude": "1.5", "longitude": "2.5", "radius": "150"})
+        self.assertEqual(p, {"nombre": "Escuela", "lat": 1.5, "lon": 2.5, "radio": 150.0})
+
+    def test_lugar_sin_nombre(self):
+        self.assertEqual(resumen.lugar({})["nombre"], "Lugar")
