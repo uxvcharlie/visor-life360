@@ -9,7 +9,7 @@
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Linux y Windows](https://img.shields.io/badge/Linux%20%7C%20Windows-listo-4f3852)](#-instalación)
 [![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-7fa37a)](#-qué-necesitas)
-[![114 pruebas](https://img.shields.io/badge/pruebas-114-c9a45c)](#-pruebas)
+[![116 pruebas](https://img.shields.io/badge/pruebas-116-c9a45c)](#-pruebas)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-8e3b50)](LICENSE)
 
 <img src="docs/img/demo.jpg" alt="El visor con datos inventados: lista de personas, chat con Quick Notes y el mapa" width="900">
@@ -27,10 +27,12 @@
 - 🗺️ **Mapa** oscuro con todas las personas de tu círculo, su foto y qué tan precisa es su ubicación.
 - 🚗 **Movimiento:** si van manejando (con km/h), caminando, en bici o desde cuándo están en un lugar.
 - 🔋 **Su teléfono:** batería, si está cargando, WiFi y avisos (ubicación apagada, batería baja…).
-- 📇 **Ficha** al tocar a alguien: a cuántos km está de ti, teléfono, correo y botones para
-  **Waze**, **Google Maps**, llamar y WhatsApp.
+- 📇 **Ficha** al tocar su foto en el mapa (como en la app): batería, precisión, teléfono, correo
+  y botones para **Waze**, **Google Maps**, llamar y WhatsApp.
+- 📏 **Distancias:** cuánto está cada quien de ti (en la lista), de cada uno de los demás (en la ficha)
+  y líneas en el mapa con los km.
 - 🏠 **Lugares guardados** del círculo (Casa, Escuela…) dibujados en el mapa.
-- 💬 **Chat y Quick Notes** (❤️ ¡Te quiero!, 👋 ¡Hola!, 🚗 Voy en camino…) para mandar desde la compu.
+- 💬 **Chat y Quick Notes** (❤️ ¡Te quiero!, 👋 ¡Hola!, 🚗 Voy en camino…) en su propia pestaña, para mandar desde la compu.
 - 🔒 **Privados** a una sola persona, con una comprobación para que nunca le lleguen a todo el círculo.
 - 🔄 Se **actualiza solo** cada 30 segundos y se **cierra solo** cuando no lo usas.
 
@@ -104,16 +106,22 @@ Se abre solo en tu navegador, en <http://127.0.0.1:8360>.
 
 ## 📇 La ficha de cada persona
 
-Toca el ícono de cualquiera en el mapa (como en la app):
+Toca la foto de cualquiera en el mapa (como en la app), o su tarjeta en la lista:
 
 <img src="docs/img/ficha.jpg" alt="Ficha de una persona con distancia, batería, teléfono y botones de Waze y Google Maps" width="760">
 
+- Arriba: distancia a ti, batería, hace cuánto se actualizó y qué tan precisa es la ubicación.
+- **Distancia a los demás:** cuánto está de cada persona del círculo. En el mapa aparecen líneas
+  punteadas desde ella hasta cada uno, con los km.
 - **Waze** y **Google Maps** abren la ruta hasta esa persona.
 - **Llamar** y **WhatsApp** usan el número que tiene en Life360.
 - **✉ Mensaje** te deja escribirle solo a esa persona.
 
 ## 💬 Mensajes y Quick Notes
 
+<img src="docs/img/chat.jpg" alt="Pestaña Chat con burbujas y la confirmación antes de enviar una Quick Note" width="760">
+
+- Abre la pestaña **Chat** (tiene un puntito cuando llegó algo nuevo).
 - Los botones (❤️ ¡Te quiero!, 👋 ¡Hola!…) y lo que escribas van al **chat del círculo elegido**:
   les llega a **todos** los de ese círculo. Antes de enviar te dice a quién le va a llegar.
 - Para un **privado**, elige *Para: 🔒 Solo …* (o toca **✉ Mensaje** en la tarjeta de alguien).
@@ -189,5 +197,6 @@ python3 -m unittest discover -s tests -t .
 
 [MIT](LICENSE). Las rutas de la API se basan en el trabajo de
 [ha-life360](https://github.com/pnbruckner/ha-life360). Mapa: [Leaflet](https://leafletjs.com/) y
-[© OpenStreetMap](https://www.openstreetmap.org/copyright).
+[© OpenStreetMap](https://www.openstreetmap.org/copyright). Íconos: [Lucide](https://lucide.dev)
+(licencias en [TERCEROS.md](TERCEROS.md)).
 Life360 es una marca de Life360, Inc.; este proyecto no está afiliado ni respaldado por ellos.
