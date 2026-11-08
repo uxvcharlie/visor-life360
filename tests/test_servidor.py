@@ -74,3 +74,12 @@ class PruebasServidor(ConLifeFalsa):
                                {"content-type": "text/plain"})
         self.assertEqual(status, 403)
         self.assertEqual(self.falsa.enviados, [])
+
+    def test_post_desde_otro_origen(self):
+        status, _ = self.post("/api/mensaje", {"circulo": "c-familia", "texto": "x"}, origin="https://malo.ejemplo")
+        self.assertEqual(status, 403)
+
+    def test_post_json_invalido(self):
+        status, _ = self.pedir("POST", "/api/recargar", "esto no es json",
+                               {"content-type": "application/json", "x-visor-life360": "1"})
+        self.assertEqual(status, 400)
