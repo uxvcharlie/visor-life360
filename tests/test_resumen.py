@@ -77,3 +77,8 @@ class PruebasMiembro(unittest.TestCase):
         """Teléfono y correo salen de la lista communications."""
         self.assertEqual(self.m["telefono"], "+10000000000")
         self.assertEqual(self.m["correo"], "ana@ejemplo.com")
+
+    def test_contacto_de_respaldo(self):
+        """Sin communications, se usan loginPhone y loginEmail."""
+        m = resumen.miembro({"loginPhone": "+1555", "loginEmail": "x@ejemplo.com"})
+        self.assertEqual((m["telefono"], m["correo"]), ("+1555", "x@ejemplo.com"))
