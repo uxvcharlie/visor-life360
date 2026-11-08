@@ -482,3 +482,19 @@ function pintarEstado() {
   $("textoEstado").textContent = `Actualizado ${haceCuanto(datos.actualizado)}`;
 }
 
+// --- Arranque -------------------------------------------------------------
+
+async function sondear() {
+  try {
+    const r = await fetch("/api/estado", { cache: "no-store" });
+    datos = await r.json();
+    if (datos.actualizado !== ultimaVersion) {
+      ultimaVersion = datos.actualizado;
+      pintar();
+    }
+  } catch {
+    datos = { error: "El visor se cerró. Ábrelo otra vez (iniciar.bat en Windows, ./iniciar.sh en Linux).", circulos: [] };
+  }
+  pintarEstado();
+}
+
