@@ -29,3 +29,9 @@ class PruebasSondeo(ConLifeFalsa):
         self.assertEqual(familia["info"]["miembros"], 4.0)
         self.assertEqual(len(familia["lugares"]), 2)
         self.assertEqual(familia["bateria_baja"], ["u-beto"])
+
+    def test_sin_extras_reusa_los_anteriores(self):
+        """Entre vueltas sin extras, se conservan los de antes."""
+        self.estado.circulos = sondeo.consultar(self.cliente, self.estado, con_extras=True)
+        otra = sondeo.consultar(self.cliente, self.estado, con_extras=False)
+        self.assertEqual(otra[0]["lugares"], self.estado.circulos[0]["lugares"])
