@@ -48,3 +48,12 @@ function texto(s) {
   return d.innerHTML;
 }
 
+function haceCuanto(ts) {
+  if (!ts) return "sin hora";
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  if (s < 60) return "ahora";
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
+  return `hace ${Math.round(s / 86400)} d`;
+}
+
