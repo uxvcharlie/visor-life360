@@ -133,3 +133,9 @@ class PruebasMensajes(unittest.TestCase):
         lista = resumen.mensajes(self.DATOS)
         self.assertEqual(lista[0]["para"], [])
         self.assertEqual(lista[1]["para"], ["Ana"])
+
+    def test_titulo_y_foto(self):
+        """Sin texto se usa el título; las fotos se marcan."""
+        tercero = resumen.mensajes(self.DATOS)[2]
+        self.assertEqual(tercero["texto"], "sin texto")
+        self.assertTrue(tercero["foto"])
