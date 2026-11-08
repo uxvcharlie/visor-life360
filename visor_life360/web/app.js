@@ -193,3 +193,31 @@ function tarjeta(m) {
   return li;
 }
 
+// --- Ficha (al tocar el ícono, como la tarjeta de la app) -----------------
+
+function fichaHTML(m) {
+  const yo = circuloActual()?.miembros.find((x) => x.id === datos.yo);
+  const filas = [];
+  const fila = (icono, html) => html && filas.push(`<div class="fila"><span>${icono}</span><span>${html}</span></div>`);
+
+  fila("📍", texto(lineaLugar(m)) + (m.lugar && m.direccion ? `<br><small>${texto(m.direccion)}</small>` : ""));
+  const mv = movimiento(m);
+  if (mv) fila(mv.icono, texto(mv.texto));
+  if (yo && yo.lat != null && m.id !== yo.id) {
+    fila("📏", `A ${distanciaTexto(distanciaKm(yo, m))} de ti (en línea recta)`);
+  }
+  fila("🕒", `Ubicación ${haceCuanto(m.ts)}` + (m.precision ? ` · ±${Math.round(m.precision)} m` : ""));
+  if (m.bateria != null) {
+    fila("🔋", `${Math.round(m.bateria)}%${m.cargando ? " · cargando" : ""} · ${m.wifi ? "con WiFi" : "sin WiFi"}`);
+  }
+  for (const a of avisos(m)) fila("⚠", `<span class="rojo">${texto(a)}</span>`);
+  if (m.telefono) fila("📞", texto(m.telefono));
+  if (m.correo) fila("✉️", texto(m.correo));
+  const cuenta = [m.admin ? "Admin del círculo" : "", m.cuenta_desde ? `En Life360 desde ${mesAnio(m.cuenta_desde)}` : ""];
+  fila("👤", cuenta.filter(Boolean).join(" · "));
+  fila("🌐", `<code>${m.lat.toFixed(6)}, ${m.lon.toFixed(6)}</code>`);
+
+  return `<div class="ficha"><div class="cabeza">${avatarHTML(m)}<b>${texto(m.nombre)}</b></div>` +
+         `${filas.join("")}<div class="botones">${botonesFicha(m).join("")}</div></div>`;
+}
+
