@@ -58,3 +58,8 @@ class PruebasEnvio(ConLifeFalsa):
         codigo, _ = self.enviar("c-familia", "secreto", ["u-dani"])
         self.assertEqual(codigo, 200)
         self.assertEqual(self.falsa.enviados[-1]["toUserId"], ["u-dani"])
+
+    def test_pide_actualizar(self):
+        """Después de mandar, se trae el chat otra vez."""
+        self.enviar("c-familia", "hola")
+        self.assertTrue(self.estado.forzar.is_set())
