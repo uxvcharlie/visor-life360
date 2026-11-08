@@ -84,3 +84,7 @@ class PruebasSondeo(ConLifeFalsa):
         self.estado.ultima_vista = time.time() - sondeo.APAGAR_TRAS - 1
         sondeo.bucle(self.cliente, self.estado, lambda: apagado.append(True))
         self.assertEqual(apagado, [True])
+
+
+if __name__ == "__main__":
+    unittest.main()
