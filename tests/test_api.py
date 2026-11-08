@@ -39,3 +39,12 @@ class PruebasCliente(ConLifeFalsa):
         """Con destinatario, viaja en toUserId[]."""
         self.cliente.enviar_mensaje("c-familia", "solo para ti", ["u-caro"])
         self.assertEqual(self.falsa.enviados[-1]["toUserId"], ["u-caro"])
+
+
+class PruebasErrores(ConLifeFalsa):
+    def test_token_malo(self):
+        """Un token que Life360 no acepta da 401."""
+        cliente = Cliente(base=self.base, leer_token=lambda: "x" * 30, tiempo=5)
+        with self.assertRaises(ErrorLife360) as error:
+            cliente.yo()
+        self.assertEqual(error.exception.status, 401)
