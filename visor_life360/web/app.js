@@ -242,3 +242,10 @@ mapa.getContainer().addEventListener("click", (e) => {
   elegirDestino(b.dataset.privadoId);
 });
 
+// --- Marcadores -----------------------------------------------------------
+
+function marcaHTML(m) {
+  const mv = movimiento(m);
+  return avatarHTML(m) + (mv && mv.mueve ? `<span class="insignia">${mv.icono}</span>` : "");
+}
+
