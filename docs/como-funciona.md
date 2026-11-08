@@ -23,3 +23,21 @@ sequenceDiagram
     V->>L: POST /v3/circles/{id}/messages
 ```
 
+## Qué le pide a Life360
+
+Todo va a `https://api-cloudfront.life360.com` con la cabecera `authorization: Bearer <token>`.
+
+| Ruta | Para qué | Cada cuánto |
+|---|---|---|
+| `GET /v3/users/me` | Saber cuál de los miembros eres tú | Una vez |
+| `GET /v4/circles` | Lista de tus círculos | Una vez (se guarda en disco) |
+| `GET /v3/circles/{id}/members` | Ubicación, batería, movimiento, avisos | Cada 30 s |
+| `GET /v3/circles/{id}/messages` | Chat y Quick Notes | Cada 2 min |
+| `GET /v3/circles/{id}` | Color, fecha, Premium | Cada 2 min |
+| `GET /v3/circles/{id}/places` | Lugares guardados | Cada 2 min |
+| `GET /v3/circles/{id}/member/alerts` | Batería baja | Cada 2 min |
+| `POST /v3/circles/{id}/messages` | Mandar mensajes y Quick Notes | Cuando tú mandas |
+
+Al mandar se usan los campos `type=message`, `message`, `text` y, para privados, `toUserId[]` y
+`receiverIds[]`. Se mandan nombres repetidos porque Life360 no documenta cuál lee.
+
