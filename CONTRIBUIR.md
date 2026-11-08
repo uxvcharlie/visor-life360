@@ -27,3 +27,11 @@ python3 -m unittest discover -s tests -t .
 Todas usan `visor_life360/demo.py` (una Life360 falsa), así que no necesitan cuenta ni internet.
 Si agregas algo nuevo, agrega su prueba.
 
+## Estilo
+
+- Código, comentarios y mensajes en **español claro**, como le hablarías a alguien que empieza.
+- Solo biblioteca estándar de Python: nada de `pip install`.
+- Que funcione en **Windows y Linux** (rutas con `pathlib`, nada de comandos de un solo sistema).
+- La página no usa frameworks: HTML, CSS y JavaScript simples, más Leaflet para el mapa.
+- Todo texto que venga de Life360 se escapa antes de meterlo en el HTML (`texto()` en `app.js`).
+
