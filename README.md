@@ -22,3 +22,15 @@
 > Proyecto **no oficial**, sin relación con Life360. Usa la API interna de Life360, que no está
 > documentada y puede cambiar o dejar de funcionar sin aviso. Úsalo solo con **tu propia cuenta**.
 
+## ✨ Qué hace
+
+- 🗺️ **Mapa** oscuro con todas las personas de tu círculo, su foto y qué tan precisa es su ubicación.
+- 🚗 **Movimiento:** si van manejando (con km/h), caminando, en bici o desde cuándo están en un lugar.
+- 🔋 **Su teléfono:** batería, si está cargando, WiFi y avisos (ubicación apagada, batería baja…).
+- 📇 **Ficha** al tocar a alguien: a cuántos km está de ti, teléfono, correo y botones para
+  **Waze**, **Google Maps**, llamar y WhatsApp.
+- 🏠 **Lugares guardados** del círculo (Casa, Escuela…) dibujados en el mapa.
+- 💬 **Chat y Quick Notes** (❤️ ¡Te quiero!, 👋 ¡Hola!, 🚗 Voy en camino…) para mandar desde la compu.
+- 🔒 **Privados** a una sola persona, con una comprobación para que nunca le lleguen a todo el círculo.
+- 🔄 Se **actualiza solo** cada 30 segundos y se **cierra solo** cuando no lo usas.
+
