@@ -37,3 +37,13 @@ class PruebasLimpiar(unittest.TestCase):
         """Algo de menos de 20 caracteres no es un token."""
         with self.assertRaises(credencial.TokenInvalido):
             credencial.limpiar("hola")
+
+    def test_rechaza_caracteres_raros(self):
+        """Texto con caracteres que un token no tiene se rechaza."""
+        with self.assertRaises(credencial.TokenInvalido):
+            credencial.limpiar("esto no es un token <script>")
+
+    def test_rechaza_frases(self):
+        """Una frase sin espacios tendría forma de token: con espacios, no."""
+        with self.assertRaises(credencial.TokenInvalido):
+            credencial.limpiar("una imagen o cualquier otra cosa larga")
