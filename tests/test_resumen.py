@@ -82,3 +82,11 @@ class PruebasMiembro(unittest.TestCase):
         """Sin communications, se usan loginPhone y loginEmail."""
         m = resumen.miembro({"loginPhone": "+1555", "loginEmail": "x@ejemplo.com"})
         self.assertEqual((m["telefono"], m["correo"]), ("+1555", "x@ejemplo.com"))
+
+    def test_admin_y_fecha(self):
+        self.assertTrue(self.m["admin"])
+        self.assertEqual(self.m["cuenta_desde"], 1600000000.0)
+
+    def test_aviso(self):
+        """El aviso de Life360 se pasa tal cual; la página lo traduce."""
+        self.assertEqual(self.m["aviso"], "Location Services Off")
