@@ -6,6 +6,7 @@
 - Tocar la foto de alguien en el mapa ya abre su ficha. Antes se abría y se cerraba al instante, y
   solo funcionaba desde la lista.
 - La ficha abierta se actualiza sola en vez de quedarse con datos viejos.
+- Si otro programa usa el puerto 8360, el visor lo avisa en vez de abrir ese otro programa.
 
 ### Nuevo
 - Distancia entre personas: a ti en cada tarjeta, a cada uno en la ficha y líneas con los km en el mapa.
@@ -51,4 +52,4 @@ Primera versión.
 - Token con permisos `600` en Linux, nunca en el navegador ni en pantalla.
 - Servidor solo en `127.0.0.1`, con protección contra DNS rebinding y peticiones de otras páginas.
 - Esperas con backoff exponencial y respeto de `Retry-After`.
-- 114 pruebas automáticas sin cuenta ni internet (116 desde la 1.1.0).
+- 114 pruebas automáticas sin cuenta ni internet (117 desde la 1.1.0).
