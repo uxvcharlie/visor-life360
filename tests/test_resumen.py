@@ -161,3 +161,11 @@ class PruebasCirculo(unittest.TestCase):
 
     def test_lugar_sin_nombre(self):
         self.assertEqual(resumen.lugar({})["nombre"], "Lugar")
+
+    def test_bateria_baja(self):
+        alertas = [{"memberId": "a", "lowBattery": True}, {"memberId": "b", "lowBattery": False}]
+        self.assertEqual(resumen.con_bateria_baja(alertas), ["a"])
+
+
+if __name__ == "__main__":
+    unittest.main()
