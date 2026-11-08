@@ -32,3 +32,10 @@ Pídela otra vez:
 python visor.py circulos
 ```
 
+## Los mensajes privados dicen "falta comprobar"
+
+Manda un privado en un círculo donde solo estén tú y otra persona. El visor revisa que Life360 haya
+guardado a quién iba y, si funcionó, los habilita en todos los círculos.
+Si sale *"Life360 ignoró el destinatario"*, los privados quedan bloqueados en los círculos grandes:
+así nunca le llega a todo el círculo algo que era para una persona.
+
