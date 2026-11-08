@@ -28,3 +28,9 @@ class PruebasCliente(ConLifeFalsa):
 
     def test_circulo(self):
         self.assertEqual(self.cliente.circulo("c-amigos")["memberCount"], "2")
+
+    def test_enviar_mensaje(self):
+        """Lo que se manda llega con type=message y el texto."""
+        self.cliente.enviar_mensaje("c-amigos", "👋 ¡Hola!")
+        self.assertEqual(self.falsa.enviados[-1]["text"], "👋 ¡Hola!")
+        self.assertEqual(self.falsa.enviados[-1]["toUserId"], [])
