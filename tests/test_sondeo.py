@@ -30,6 +30,12 @@ class PruebasSondeo(ConLifeFalsa):
         self.assertEqual(len(familia["lugares"]), 2)
         self.assertEqual(familia["bateria_baja"], ["u-beto"])
 
+    def test_mensajes_mios(self):
+        """Los mensajes que mandaste tú vienen marcados."""
+        self.falsa.mensajes["c-amigos"].append({"id": "x", "userId": "u-ana", "text": "hola", "toUserId": [], "timestamp": 1})
+        amigos = sondeo.consultar(self.cliente, self.estado, con_extras=True)[1]
+        self.assertEqual([m["mio"] for m in amigos["mensajes"]], [True])
+
     def test_sin_extras_reusa_los_anteriores(self):
         """Entre vueltas sin extras, se conservan los de antes."""
         self.estado.circulos = sondeo.consultar(self.cliente, self.estado, con_extras=True)

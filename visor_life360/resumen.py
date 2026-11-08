@@ -64,8 +64,11 @@ def miembro(m):
     }
 
 
-def mensajes(datos, cuantos=20):
-    """Chat del círculo. Ahí llegan también las Quick Notes ("❤️ ¡Te quiero!")."""
+def mensajes(datos, cuantos=20, yo=None):
+    """Chat del círculo. Ahí llegan también las Quick Notes ("❤️ ¡Te quiero!").
+
+    Con `yo` (tu id), cada mensaje dice si lo mandaste tú ("mio").
+    """
     nombres = datos.get("names") or {}
 
     def nombre(uid):
@@ -77,6 +80,7 @@ def mensajes(datos, cuantos=20):
         salida.append({
             "id": msg.get("id"),
             "autor": nombre(msg.get("userId")),
+            "mio": yo is not None and msg.get("userId") == yo,
             "para": [nombre(u) or "¿?" for u in (msg.get("toUserId") or [])],
             "texto": msg.get("text") or msg.get("title") or "",
             "ts": numero(msg.get("timestamp")),

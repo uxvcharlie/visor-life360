@@ -28,14 +28,14 @@ def cargar_circulos(cliente):
     return circulos
 
 
-def extras(cliente, cid):
+def extras(cliente, cid, yo=None):
     """Chat, datos del círculo, lugares guardados y alertas de batería baja.
 
     Si uno falla (por ejemplo, un 404), se devuelve lo que sí se pudo. Los
     errores de token o de conexión sí se pasan hacia arriba.
     """
     pasos = (
-        ("mensajes", lambda: resumen.mensajes(cliente.mensajes(cid))),
+        ("mensajes", lambda: resumen.mensajes(cliente.mensajes(cid), yo=yo)),
         ("info", lambda: resumen.info_circulo(cliente.circulo(cid))),
         ("lugares", lambda: [resumen.lugar(p) for p in cliente.lugares(cid)]),
         ("bateria_baja", lambda: resumen.con_bateria_baja(cliente.alertas(cid))),
@@ -70,7 +70,7 @@ def consultar(cliente, estado, con_extras):
             "bateria_baja": previo.get("bateria_baja", []),
         }
         if con_extras:
-            nuevo.update(extras(cliente, c["id"]))
+            nuevo.update(extras(cliente, c["id"], estado.yo))
         salida.append(nuevo)
     return salida
 

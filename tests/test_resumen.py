@@ -140,6 +140,12 @@ class PruebasMensajes(unittest.TestCase):
         self.assertEqual(tercero["texto"], "sin texto")
         self.assertTrue(tercero["foto"])
 
+    def test_mios(self):
+        """Con tu id, se marcan los mensajes que mandaste tú."""
+        lista = resumen.mensajes(self.DATOS, yo="u-1")
+        self.assertEqual([m["mio"] for m in lista], [True, False, False])
+        self.assertFalse(any(m["mio"] for m in resumen.mensajes(self.DATOS)))
+
     def test_limite(self):
         self.assertEqual(len(resumen.mensajes(self.DATOS, cuantos=1)), 1)
 
