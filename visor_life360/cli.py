@@ -38,3 +38,18 @@ def llamar(puerto, ruta, metodo="GET"):
             return json.loads(respuesta.read() or b"{}")
     except (OSError, ValueError):
         return None
+
+
+def cmd_token(args):
+    print("Pega el token (el valor de LIFE360_AUTH_TOKEN) y presiona Enter.")
+    print("Mientras pegas no se ve nada: es normal, es para que nadie lo lea en tu pantalla.")
+    texto = getpass.getpass("Token: ")
+    try:
+        largo = credencial.guardar(texto)
+    except credencial.TokenInvalido as e:
+        print(f"\n[X] {e}\n    El token anterior no se tocó.")
+        return 1
+    print(f"[OK] Token guardado ({largo} caracteres) en {rutas.archivo_token()}")
+    if llamar(args.puerto, "/api/recargar", "POST") is not None:
+        print("     El visor abierto ya lo está usando.")
+    return 0
