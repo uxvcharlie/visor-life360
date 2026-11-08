@@ -59,3 +59,11 @@ class PruebasServidor(ConLifeFalsa):
         self.assertEqual(len(estado["circulos"]), 2)
         self.assertTrue(estado["demo"])
         self.assertIn("version", estado)
+
+    def test_estado_nunca_trae_el_token(self):
+        """El token no aparece en nada de lo que recibe la página."""
+        self.assertNotIn(b"demo-token", self.pedir("GET", "/api/estado")[1])
+
+    def test_rechaza_otro_host(self):
+        """Frena el DNS rebinding: con otro Host no se leen ubicaciones."""
+        self.assertEqual(self.pedir("GET", "/api/estado", host="malo.ejemplo:80")[0], 403)
