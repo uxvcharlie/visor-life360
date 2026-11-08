@@ -7,3 +7,9 @@ navegador cuando inicias sesión en su página. Con él, el visor puede ver tu c
 > El token funciona **como tu contraseña**: quien lo tenga puede ver la ubicación de tu círculo.
 > No lo mandes por chat, no lo pongas en capturas y no lo subas a ningún lado.
 
+## 1. Inicia sesión en la web
+
+1. Abre <https://life360.com/login> en tu navegador de siempre.
+2. Escribe tu correo o teléfono. Life360 te puede mandar un **código** por SMS o correo: escríbelo.
+3. Cuando entres, deja esa pestaña abierta.
+
