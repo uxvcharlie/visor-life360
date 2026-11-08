@@ -162,3 +162,14 @@ Más respuestas en [docs/preguntas-frecuentes.md](docs/preguntas-frecuentes.md).
 
 Detalles en [docs/seguridad-y-privacidad.md](docs/seguridad-y-privacidad.md).
 
+## 🛠️ Cómo funciona
+
+```mermaid
+flowchart LR
+    N["Tu navegador<br>(el mapa)"] -- "cada 5 s" --> V["visor.py<br>127.0.0.1:8360"]
+    V -- "cada 30 s, con tu token" --> L["Life360<br>(API no oficial)"]
+    N -- "teselas del mapa" --> O["OpenStreetMap"]
+```
+
+Más detalle (rutas de la API, qué se pide y cada cuánto) en [docs/como-funciona.md](docs/como-funciona.md).
+
