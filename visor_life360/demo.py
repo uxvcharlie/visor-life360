@@ -81,3 +81,15 @@ LUGARES = [
     {"name": "Casa", "latitude": str(CENTRO[0]), "longitude": str(CENTRO[1]), "radius": "120"},
     {"name": "Oficina", "latitude": str(CENTRO[0] + 0.011), "longitude": str(CENTRO[1] - 0.016), "radius": "200"},
 ]
+
+
+def mensajes_iniciales():
+    t = ahora()
+    return {
+        "c-familia": [
+            {"id": "m1", "userId": "u-beto", "text": "🚗 Voy en camino", "toUserId": [], "timestamp": t - 300},
+            {"id": "m2", "userId": "u-caro", "text": "❤️ ¡Te quiero!", "toUserId": [], "timestamp": t - 3600},
+            {"id": "m3", "userId": "u-dani", "text": "Llego tarde hoy", "toUserId": ["u-ana"], "timestamp": t - 7200},
+        ],
+        "c-amigos": [],
+    }
