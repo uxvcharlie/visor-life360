@@ -71,3 +71,13 @@ def miembros():
                           issues={"title": "Location Services Off"},
                           loc={"name": "Oficina", "timestamp": str(ahora() - 50 * 60)}),
     }
+
+
+CIRCULOS = {
+    "c-familia": {"name": "Familia", "color": "#8e3b50", "personas": ["u-ana", "u-beto", "u-caro", "u-dani"]},
+    "c-amigos": {"name": "Amigos", "color": "#4f3852", "personas": ["u-ana", "u-caro"]},
+}
+LUGARES = [
+    {"name": "Casa", "latitude": str(CENTRO[0]), "longitude": str(CENTRO[1]), "radius": "120"},
+    {"name": "Oficina", "latitude": str(CENTRO[0] + 0.011), "longitude": str(CENTRO[1] - 0.016), "radius": "200"},
+]
