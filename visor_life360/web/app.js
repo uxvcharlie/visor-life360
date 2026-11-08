@@ -3,3 +3,10 @@
 
 "use strict";
 
+// Pasado este tiempo sin actualizar, la ubicación se marca como vieja (gris)
+const VIEJO_MIN = 30;
+// Cabeceras que el servidor exige en los POST (así otras páginas no pueden mandar nada)
+const PROPIAS = { "content-type": "application/json", "x-visor-life360": "1" };
+// Quick Notes: van al chat del círculo
+const NOTAS = ["❤️ ¡Te quiero!", "👋 ¡Hola!", "🏠 Ya llegué", "🚗 Voy en camino", "👍 ¡Ok!", "😘"];
+
