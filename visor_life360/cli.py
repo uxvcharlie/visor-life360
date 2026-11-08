@@ -79,3 +79,12 @@ def cmd_parar(args):
         return 1
     print("[OK] Visor cerrado.")
     return 0
+
+
+def preparar_demo():
+    """Arranca la Life360 falsa y usa una carpeta temporal (no toca tu token)."""
+    from .demo import TOKEN, LifeFalsa
+
+    os.environ["VISOR_LIFE360_CONFIG"] = tempfile.mkdtemp(prefix="visor-life360-demo-")
+    base = LifeFalsa().iniciar()
+    return Cliente(base=base, leer_token=lambda: TOKEN)
