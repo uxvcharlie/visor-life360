@@ -26,3 +26,15 @@ PUERTO_DEMO = 8361
 
 def url(puerto):
     return f"http://127.0.0.1:{puerto}"
+
+
+def llamar(puerto, ruta, metodo="GET"):
+    """Habla con un visor que ya esté abierto. Devuelve None si no hay ninguno."""
+    datos = b"{}" if metodo == "POST" else None
+    cabeceras = {"content-type": "application/json", "x-visor-life360": "1"}
+    req = urllib.request.Request(url(puerto) + ruta, data=datos, method=metodo, headers=cabeceras)
+    try:
+        with urllib.request.urlopen(req, timeout=3) as respuesta:
+            return json.loads(respuesta.read() or b"{}")
+    except (OSError, ValueError):
+        return None
