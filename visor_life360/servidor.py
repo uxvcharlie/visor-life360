@@ -24,3 +24,90 @@ TIPOS = {
 }
 LARGO_MAX_PETICION = 4096
 CABECERA_PROPIA = "x-visor-life360"
+
+
+def crear_manejador(cliente, estado, puerto, apagar, extra=None):
+    """Arma la clase que atiende cada petición.
+
+    `extra` se agrega a /api/estado (por ejemplo {"demo": True}).
+    """
+    propios = {f"127.0.0.1:{puerto}", f"localhost:{puerto}"}
+
+    class Manejador(BaseHTTPRequestHandler):
+        server_version = f"visor-life360/{__version__}"
+
+        def log_message(self, *args):
+            pass
+
+        def responder(self, codigo, cuerpo, tipo="application/json; charset=utf-8"):
+            if isinstance(cuerpo, (dict, list)):
+                cuerpo = json.dumps(cuerpo, ensure_ascii=False).encode("utf-8")
+            self.send_response(codigo)
+            self.send_header("content-type", tipo)
+            self.send_header("cache-control", "no-store")
+            self.send_header("x-content-type-options", "nosniff")
+            self.end_headers()
+            self.wfile.write(cuerpo)
+
+        def host_propio(self):
+            """Frena el "DNS rebinding": una página con un dominio que apunte a
+            127.0.0.1 llega con otro Host y no puede leer tus ubicaciones."""
+            return self.headers.get("host") in propios
+
+        def peticion_propia(self):
+            """Cualquier página que abras puede intentar un POST a 127.0.0.1.
+            Solo se acepta si viene del mismo mapa: Host y Origin locales, la
+            cabecera propia y JSON. Eso obliga al navegador a pedir permiso
+            (CORS) antes, y este servidor nunca lo da."""
+            origen = self.headers.get("origin")
+            return (
+                self.host_propio()
+                and (origen is None or urllib.parse.urlparse(origen).netloc in propios)
+                and self.headers.get(CABECERA_PROPIA) == "1"
+                and (self.headers.get("content-type") or "").startswith("application/json")
+            )
+
+        def do_GET(self):
+            if not self.host_propio():
+                return self.responder(403, {"error": "petición rechazada"})
+            ruta = urllib.parse.urlparse(self.path).path
+            if ruta == "/api/estado":
+                estado.ultima_vista = time.time()
+                adicional = {"privados": envio.privados_comprobados(), "version": __version__}
+                adicional.update(extra or {})
+                return self.responder(200, estado.foto(adicional))
+            archivo = (WEB / ("index.html" if ruta == "/" else ruta.lstrip("/"))).resolve()
+            if WEB in archivo.parents and archivo.is_file():
+                tipo = TIPOS.get(archivo.suffix, "application/octet-stream")
+                return self.responder(200, archivo.read_bytes(), tipo)
+            self.responder(404, {"error": "no existe"})
+
+        def leer_json(self):
+            largo = min(int(self.headers.get("content-length") or 0), LARGO_MAX_PETICION)
+            pedido = json.loads(self.rfile.read(largo) or b"{}")
+            if not isinstance(pedido, dict):
+                raise ValueError("se esperaba un objeto JSON")
+            return pedido
+
+        def do_POST(self):
+            if not self.peticion_propia():
+                return self.responder(403, {"error": "petición rechazada"})
+            try:
+                pedido = self.leer_json()
+            except ValueError:
+                return self.responder(400, {"error": "JSON inválido"})
+            estado.ultima_vista = time.time()
+            if self.path == "/api/recargar":
+                estado.forzar.set()
+                return self.responder(202, {"ok": True})
+            if self.path == "/api/mensaje":
+                codigo, respuesta = envio.enviar(cliente, estado, pedido.get("circulo"),
+                                                 pedido.get("texto"), pedido.get("para"))
+                return self.responder(codigo, respuesta)
+            if self.path == "/api/apagar":
+                self.responder(202, {"ok": True})
+                threading.Thread(target=apagar, daemon=True).start()
+                return None
+            return self.responder(404, {"error": "no existe"})
+
+    return Manejador
