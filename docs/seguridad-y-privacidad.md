@@ -16,3 +16,16 @@ tomaron para cuidarla.
 - **Nunca llega al navegador.** La página no lo conoce.
 - Para borrarlo: `python visor.py olvidar`.
 
+## El servidor local
+
+- Solo escucha en `127.0.0.1`: otros equipos de tu red no lo pueden abrir.
+- **Protección contra otras páginas web.** Cualquier página que visites podría intentar mandar
+  peticiones a `127.0.0.1:8360`. Por eso:
+  - Toda petición debe traer `Host: 127.0.0.1:8360` (o `localhost`). Eso frena el
+    *DNS rebinding* (un dominio que apunta a tu propia compu para leer los datos).
+  - Los `POST` (mandar mensajes, actualizar, apagar) además necesitan la cabecera
+    `x-visor-life360: 1`, `content-type: application/json` y, si viene, un `Origin` local.
+    Con esas cabeceras el navegador tiene que pedir permiso (CORS) antes, y el visor nunca lo da.
+- Solo sirve archivos de su carpeta `web/`: no se puede pedir `/../algo`.
+- Lo de arriba tiene pruebas en `tests/test_servidor.py`.
+
