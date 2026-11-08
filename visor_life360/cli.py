@@ -145,3 +145,14 @@ ACCIONES = {
     "olvidar": cmd_olvidar,
     "parar": cmd_parar,
 }
+
+
+def main(argv=None):
+    # En la consola de Windows algunos caracteres no se pueden mostrar
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, "reconfigure"):
+            flujo.reconfigure(errors="replace")
+    args = crear_parser().parse_args(argv)
+    if args.puerto is None:
+        args.puerto = PUERTO_DEMO if args.demo else PUERTO
+    return ACCIONES[args.accion](args)
