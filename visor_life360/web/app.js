@@ -357,3 +357,16 @@ function paraQuien(circulo) {
   return `solo a ${primerNombre(m?.nombre)} 🔒`;
 }
 
+function pintarNotas(circulo) {
+  if (!circulo || !datos) return;
+  pintarDestinos(circulo);
+  const apagado = datos.envio === false ? " apagado" : "";
+  $("botonesNotas").innerHTML = `<div class="reacciones${apagado}">` +
+    NOTAS.map((n, i) => `<button type="button" data-accion="elegir" data-i="${i}">${texto(n)}</button>`).join("") + `</div>`;
+  $("botonesNotas").hidden = $("formLibre").hidden = !!pendiente;
+  $("confirmacion").innerHTML = !pendiente ? "" :
+    `<div class="confirmar"><span>Enviar <b>${texto(pendiente)}</b> ${texto(paraQuien(circulo))}</span>` +
+    `<button type="button" data-accion="enviar" ${enviando ? "disabled" : ""}>${enviando ? "Enviando…" : "Enviar"}</button>` +
+    `<button type="button" data-accion="cancelar" class="sec">Cancelar</button></div>`;
+}
+
