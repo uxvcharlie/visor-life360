@@ -160,3 +160,13 @@ function avatarHTML(m) {
   return div.outerHTML;
 }
 
+function metaHTML(m) {
+  const partes = [`<span>${haceCuanto(m.ts)}</span>`];
+  if (m.bateria != null) {
+    const baja = m.bateria <= 20 ? " baja" : "";
+    partes.push(`<span class="bateria${baja}">🔋 ${Math.round(m.bateria)}%${m.cargando ? " ⚡" : ""}</span>`);
+  }
+  if (m.wifi) partes.push(`<span>📶 WiFi</span>`);
+  return partes.join("");
+}
+
