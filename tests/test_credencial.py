@@ -64,3 +64,10 @@ class PruebasGuardar(ConConfig):
     def test_guardar_devuelve_el_largo(self):
         """guardar() devuelve cuántos caracteres tiene el token limpio."""
         self.assertEqual(credencial.guardar(f"Bearer {EJEMPLO}"), len(EJEMPLO))
+
+    def test_token_invalido_no_borra_el_anterior(self):
+        """Si pegas algo que no es token, el que ya tenías sigue igual."""
+        credencial.guardar(EJEMPLO)
+        with self.assertRaises(credencial.TokenInvalido):
+            credencial.guardar("una imagen o cualquier otra cosa")
+        self.assertEqual(credencial.leer(), EJEMPLO)
