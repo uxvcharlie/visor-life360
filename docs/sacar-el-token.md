@@ -68,3 +68,10 @@ Pega con **Ctrl+Shift+V** y presiona **Enter**.
 Solo cuando el mapa diga que el token venció. Puede durar semanas. Si cierras sesión en la web de
 Life360, el token deja de servir.
 
+## ¿Cómo lo borro?
+
+```bash
+python visor.py olvidar
+```
+
+En Windows, `py visor.py olvidar`. Hazlo si vas a prestar o vender la compu.
