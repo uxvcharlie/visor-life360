@@ -53,3 +53,14 @@ class PruebasLimpiar(unittest.TestCase):
         for valor in ("", None, "   "):
             with self.assertRaises(credencial.TokenInvalido):
                 credencial.limpiar(valor)
+
+
+class PruebasGuardar(ConConfig):
+    def test_guardar_y_leer(self):
+        """Lo que se guarda es lo mismo que se lee."""
+        credencial.guardar(EJEMPLO)
+        self.assertEqual(credencial.leer(), EJEMPLO)
+
+    def test_guardar_devuelve_el_largo(self):
+        """guardar() devuelve cuántos caracteres tiene el token limpio."""
+        self.assertEqual(credencial.guardar(f"Bearer {EJEMPLO}"), len(EJEMPLO))
