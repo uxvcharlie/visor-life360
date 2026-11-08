@@ -83,3 +83,15 @@ El visor entra a Life360 con el *token* de tu sesión web: es como una llave tem
 
 ¿Te perdiste? La guía con más detalle está en [docs/sacar-el-token.md](docs/sacar-el-token.md).
 
+## 🗺️ Paso 2: abrirlo
+
+| Sistema | Cómo |
+|---|---|
+| Windows | Doble clic en `iniciar.bat` (o en el ícono del Escritorio) |
+| Linux | `./iniciar.sh` (o **Visor Life360** en el menú de aplicaciones) |
+
+Se abre solo en tu navegador, en <http://127.0.0.1:8360>.
+
+- Deja abierta la ventana negra (la terminal): **es el visor**. Si la cierras, el mapa deja de actualizarse.
+- Si no lo usas por 15 minutos, se cierra solo.
+
