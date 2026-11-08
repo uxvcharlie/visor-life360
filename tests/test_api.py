@@ -75,3 +75,10 @@ class PruebasErrores(ConLifeFalsa):
         with self.assertRaises(ErrorLife360) as error:
             cliente.yo()
         self.assertEqual(error.exception.status, -1)
+
+
+class PruebasRetryAfter(unittest.TestCase):
+    def test_valores(self):
+        self.assertEqual(leer_retry_after({"retry-after": "10"}), 10.0)
+        self.assertIsNone(leer_retry_after({}))
+        self.assertIsNone(leer_retry_after({"retry-after": "Wed, 21 Oct 2015 07:28:00 GMT"}))
