@@ -1,0 +1,18 @@
+/* Visor Life360: tema oscuro (tinta y vino). */
+
+/* --- Colores ----------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+  --tinta: #141216;
+  --panel: #1c191e;
+  --tarjeta: #242026;
+  --borde: #342e36;
+  --texto: #e9e4ea;
+  --suave: #a49aa6;
+  --vino: #8e3b50;
+  --vino-claro: #c0607a;
+  --ciruela: #4f3852;
+  --verde: #7fa37a;
+  --dorado: #c9a45c;
+  --rojo: #c4574b;
+}
