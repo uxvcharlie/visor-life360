@@ -51,3 +51,10 @@ class PruebasEnvio(ConLifeFalsa):
         codigo, respuesta = self.enviar("c-amigos", "prueba", ["u-caro"])
         self.assertEqual((codigo, respuesta.get("comprobacion")), (200, True))
         self.assertTrue(envio.privados_comprobados())
+
+    def test_despues_de_comprobar(self):
+        """Comprobado una vez, ya se pueden mandar en círculos grandes."""
+        self.enviar("c-amigos", "prueba", ["u-caro"])
+        codigo, _ = self.enviar("c-familia", "secreto", ["u-dani"])
+        self.assertEqual(codigo, 200)
+        self.assertEqual(self.falsa.enviados[-1]["toUserId"], ["u-dani"])
