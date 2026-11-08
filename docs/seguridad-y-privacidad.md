@@ -44,3 +44,13 @@ Se muestra lo que Life360 comparte con los miembros de tu círculo: ubicación, 
 lugares, teléfono y correo. **No** se muestran el PIN ni los datos médicos, aunque Life360 los mande.
 Tampoco se intenta sacar la IP de nadie.
 
+## Conexiones a internet
+
+Solo dos:
+
+1. `api-cloudfront.life360.com`, con tu token.
+2. `tile.openstreetmap.org`, para el mapa (lo pide tu navegador; OpenStreetMap ve qué zona del mapa
+   estás mirando, como en cualquier página con mapa).
+
+La página también descarga Leaflet desde `cdnjs.cloudflare.com`. No hay analíticas ni rastreo.
+
