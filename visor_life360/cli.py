@@ -19,3 +19,10 @@ import webbrowser
 
 from . import __version__, credencial, rutas
 from .api import Cliente
+
+PUERTO = 8360
+PUERTO_DEMO = 8361
+
+
+def url(puerto):
+    return f"http://127.0.0.1:{puerto}"
