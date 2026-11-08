@@ -83,3 +83,15 @@ def mensajes(datos, cuantos=20):
             "foto": bool(msg.get("photo")),
         })
     return salida
+
+
+def info_circulo(c):
+    """Color, fecha de creación, cuántos son y si el círculo tiene Premium."""
+    rasgos = c.get("features") or {}
+    return {
+        "color": c.get("color"),
+        "creado": numero(c.get("createdAt")),
+        "miembros": numero(c.get("memberCount")),
+        "sin_leer": numero(c.get("unreadMessages")),
+        "premium": si(rasgos.get("premium")),
+    }
