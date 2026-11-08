@@ -15,3 +15,16 @@ API = "https://api-cloudfront.life360.com"
 # Life360 rechaza clientes que no conoce: este es el de su app de Android
 AGENTE = "com.life360.android.safetymapd/KOKO/23.50.0 android/13"
 FORMULARIO = "application/x-www-form-urlencoded"
+
+
+class ErrorLife360(Exception):
+    """Algo salió mal al hablar con Life360.
+
+    status: el código HTTP, 0 si el problema es el token, -1 si no hay conexión.
+    retry_after: segundos que pidió esperar Life360 (cabecera Retry-After).
+    """
+
+    def __init__(self, status, mensaje, retry_after=None):
+        super().__init__(mensaje)
+        self.status = status
+        self.retry_after = retry_after
