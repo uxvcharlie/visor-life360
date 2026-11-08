@@ -7,3 +7,13 @@ def numero(valor):
         return float(valor)
     except (TypeError, ValueError):
         return None
+
+
+def si(valor):
+    """Life360 manda los sí/no como "1"/"0", True/False o "true"/"false"."""
+    return str(valor).lower() in ("1", "true")
+
+
+def unir(*partes):
+    """Une las partes que no estén vacías: ("Calle 1", None, "Centro") -> "Calle 1, Centro"."""
+    return ", ".join(p for p in partes if p) or None
