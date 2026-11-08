@@ -136,3 +136,17 @@ En Windows usa `py visor.py …`; en Linux, `./iniciar.sh …` o `python3 visor.
 | `--puerto 8370` | Usa otro puerto (si el 8360 está ocupado) |
 | `--no-abrir` | No abre el navegador |
 
+## 🩺 Problemas comunes
+
+| Lo que ves | Qué hacer |
+|---|---|
+| *Todavía no hay token* | Haz el [Paso 1](#-paso-1-tu-token-solo-una-vez). |
+| *El token venció o no es válido* | Saca el token otra vez y guárdalo (Paso 1). Life360 lo vence cada cierto tiempo. |
+| *Eso no parece un token* | Copiaste otra cosa (o el nombre en vez del valor). Copia solo el **valor**. |
+| *Life360 respondió 429* | Life360 pide calma. El visor espera solo y reintenta. |
+| *Sin conexión con Life360* | Revisa tu internet. Reintenta solo en unos segundos. |
+| *No se pudo usar el puerto* | Ábrelo con otro puerto: `visor.py --puerto 8370`. |
+| `python` no se reconoce (Windows) | Reinstala Python marcando **"Add python.exe to PATH"**. |
+
+Más respuestas en [docs/preguntas-frecuentes.md](docs/preguntas-frecuentes.md).
+
