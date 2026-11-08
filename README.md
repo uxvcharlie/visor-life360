@@ -173,3 +173,11 @@ flowchart LR
 
 Más detalle (rutas de la API, qué se pide y cada cuánto) en [docs/como-funciona.md](docs/como-funciona.md).
 
+## ✅ Pruebas
+
+Las pruebas usan una Life360 falsa con datos inventados: no hace falta cuenta ni internet.
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
