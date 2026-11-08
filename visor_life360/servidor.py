@@ -111,3 +111,16 @@ def crear_manejador(cliente, estado, puerto, apagar, extra=None):
             return self.responder(404, {"error": "no existe"})
 
     return Manejador
+
+
+def crear_servidor(cliente, puerto, extra=None):
+    """Crea el servidor y el estado. Arrancarlo es cosa de `servir`."""
+    estado = Estado()
+    caja = {}
+
+    def apagar():
+        caja["servidor"].shutdown()
+
+    manejador = crear_manejador(cliente, estado, puerto, apagar, extra)
+    caja["servidor"] = ThreadingHTTPServer(("127.0.0.1", puerto), manejador)
+    return caja["servidor"], estado, apagar
