@@ -401,3 +401,8 @@ async function enviarMensaje(nota) {
   pintar();
 }
 
+$("destino").onchange = () => {
+  destino = $("destino").value;
+  pintarNotas(circuloActual());
+};
+
