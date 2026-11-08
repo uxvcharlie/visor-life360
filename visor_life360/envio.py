@@ -33,3 +33,20 @@ def comprobar_privado(cliente, cid, yo, texto, para):
         if m.get("userId") == yo and (m.get("text") or "").strip() == texto:
             return set(para) <= set(m.get("toUserId") or [])
     return None
+
+
+def validar(estado, cid, texto, para):
+    """Devuelve (código, error) si algo está mal, o None si se puede mandar."""
+    circulo = estado.circulo(cid)
+    if circulo is None:
+        return 400, {"error": "Ese círculo no existe"}
+    if not isinstance(texto, str) or not texto.strip() or len(texto) > LARGO_MAX:
+        return 400, {"error": f"El mensaje debe tener entre 1 y {LARGO_MAX} caracteres"}
+    otros = {m["id"] for m in circulo["miembros"]} - {estado.yo}
+    if not isinstance(para, list) or not set(para) <= otros:
+        return 400, {"error": "Destinatario inválido"}
+    # Si Life360 ignorara el destinatario, un privado le llegaría a todo el
+    # círculo. En un círculo de 2 (tú + 1) da igual, por eso ahí se comprueba.
+    if para and len(otros) > 1 and not privados_comprobados():
+        return 409, {"error": "Primero comprueba los privados: manda uno en un círculo de 2 personas."}
+    return None
