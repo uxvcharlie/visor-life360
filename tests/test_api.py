@@ -68,3 +68,10 @@ class PruebasErrores(ConLifeFalsa):
         with self.assertRaises(ErrorLife360) as error:
             cliente.yo()
         self.assertEqual(error.exception.status, 0)
+
+    def test_sin_conexion(self):
+        """Si no hay nada escuchando, status -1."""
+        cliente = Cliente(base=f"http://127.0.0.1:{puerto_libre()}", leer_token=lambda: "x" * 30, tiempo=2)
+        with self.assertRaises(ErrorLife360) as error:
+            cliente.yo()
+        self.assertEqual(error.exception.status, -1)
