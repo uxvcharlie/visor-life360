@@ -145,3 +145,12 @@ class PruebasMensajes(unittest.TestCase):
 
     def test_sin_mensajes(self):
         self.assertEqual(resumen.mensajes({}), [])
+
+
+class PruebasCirculo(unittest.TestCase):
+    def test_info(self):
+        info = resumen.info_circulo({"color": "#123456", "createdAt": "1600000000",
+                                     "memberCount": "4", "unreadMessages": "2",
+                                     "features": {"premium": "0"}})
+        self.assertEqual(info, {"color": "#123456", "creado": 1600000000.0, "miembros": 4.0,
+                                "sin_leer": 2.0, "premium": False})
