@@ -54,3 +54,15 @@ def guardar(texto):
             os.umask(mascara)
     os.replace(temporal, destino)
     return len(token)
+
+
+def leer():
+    """Devuelve el token guardado o lanza TokenInvalido con un mensaje claro."""
+    archivo = rutas.archivo_token()
+    if not archivo.exists():
+        raise TokenInvalido("Todavía no hay token. Corre: python visor.py token")
+    try:
+        contenido = archivo.read_text(encoding="ascii")
+    except (UnicodeDecodeError, ValueError):
+        raise TokenInvalido("El token guardado no es texto. Vuelve a correr: python visor.py token") from None
+    return limpiar(contenido)
