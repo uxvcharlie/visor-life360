@@ -104,3 +104,11 @@ class PruebasMiembro(unittest.TestCase):
         self.assertIsNone(m["lat"])
         self.assertIsNone(m["bateria"])
         self.assertEqual(m["actividad"], "unknown")
+
+    def test_miembro_vacio(self):
+        """Hasta un miembro vacío tiene nombre para mostrar."""
+        self.assertEqual(resumen.miembro({})["nombre"], "¿?")
+
+    def test_no_comparte(self):
+        m = resumen.miembro({"features": {"shareLocation": "0"}})
+        self.assertFalse(m["comparte"])
