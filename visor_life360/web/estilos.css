@@ -64,3 +64,13 @@ button {
 }
 button:hover { background: var(--vino); }
 button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--vino-claro); outline-offset: 2px; }
+select {
+  width: 100%;
+  margin-top: 10px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+}
