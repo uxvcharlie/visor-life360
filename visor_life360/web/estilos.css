@@ -198,3 +198,12 @@ li:hover, li.activo { border-color: var(--vino); }
   max-width: calc(100vw - 32px);
 }
 #aviso.mal { border-color: var(--rojo); }
+
+/* --- Pantallas angostas ------------------------------------------------ */
+@media (max-width: 700px) {
+  body { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+  aside { order: 2; border-right: 0; border-top: 1px solid var(--borde); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
