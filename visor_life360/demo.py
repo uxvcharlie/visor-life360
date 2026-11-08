@@ -57,3 +57,17 @@ def beto_en_camino():
             "longitude": str(CENTRO[1] + 0.02 * math.cos(angulo)),
             "isDriving": "1", "inTransit": "1", "userActivity": "in_vehicle",
             "speed": 13.4, "timestamp": str(ahora() - 20), "address1": "Gran Vía"}
+
+
+def miembros():
+    return {
+        "u-ana": persona("u-ana", "Ana", "García", 0.0, 0.0, 82, isAdmin="1",
+                         loc={"name": "Casa", "charge": "1"}),
+        "u-beto": persona("u-beto", "Beto", "Ruiz", 0.0, 0.0, 15, loc=beto_en_camino()),
+        "u-caro": persona("u-caro", "Caro", "López", -0.006, -0.009, 54,
+                          loc={"userActivity": "os_walking", "inTransit": "1", "speed": 1.4,
+                               "wifiState": "0", "address1": "Parque del Retiro"}),
+        "u-dani": persona("u-dani", "Dani", "Torres", 0.011, -0.016, 67,
+                          issues={"title": "Location Services Off"},
+                          loc={"name": "Oficina", "timestamp": str(ahora() - 50 * 60)}),
+    }
