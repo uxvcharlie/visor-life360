@@ -333,3 +333,21 @@ function pintarMensajes(circulo) {
   $("mensajes").innerHTML = msgs.length ? msgs.map(mensajeHTML).join("") : `<div class="msg vacio">Sin mensajes todavía</div>`;
 }
 
+// --- Mandar mensajes ------------------------------------------------------
+
+function pintarDestinos(circulo) {
+  const otros = otrosDe(circulo);
+  const permitido = privadoPermitido(circulo);
+  const clave = circulo.id + otros.map((m) => m.id).join() + permitido;
+  if (clave === claveDestinos) return; // no rehacer el select si nada cambió
+  claveDestinos = clave;
+  const nombres = otros.map((m) => primerNombre(m.nombre)).join(", ");
+  $("destino").innerHTML =
+    `<option value="">Todo el círculo (${texto(nombres || "nadie")})</option>` +
+    otros.map((m) =>
+      `<option value="${texto(m.id)}" ${permitido ? "" : "disabled"}>🔒 Solo ${texto(m.nombre)}` +
+      `${permitido ? "" : " (falta comprobar)"}</option>`).join("");
+  if (!otros.some((m) => m.id === destino) || !permitido) destino = "";
+  $("destino").value = destino;
+}
+
