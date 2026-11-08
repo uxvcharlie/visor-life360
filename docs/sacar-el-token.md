@@ -56,3 +56,10 @@ Pega con **Ctrl+Shift+V** y presiona **Enter**.
 > Mientras pegas **no se ve nada**. Es a propósito, para que nadie lo lea en tu pantalla.
 > Si sale `[OK] Token guardado`, ya está.
 
+## ¿Y si sale un error?
+
+| Mensaje | Qué pasó |
+|---|---|
+| `Eso no parece un token` | Copiaste otra cosa. Vuelve al paso 3. Tu token anterior no se tocó. |
+| `El token venció o no es válido` (en el mapa) | Life360 vence los tokens cada cierto tiempo. Repite toda la guía. |
+
