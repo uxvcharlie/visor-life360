@@ -249,3 +249,27 @@ function marcaHTML(m) {
   return avatarHTML(m) + (mv && mv.mueve ? `<span class="insignia">${mv.icono}</span>` : "");
 }
 
+function pintarMarcador(m) {
+  const mueve = movimiento(m)?.mueve;
+  const icono = L.divIcon({
+    className: "marca" + (mueve ? " moviendo" : ""),
+    html: marcaHTML(m),
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+  });
+  let capa = capas.get(m.id);
+  if (!capa) {
+    capa = {
+      radio: L.circle([m.lat, m.lon], { radius: m.precision || 0, color: "#8e3b50", weight: 1, fillOpacity: 0.12 }).addTo(mapa),
+      marca: L.marker([m.lat, m.lon], { icon: icono, title: m.nombre }).addTo(mapa),
+    };
+    capa.marca.on("click", () => enfocar(capa.m));
+    capas.set(m.id, capa);
+  } else {
+    capa.marca.setLatLng([m.lat, m.lon]).setIcon(icono);
+    capa.radio.setLatLng([m.lat, m.lon]).setRadius(m.precision || 0);
+  }
+  capa.m = m;
+  capa.marca.bindPopup(fichaHTML(m), { maxWidth: 320, minWidth: 260, className: "popup-ficha" });
+}
+
