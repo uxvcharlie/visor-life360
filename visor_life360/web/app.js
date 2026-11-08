@@ -57,3 +57,11 @@ function haceCuanto(ts) {
   return `hace ${Math.round(s / 86400)} d`;
 }
 
+const mesAnio = (ts) => new Date(ts * 1000).toLocaleDateString("es", { month: "short", year: "numeric" });
+
+const primerNombre = (nombre) => (nombre || "¿?").split(" ")[0];
+
+function iniciales(nombre) {
+  return nombre.split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
+}
+
