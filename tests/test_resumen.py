@@ -97,3 +97,10 @@ class PruebasMiembro(unittest.TestCase):
         self.assertNotIn("1234", texto)
         self.assertNotIn("O+", texto)
         self.assertNotIn("pin", texto.lower())
+
+    def test_miembro_sin_ubicacion(self):
+        """Alguien sin ubicación no rompe nada: todo queda en None."""
+        m = resumen.miembro({"id": "u-2", "firstName": "Beto", "location": None})
+        self.assertIsNone(m["lat"])
+        self.assertIsNone(m["bateria"])
+        self.assertEqual(m["actividad"], "unknown")
