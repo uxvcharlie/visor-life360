@@ -113,3 +113,18 @@ class Cliente:
     def alertas(self, cid):
         """Alertas por miembro (por ahora, batería baja)."""
         return self.pedir(f"/v3/circles/{cid}/member/alerts").get("alerts", [])
+
+    # --- Escribir ---------------------------------------------------------
+
+    def enviar_mensaje(self, cid, texto, para=()):
+        """Manda un mensaje al chat del círculo; con `para`, solo a esas personas.
+
+        Se mandan "message" y "text" con el mismo valor, y "toUserId[]" y
+        "receiverIds[]" con los mismos ids, porque no está documentado cuál lee
+        Life360. Los que sobran, los ignora.
+        """
+        campos = [("type", "message"), ("message", texto), ("text", texto)]
+        for persona in para:
+            campos += [("toUserId[]", persona), ("receiverIds[]", persona)]
+        datos = urllib.parse.urlencode(campos).encode()
+        return self.pedir(f"/v3/circles/{cid}/messages", "POST", datos)
