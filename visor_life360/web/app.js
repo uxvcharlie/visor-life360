@@ -110,3 +110,20 @@ const AVISOS = {
   "Logged Out": "Cerró sesión en Life360",
 };
 
+function movimiento(m) {
+  if (!m.comparte || m.lat == null) return null;
+  const kmh = m.velocidad != null && m.velocidad >= 0 ? Math.round(m.velocidad * 3.6) : null;
+  const vel = kmh ? ` · ${kmh} km/h` : "";
+  if (m.manejando) return { icono: "🚗", texto: "Manejando" + vel, mueve: true };
+  const act = ACTIVIDADES[m.actividad];
+  if (act) return { icono: act[0], texto: act[1] + vel, mueve: act[1] !== "Quieto" };
+  if (m.en_transito || (kmh && kmh >= 3)) return { icono: "➜", texto: "En movimiento" + vel, mueve: true };
+  if (m.lugar && m.desde) {
+    const desde = haceCuanto(m.desde);
+    const txt = desde === "ahora" ? `Acaba de llegar a ${m.lugar}` : `En ${m.lugar} desde ${desde}`;
+    return { icono: "📍", texto: txt, mueve: false };
+  }
+  if (kmh === 0) return { icono: "⏸", texto: "Quieto", mueve: false };
+  return null;
+}
+
