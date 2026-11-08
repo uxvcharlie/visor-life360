@@ -351,3 +351,9 @@ function pintarDestinos(circulo) {
   $("destino").value = destino;
 }
 
+function paraQuien(circulo) {
+  if (!destino) return `a todo «${circulo.nombre.trim()}»`;
+  const m = circulo.miembros.find((x) => x.id === destino);
+  return `solo a ${primerNombre(m?.nombre)} 🔒`;
+}
+
