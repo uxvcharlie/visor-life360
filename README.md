@@ -102,3 +102,13 @@ Se abre solo en tu navegador, en <http://127.0.0.1:8360>.
 - Windows: doble clic en `demo.bat`
 - Linux: `./iniciar.sh --demo`
 
+## 📇 La ficha de cada persona
+
+Toca el ícono de cualquiera en el mapa (como en la app):
+
+<img src="docs/img/ficha.jpg" alt="Ficha de una persona con distancia, batería, teléfono y botones de Waze y Google Maps" width="760">
+
+- **Waze** y **Google Maps** abren la ruta hasta esa persona.
+- **Llamar** y **WhatsApp** usan el número que tiene en Life360.
+- **✉ Mensaje** te deja escribirle solo a esa persona.
+
