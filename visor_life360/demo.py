@@ -108,3 +108,83 @@ class LifeFalsa:
         self.enviados = []
         self.siguiente_error = None  # (status, cabeceras) para simular fallas
         self.servidor = None
+
+    def manejador(self):
+        falsa = self
+
+        class Manejador(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def json(self, codigo, cuerpo, cabeceras=None):
+                datos = json.dumps(cuerpo).encode("utf-8")
+                self.send_response(codigo)
+                self.send_header("content-type", "application/json")
+                for clave, valor in (cabeceras or {}).items():
+                    self.send_header(clave, valor)
+                self.end_headers()
+                self.wfile.write(datos)
+
+            def autorizado(self):
+                if falsa.siguiente_error:
+                    status, cabeceras = falsa.siguiente_error
+                    falsa.siguiente_error = None
+                    self.json(status, {"errorMessage": "Error simulado"}, cabeceras)
+                    return False
+                if self.headers.get("authorization") != f"Bearer {TOKEN}":
+                    self.json(401, {"errorMessage": "Unauthorized"})
+                    return False
+                return True
+
+            def do_GET(self):
+                if not self.autorizado():
+                    return
+                ruta = urllib.parse.urlparse(self.path).path
+                partes = ruta.strip("/").split("/")
+                if ruta == "/v3/users/me":
+                    return self.json(200, {"id": "u-ana", "firstName": "Ana"})
+                if ruta == "/v4/circles":
+                    return self.json(200, {"circles": [{"id": k, "name": v["name"]} for k, v in CIRCULOS.items()]})
+                if len(partes) >= 3 and partes[:2] == ["v3", "circles"] and partes[2] in CIRCULOS:
+                    return self.circulo(partes[2], "/".join(partes[3:]))
+                self.json(404, {"errorMessage": "Not Found"})
+
+            def circulo(self, cid, resto):
+                c = CIRCULOS[cid]
+                gente = miembros()
+                if resto == "":
+                    return self.json(200, {"id": cid, "name": c["name"], "color": c["color"],
+                                           "createdAt": str(ahora() - 2 * HACE_UN_ANIO),
+                                           "memberCount": str(len(c["personas"])), "unreadMessages": "1",
+                                           "features": {"premium": "0"}})
+                if resto == "members":
+                    return self.json(200, {"members": [gente[p] for p in c["personas"]]})
+                if resto == "messages":
+                    nombres = {p: {"name": gente[p]["firstName"], "status": "A"} for p in c["personas"]}
+                    lista = sorted(falsa.mensajes[cid], key=lambda m: -m["timestamp"])
+                    return self.json(200, {"messages": lista, "names": nombres})
+                if resto == "places":
+                    return self.json(200, {"places": LUGARES})
+                if resto == "member/alerts":
+                    return self.json(200, {"alerts": [{"memberId": p, "lowBattery": int(gente[p]["location"]["battery"]) <= 20}
+                                                      for p in c["personas"]]})
+                self.json(404, {"errorMessage": "Not Found"})
+
+            def do_POST(self):
+                if not self.autorizado():
+                    return
+                partes = urllib.parse.urlparse(self.path).path.strip("/").split("/")
+                if len(partes) != 4 or partes[3] != "messages" or partes[2] not in CIRCULOS:
+                    return self.json(404, {"errorMessage": "Not Found"})
+                largo = int(self.headers.get("content-length") or 0)
+                campos = urllib.parse.parse_qs(self.rfile.read(largo).decode("utf-8"))
+                if "type" not in campos:
+                    return self.json(400, {"errorMessage": "Must provide a message type"})
+                para = campos.get("toUserId[]", []) if falsa.respetar_destinatario else []
+                mensaje = {"id": f"e{len(falsa.enviados) + 1}", "userId": "u-ana",
+                           "text": campos.get("text", [""])[0], "toUserId": para, "timestamp": ahora()}
+                falsa.mensajes[partes[2]].append(mensaje)
+                falsa.enviados.append(mensaje)
+                self.json(200, {})
+
+        return Manejador
