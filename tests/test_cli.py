@@ -24,3 +24,11 @@ class PruebasComandos(ConConfig):
         self.assertEqual(codigo, 0)
         self.assertIn("[OK]", texto)
         self.assertEqual(credencial.leer(), EJEMPLO)
+
+    def test_token_malo(self):
+        """Si pegas otra cosa, avisa y no guarda nada."""
+        with mock.patch("getpass.getpass", return_value="hola"):
+            codigo, texto = correr("token")
+        self.assertEqual(codigo, 1)
+        self.assertIn("no se tocó", texto)
+        self.assertFalse(rutas.archivo_token().exists())
