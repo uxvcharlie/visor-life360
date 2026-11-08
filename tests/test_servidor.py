@@ -67,3 +67,10 @@ class PruebasServidor(ConLifeFalsa):
     def test_rechaza_otro_host(self):
         """Frena el DNS rebinding: con otro Host no se leen ubicaciones."""
         self.assertEqual(self.pedir("GET", "/api/estado", host="malo.ejemplo:80")[0], 403)
+
+    def test_post_sin_cabecera_propia(self):
+        """Un formulario de otra página no puede mandar mensajes."""
+        status, _ = self.pedir("POST", "/api/mensaje", '{"circulo":"c-familia","texto":"x"}',
+                               {"content-type": "text/plain"})
+        self.assertEqual(status, 403)
+        self.assertEqual(self.falsa.enviados, [])
