@@ -27,3 +27,8 @@ class Estado:
             }
         datos.update(extra or {})
         return datos
+
+    def circulo(self, cid):
+        """El círculo con ese id, o None."""
+        with self.lock:
+            return next((c for c in self.circulos if c["id"] == cid), None)
