@@ -370,3 +370,10 @@ function pintarNotas(circulo) {
     `<button type="button" data-accion="cancelar" class="sec">Cancelar</button></div>`;
 }
 
+function elegirDestino(id) {
+  destino = id;
+  claveDestinos = "";
+  pintarNotas(circuloActual());
+  $("textoLibre").focus();
+}
+
