@@ -53,3 +53,13 @@ def cmd_token(args):
     if llamar(args.puerto, "/api/recargar", "POST") is not None:
         print("     El visor abierto ya lo está usando.")
     return 0
+
+
+def cmd_circulos(args):
+    try:
+        rutas.archivo_circulos().unlink()
+    except FileNotFoundError:
+        pass
+    print("[OK] La lista de círculos se va a pedir otra vez.")
+    llamar(args.puerto, "/api/recargar", "POST")
+    return 0
