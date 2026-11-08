@@ -31,3 +31,13 @@ class PruebasEspera(unittest.TestCase):
 
     def test_retry_after_maximo(self):
         self.assertEqual(espera_tras_error(429, 1, retry_after=99999), TOPE)
+
+    def test_token_se_revisa_seguido(self):
+        """Si falta el token, se revisa cada poco para notar cuando lo pongas."""
+        self.assertEqual(espera_tras_error(0, 1), 15)
+        self.assertEqual(espera_tras_error(0, 10), 60)
+
+    def test_errores_desconocidos(self):
+        """Un 500 o cualquier otro error espera 1 min y sube hasta 15."""
+        self.assertEqual(espera_tras_error(500, 1), 60)
+        self.assertEqual(espera_tras_error(502, 20), 900)
