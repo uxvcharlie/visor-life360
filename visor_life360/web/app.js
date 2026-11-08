@@ -101,3 +101,12 @@ const ACTIVIDADES = {
   still: ["⏸", "Quieto"], os_stationary: ["⏸", "Quieto"], stationary: ["⏸", "Quieto"],
 };
 
+// Avisos que manda Life360 (en inglés) y cómo se muestran
+const AVISOS = {
+  "Location Services Off": "Tiene la ubicación apagada en el teléfono",
+  "Location Permissions Off": "Le quitó el permiso de ubicación a Life360",
+  "Background Location Off": "La ubicación en segundo plano está apagada",
+  "Low Power Mode": "Teléfono en ahorro de batería",
+  "Logged Out": "Cerró sesión en Life360",
+};
+
