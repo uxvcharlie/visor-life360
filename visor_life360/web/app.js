@@ -127,3 +127,11 @@ function movimiento(m) {
   return null;
 }
 
+function avisos(m) {
+  const lista = [];
+  if (m.desconectado) lista.push("Teléfono desconectado de Life360");
+  if (m.aviso) lista.push(AVISOS[m.aviso] || m.aviso);
+  if (circuloActual()?.bateria_baja?.includes(m.id)) lista.push("Life360 avisa batería baja");
+  return lista;
+}
+
