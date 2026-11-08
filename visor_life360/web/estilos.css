@@ -51,3 +51,14 @@ footer { padding: 8px 18px; font-size: 11px; color: var(--suave); border-top: 1p
 .estado { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; }
 .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); flex: none; }
 .punto.mal { background: var(--rojo); }
+button {
+  margin-left: auto;
+  background: var(--ciruela);
+  color: var(--texto);
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
