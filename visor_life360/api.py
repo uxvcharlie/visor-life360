@@ -36,3 +36,11 @@ def leer_retry_after(cabeceras):
         return float(cabeceras.get("retry-after") or "")
     except (TypeError, ValueError):
         return None
+
+
+def leer_motivo(error):
+    """Life360 explica sus errores en el campo errorMessage del JSON."""
+    try:
+        return json.loads(error.read() or b"{}").get("errorMessage")
+    except (ValueError, AttributeError, OSError):
+        return None
