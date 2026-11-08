@@ -92,3 +92,14 @@ class PruebasGuardar(ConConfig):
         self.assertTrue(credencial.borrar())
         self.assertFalse(credencial.borrar())
         self.assertFalse(rutas.archivo_token().exists())
+
+    @unittest.skipIf(sys.platform == "win32", "los permisos de Linux no aplican en Windows")
+    def test_solo_tu_puedes_leerlo(self):
+        """En Linux el archivo queda con permisos 600 y la carpeta con 700."""
+        credencial.guardar(EJEMPLO)
+        self.assertEqual(os.stat(rutas.archivo_token()).st_mode & 0o777, 0o600)
+        self.assertEqual(os.stat(rutas.carpeta_config()).st_mode & 0o777, 0o700)
+
+
+if __name__ == "__main__":
+    unittest.main()
