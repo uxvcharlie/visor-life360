@@ -81,3 +81,12 @@ function distanciaTexto(km) {
 const enlace = (href, txt) =>
   `<a class="btn" href="${texto(href)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
 
+function avisar(msg, mal = false) {
+  const t = $("aviso");
+  t.textContent = msg;
+  t.classList.toggle("mal", mal);
+  t.hidden = false;
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => (t.hidden = true), 4500);
+}
+
