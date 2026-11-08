@@ -61,3 +61,10 @@ class PruebasErrores(ConLifeFalsa):
         with self.assertRaises(ErrorLife360) as error:
             self.cliente.yo()
         self.assertEqual((error.exception.status, error.exception.retry_after), (429, 42.0))
+
+    def test_sin_token(self):
+        """Sin token guardado, el error tiene status 0 y dice qué hacer."""
+        cliente = Cliente(base=self.base, leer_token=credencial.leer, tiempo=5)
+        with self.assertRaises(ErrorLife360) as error:
+            cliente.yo()
+        self.assertEqual(error.exception.status, 0)
