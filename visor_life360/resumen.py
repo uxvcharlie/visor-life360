@@ -95,3 +95,13 @@ def info_circulo(c):
         "sin_leer": numero(c.get("unreadMessages")),
         "premium": si(rasgos.get("premium")),
     }
+
+
+def lugar(p):
+    """Un lugar guardado del círculo (Casa, Escuela...). El radio viene en metros."""
+    return {
+        "nombre": p.get("name") or "Lugar",
+        "lat": numero(p.get("latitude")),
+        "lon": numero(p.get("longitude")),
+        "radio": numero(p.get("radius")),
+    }
