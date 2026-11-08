@@ -63,3 +63,8 @@ Pega con **Ctrl+Shift+V** y presiona **Enter**.
 | `Eso no parece un token` | Copiaste otra cosa. Vuelve al paso 3. Tu token anterior no se tocó. |
 | `El token venció o no es válido` (en el mapa) | Life360 vence los tokens cada cierto tiempo. Repite toda la guía. |
 
+## ¿Cada cuánto hay que repetirlo?
+
+Solo cuando el mapa diga que el token venció. Puede durar semanas. Si cierras sesión en la web de
+Life360, el token deja de servir.
+
