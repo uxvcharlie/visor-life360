@@ -93,3 +93,7 @@ class PruebasServidor(ConLifeFalsa):
                                   origin=f"http://127.0.0.1:{self.puerto}")
         self.assertEqual(status, 200, datos)
         self.assertEqual(self.falsa.enviados[-1]["text"], "👍 ¡Ok!")
+
+    def test_ruta_desconocida(self):
+        self.assertEqual(self.post("/api/otra", {})[0], 404)
+        self.assertEqual(self.pedir("GET", "/no-existe")[0], 404)
