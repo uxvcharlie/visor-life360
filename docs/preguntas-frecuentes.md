@@ -44,3 +44,12 @@ así nunca le llega a todo el círculo algo que era para una persona.
 Life360 no siempre manda qué actividad está haciendo cada quien. Cuando no la manda pero la persona
 se está moviendo, el visor muestra *En movimiento* con la velocidad.
 
+## ¿Por qué Waze abre en el navegador?
+
+En la computadora, Waze no tiene app: abre su mapa web con la ruta. Si abres el visor en un teléfono
+con Waze instalado, abre la app.
+
+## ¿Puedo abrirlo desde el teléfono o desde otra compu?
+
+No, a propósito: solo escucha en `127.0.0.1` para que nadie más en tu red vea las ubicaciones.
+
