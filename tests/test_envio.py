@@ -30,3 +30,11 @@ class PruebasEnvio(ConLifeFalsa):
         self.assertEqual(self.enviar("c-familia", "   ")[0], 400)
         self.assertEqual(self.enviar("c-familia", "a" * (envio.LARGO_MAX + 1))[0], 400)
         self.assertEqual(self.falsa.enviados, [])
+
+    def test_no_a_ti_mismo(self):
+        """No te puedes mandar un privado a ti."""
+        self.assertEqual(self.enviar("c-amigos", "hola", ["u-ana"])[0], 400)
+
+    def test_no_a_alguien_de_otro_circulo(self):
+        """Beto no está en Amigos: no se le puede escribir por ese círculo."""
+        self.assertEqual(self.enviar("c-amigos", "hola", ["u-beto"])[0], 400)
