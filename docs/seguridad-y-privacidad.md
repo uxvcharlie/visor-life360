@@ -29,3 +29,12 @@ tomaron para cuidarla.
 - Solo sirve archivos de su carpeta `web/`: no se puede pedir `/../algo`.
 - Lo de arriba tiene pruebas en `tests/test_servidor.py`.
 
+## Mensajes
+
+- Antes de mandar se valida el círculo, el largo (1 a 200 caracteres) y que el destinatario sea de
+  ese círculo (y no tú).
+- La página siempre te muestra a quién le va a llegar y pide confirmar.
+- **Privados:** si Life360 ignorara el destinatario, un privado le llegaría a todo el círculo. Por eso
+  el primer privado solo se permite en un círculo de 2 personas (donde da igual), y el visor revisa cómo
+  quedó guardado antes de habilitarlos en los demás.
+
