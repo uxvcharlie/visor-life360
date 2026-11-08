@@ -90,3 +90,14 @@ function avisar(msg, mal = false) {
   temporizadorAviso = setTimeout(() => (t.hidden = true), 4500);
 }
 
+// --- Qué está haciendo cada persona ---------------------------------------
+
+// userActivity: Android usa in_vehicle/on_foot/...; iPhone, os_automotive/os_walking/...
+const ACTIVIDADES = {
+  in_vehicle: ["🚗", "En carro"], os_automotive: ["🚗", "En carro"], automotive: ["🚗", "En carro"],
+  on_bicycle: ["🚲", "En bici"], cycling: ["🚲", "En bici"], os_biking: ["🚲", "En bici"],
+  running: ["🏃", "Corriendo"], os_running: ["🏃", "Corriendo"],
+  walking: ["🚶", "Caminando"], on_foot: ["🚶", "Caminando"], os_walking: ["🚶", "Caminando"],
+  still: ["⏸", "Quieto"], os_stationary: ["⏸", "Quieto"], stationary: ["⏸", "Quieto"],
+};
+
