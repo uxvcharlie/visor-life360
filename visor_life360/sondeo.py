@@ -26,3 +26,26 @@ def cargar_circulos(cliente):
     rutas.crear_carpeta()
     archivo.write_text(json.dumps(circulos, ensure_ascii=False, indent=2), encoding="utf-8")
     return circulos
+
+
+def extras(cliente, cid):
+    """Chat, datos del círculo, lugares guardados y alertas de batería baja.
+
+    Si uno falla (por ejemplo, un 404), se devuelve lo que sí se pudo. Los
+    errores de token o de conexión sí se pasan hacia arriba.
+    """
+    pasos = (
+        ("mensajes", lambda: resumen.mensajes(cliente.mensajes(cid))),
+        ("info", lambda: resumen.info_circulo(cliente.circulo(cid))),
+        ("lugares", lambda: [resumen.lugar(p) for p in cliente.lugares(cid)]),
+        ("bateria_baja", lambda: resumen.con_bateria_baja(cliente.alertas(cid))),
+    )
+    salida = {}
+    for clave, paso in pasos:
+        try:
+            salida[clave] = paso()
+        except ErrorLife360 as e:
+            if e.status in (-1, 0, 401):
+                raise
+            print(f"[extras] {clave}: {e}", flush=True)
+    return salida
