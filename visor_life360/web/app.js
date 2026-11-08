@@ -506,3 +506,10 @@ $("circulo").onchange = () => {
   pintar();
 };
 
+$("recargar").onclick = async () => {
+  $("textoEstado").textContent = "Pidiendo a Life360…";
+  await fetch("/api/recargar", { method: "POST", headers: PROPIAS, body: "{}" }).catch(() => {});
+};
+
+sondear();
+setInterval(sondear, 5000);
