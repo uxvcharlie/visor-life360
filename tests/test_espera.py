@@ -41,3 +41,11 @@ class PruebasEspera(unittest.TestCase):
         """Un 500 o cualquier otro error espera 1 min y sube hasta 15."""
         self.assertEqual(espera_tras_error(500, 1), 60)
         self.assertEqual(espera_tras_error(502, 20), 900)
+
+    def test_intento_cero(self):
+        """Un intento 0 o negativo se trata como el primero."""
+        self.assertEqual(espera_tras_error(-1, 0), 15)
+
+
+if __name__ == "__main__":
+    unittest.main()
