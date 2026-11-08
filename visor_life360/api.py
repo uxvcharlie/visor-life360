@@ -83,3 +83,9 @@ class Cliente:
         except (urllib.error.URLError, OSError) as e:
             raise ErrorLife360(-1, f"Sin conexión con Life360 ({e})") from None
         return json.loads(cuerpo) if cuerpo.strip() else {}
+
+    # --- Leer -------------------------------------------------------------
+
+    def yo(self):
+        """Tu propia cuenta (sirve para saber cuál de los miembros eres tú)."""
+        return self.pedir("/v3/users/me")
