@@ -263,23 +263,38 @@ function pintarMarcador(m) {
       radio: L.circle([m.lat, m.lon], { radius: m.precision || 0, color: "#8e3b50", weight: 1, fillOpacity: 0.12 }).addTo(mapa),
       marca: L.marker([m.lat, m.lon], { icon: icono, title: m.nombre }).addTo(mapa),
     };
-    capa.marca.on("click", () => enfocar(capa.m));
+    // Leaflet ya abre la ficha al hacer clic en el ícono. Un segundo manejador
+    // de clic la abría y Leaflet la volvía a cerrar al instante.
+    capa.marca.bindPopup("", { maxWidth: 320, minWidth: 260, className: "popup-ficha" });
+    capa.marca.on("popupopen", () => marcarActivo(capa.m.id));
     capas.set(m.id, capa);
   } else {
     capa.marca.setLatLng([m.lat, m.lon]).setIcon(icono);
     capa.radio.setLatLng([m.lat, m.lon]).setRadius(m.precision || 0);
   }
   capa.m = m;
-  capa.marca.bindPopup(fichaHTML(m), { maxWidth: 320, minWidth: 260, className: "popup-ficha" });
+  // setPopupContent actualiza la ficha abierta en vez de crear otra encima
+  capa.marca.setPopupContent(fichaHTML(m));
 }
 
+function marcarActivo(id) {
+  activo = id;
+  document.querySelectorAll("li").forEach((li) => li.classList.toggle("activo", li.dataset.id === id));
+}
+
+// Desde la lista: vuela hasta la persona y abre su ficha al llegar
 function enfocar(m) {
   const capa = capas.get(m.id);
-  activo = m.id;
-  document.querySelectorAll("li").forEach((li) => li.classList.toggle("activo", li.dataset.id === m.id));
+  marcarActivo(m.id);
   if (!capa) return;
+  let abierta = false;
+  const abrir = () => {
+    if (!abierta) capa.marca.openPopup();
+    abierta = true;
+  };
+  mapa.once("moveend", abrir);
+  setTimeout(abrir, 1000); // por si el mapa ya estaba ahí y no se mueve
   mapa.flyTo([m.lat, m.lon], Math.max(mapa.getZoom(), 16), { duration: 0.8 });
-  capa.marca.openPopup();
 }
 
 // --- Lugares guardados ----------------------------------------------------
