@@ -118,3 +118,11 @@ li:hover, li.activo { border-color: var(--vino); }
 .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
 .marca .avatar { width: 40px; height: 40px; box-shadow: 0 2px 8px #000a; }
 .marca.moviendo .avatar { border-color: var(--dorado); }
+.insignia {
+  position: absolute; right: -6px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--panel); border: 1px solid var(--dorado); display: grid; place-items: center; font-size: 12px;
+}
+.etiqueta-lugar {
+  background: #141216cc; color: var(--dorado); border: 1px solid #c9a45c66; border-radius: 6px;
+  box-shadow: none; font-size: 11px; padding: 1px 6px;
+}
