@@ -21,3 +21,10 @@ class PruebasCliente(ConLifeFalsa):
         datos = self.cliente.mensajes("c-familia")
         self.assertIn("messages", datos)
         self.assertIn("names", datos)
+
+    def test_lugares_y_alertas(self):
+        self.assertEqual(len(self.cliente.lugares("c-familia")), 2)
+        self.assertTrue(any(a["lowBattery"] for a in self.cliente.alertas("c-familia")))
+
+    def test_circulo(self):
+        self.assertEqual(self.cliente.circulo("c-amigos")["memberCount"], "2")
