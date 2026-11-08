@@ -273,3 +273,12 @@ function pintarMarcador(m) {
   capa.marca.bindPopup(fichaHTML(m), { maxWidth: 320, minWidth: 260, className: "popup-ficha" });
 }
 
+function enfocar(m) {
+  const capa = capas.get(m.id);
+  activo = m.id;
+  document.querySelectorAll("li").forEach((li) => li.classList.toggle("activo", li.dataset.id === m.id));
+  if (!capa) return;
+  mapa.flyTo([m.lat, m.lon], Math.max(mapa.getZoom(), 16), { duration: 0.8 });
+  capa.marca.openPopup();
+}
+
