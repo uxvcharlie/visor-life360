@@ -221,3 +221,16 @@ function fichaHTML(m) {
          `${filas.join("")}<div class="botones">${botonesFicha(m).join("")}</div></div>`;
 }
 
+function botonesFicha(m) {
+  const botones = [
+    enlace(`https://waze.com/ul?ll=${m.lat},${m.lon}&navigate=yes`, "🚙 Waze"),
+    enlace(`https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}`, "🗺️ Google Maps"),
+  ];
+  const digitos = (m.telefono || "").replace(/\D/g, "");
+  if (digitos) botones.push(enlace(`tel:+${digitos}`, "📞 Llamar"), enlace(`https://wa.me/${digitos}`, "💬 WhatsApp"));
+  if (m.id !== datos.yo) {
+    botones.push(`<button type="button" class="btn" data-privado-id="${texto(m.id)}">✉ Mensaje</button>`);
+  }
+  return botones;
+}
+
