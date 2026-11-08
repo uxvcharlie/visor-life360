@@ -148,3 +148,9 @@ li:hover, li.activo { border-color: var(--vino); }
   font-size: 13px; border: 0; cursor: pointer;
 }
 .ficha .btn:hover { background: var(--vino); }
+
+/* --- Chat -------------------------------------------------------------- */
+#chat {
+  border-top: 1px solid var(--borde); max-height: 42%;
+  display: flex; flex-direction: column; min-height: 0;
+}
