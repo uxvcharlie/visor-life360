@@ -79,3 +79,22 @@ error seguido (*backoff exponencial*), con un máximo:
 Si Life360 manda `Retry-After`, se respeta (con un mínimo de 30 s). El botón **Actualizar** salta la
 espera.
 
+## Archivos
+
+```text
+visor.py                 punto de entrada
+visor_life360/
+  cli.py                 comandos (token, circulos, olvidar, parar, --demo)
+  api.py                 cliente de Life360
+  credencial.py          leer, validar y guardar el token
+  rutas.py               dónde se guarda todo en Windows y Linux
+  resumen.py             respuestas de Life360 -> datos para la página
+  sondeo.py              el bucle que pregunta cada 30 s
+  espera.py              cuánto esperar tras un error
+  envio.py               mandar mensajes (con la comprobación de privados)
+  servidor.py            servidor web local y su seguridad
+  estado.py              lo último que se supo
+  demo.py                Life360 falsa con datos inventados
+  web/                   la página (HTML, CSS, JS)
+tests/                   pruebas (usan demo.py)
+```
