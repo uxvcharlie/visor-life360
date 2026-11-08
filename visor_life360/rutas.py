@@ -5,3 +5,22 @@ import sys
 from pathlib import Path
 
 NOMBRE = "visor-life360"
+
+
+def carpeta_config():
+    """Carpeta del token y de los datos guardados.
+
+    - Windows: %APPDATA%\\visor-life360
+    - Linux: $XDG_CONFIG_HOME/visor-life360 (normalmente ~/.config/visor-life360)
+
+    La variable de entorno VISOR_LIFE360_CONFIG la cambia por otra carpeta
+    (la usan el modo demo y las pruebas para no tocar tu configuración).
+    """
+    propia = os.environ.get("VISOR_LIFE360_CONFIG")
+    if propia:
+        return Path(propia)
+    if sys.platform == "win32":
+        base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
+        return Path(base) / NOMBRE
+    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / NOMBRE
