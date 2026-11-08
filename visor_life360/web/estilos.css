@@ -179,3 +179,13 @@ li:hover, li.activo { border-color: var(--vino); }
 .reacciones button:hover { background: var(--ciruela); border-color: var(--vino); }
 .reacciones.apagado button { opacity: .45; }
 #formLibre { display: flex; gap: 6px; }
+#formLibre input {
+  flex: 1; min-width: 0; background: var(--tarjeta); color: var(--texto);
+  border: 1px solid var(--borde); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px;
+}
+#formLibre input:focus { outline: 1px solid var(--vino); }
+#formLibre button { margin: 0; }
+.confirmar { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; flex-wrap: wrap; }
+.confirmar button { background: var(--vino); border-color: var(--vino); }
+.confirmar button.sec { background: transparent; }
+.confirmar button:disabled { opacity: .6; cursor: wait; }
