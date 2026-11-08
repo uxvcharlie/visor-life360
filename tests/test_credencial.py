@@ -28,3 +28,12 @@ class PruebasLimpiar(unittest.TestCase):
     def test_quita_punto_y_coma_final(self):
         """Al copiar de la cabecera Cookie a veces queda un ';' al final."""
         self.assertEqual(credencial.limpiar(f"{EJEMPLO};"), EJEMPLO)
+
+    def test_decodifica_caracteres_escapados(self):
+        """Las cookies a veces traen '+' como %2B."""
+        self.assertEqual(credencial.limpiar("abc%2Bdef0123456789abcdef"), "abc+def0123456789abcdef")
+
+    def test_rechaza_texto_corto(self):
+        """Algo de menos de 20 caracteres no es un token."""
+        with self.assertRaises(credencial.TokenInvalido):
+            credencial.limpiar("hola")
