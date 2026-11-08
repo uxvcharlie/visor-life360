@@ -36,3 +36,11 @@ Presiona **F12** (o clic derecho en la página → **Inspeccionar**).
 Copia solo el **valor**, no el nombre. Si sin querer copias `LIFE360_AUTH_TOKEN=…` completo,
 tampoco pasa nada: el visor lo limpia.
 
+## 4. Guárdalo en el visor
+
+### Windows
+
+1. Doble clic en **`poner-token.bat`** (en la carpeta del visor).
+2. Cuando diga `Token:`, **clic derecho** dentro de la ventana para pegar.
+3. Presiona **Enter**.
+
