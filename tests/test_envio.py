@@ -18,3 +18,10 @@ class PruebasEnvio(ConLifeFalsa):
         codigo, respuesta = self.enviar("c-familia", "❤️ ¡Te quiero!")
         self.assertEqual((codigo, respuesta), (200, {"ok": True}))
         self.assertEqual(self.falsa.enviados[-1]["text"], "❤️ ¡Te quiero!")
+
+    def test_quita_espacios(self):
+        self.enviar("c-familia", "   hola   ")
+        self.assertEqual(self.falsa.enviados[-1]["text"], "hola")
+
+    def test_circulo_inexistente(self):
+        self.assertEqual(self.enviar("c-otro", "hola")[0], 400)
