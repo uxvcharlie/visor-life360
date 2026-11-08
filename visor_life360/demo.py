@@ -12,3 +12,11 @@ import threading
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+TOKEN = "demo-token-0123456789abcdef"
+CENTRO = (40.4168, -3.7038)
+HACE_UN_ANIO = 365 * 24 * 3600
+
+
+def ahora():
+    return int(time.time())
