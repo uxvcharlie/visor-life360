@@ -46,3 +46,8 @@ h1 small {
   color: var(--tinta); background: var(--dorado); border-radius: 6px; padding: 1px 6px; vertical-align: middle;
 }
 footer { padding: 8px 18px; font-size: 11px; color: var(--suave); border-top: 1px solid var(--borde); }
+
+/* --- Estado y botones -------------------------------------------------- */
+.estado { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); flex: none; }
+.punto.mal { background: var(--rojo); }
