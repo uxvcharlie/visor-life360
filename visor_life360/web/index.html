@@ -8,3 +8,15 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="/estilos.css">
 </head>
+<body>
+<aside>
+  <header>
+    <h1>Visor <span>Life360</span> <small id="demo" hidden>demo</small></h1>
+    <div class="estado">
+      <div class="punto" id="punto"></div>
+      <span id="textoEstado">Conectando…</span>
+      <button id="recargar" title="Pedir ubicaciones ya, sin esperar los 30 s">Actualizar</button>
+    </div>
+    <select id="circulo" hidden aria-label="Círculo"></select>
+    <div class="info-circulo" id="infoCirculo"></div>
+  </header>
