@@ -21,3 +21,11 @@ class PruebasSondeo(ConLifeFalsa):
     def test_sabe_quien_eres(self):
         sondeo.consultar(self.cliente, self.estado, con_extras=False)
         self.assertEqual(self.estado.yo, "u-ana")
+
+    def test_extras(self):
+        """Con extras vienen chat, datos del círculo, lugares y batería baja."""
+        familia = sondeo.consultar(self.cliente, self.estado, con_extras=True)[0]
+        self.assertTrue(familia["mensajes"])
+        self.assertEqual(familia["info"]["miembros"], 4.0)
+        self.assertEqual(len(familia["lugares"]), 2)
+        self.assertEqual(familia["bateria_baja"], ["u-beto"])
