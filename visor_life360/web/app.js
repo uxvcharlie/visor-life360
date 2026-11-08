@@ -377,3 +377,27 @@ function elegirDestino(id) {
   $("textoLibre").focus();
 }
 
+async function enviarMensaje(nota) {
+  enviando = true;
+  pintar();
+  const aQuien = paraQuien(circuloActual());
+  try {
+    const r = await fetch("/api/mensaje", {
+      method: "POST",
+      headers: PROPIAS,
+      body: JSON.stringify({ circulo: circuloSel, texto: nota, para: destino ? [destino] : [] }),
+    });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok) avisar(res.error || `No se pudo enviar (${r.status})`, true);
+    else if (res.comprobacion === true) avisar("Privado enviado y comprobado ✓: ya puedes mandar privados en cualquier círculo");
+    else if (res.comprobacion === false) avisar("Se envió, pero Life360 ignoró el destinatario: los privados quedan bloqueados", true);
+    else avisar(`«${nota}» enviado ${aQuien}`);
+    if (r.ok) $("textoLibre").value = "";
+  } catch {
+    avisar("El visor no responde: ábrelo otra vez", true);
+  }
+  enviando = false;
+  pendiente = null;
+  pintar();
+}
+
