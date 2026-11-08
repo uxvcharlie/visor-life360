@@ -112,3 +112,12 @@ Toca el ícono de cualquiera en el mapa (como en la app):
 - **Llamar** y **WhatsApp** usan el número que tiene en Life360.
 - **✉ Mensaje** te deja escribirle solo a esa persona.
 
+## 💬 Mensajes y Quick Notes
+
+- Los botones (❤️ ¡Te quiero!, 👋 ¡Hola!…) y lo que escribas van al **chat del círculo elegido**:
+  les llega a **todos** los de ese círculo. Antes de enviar te dice a quién le va a llegar.
+- Para un **privado**, elige *Para: 🔒 Solo …* (o toca **✉ Mensaje** en la tarjeta de alguien).
+- **La primera vez**, los privados solo se pueden mandar en un círculo de **2 personas** (tú y alguien más).
+  El visor revisa que Life360 haya respetado el destinatario y, si es así, los habilita en todos los círculos.
+  ¿Por qué? Si Life360 ignorara a quién va, el privado le llegaría a todo el círculo. En un círculo de 2 da igual.
+
