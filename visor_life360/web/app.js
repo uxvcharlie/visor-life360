@@ -141,3 +141,11 @@ function lineaLugar(m) {
   return m.lugar || m.direccion || `${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
 }
 
+// --- Círculo actual -------------------------------------------------------
+
+const circuloActual = () => datos?.circulos.find((c) => c.id === circuloSel);
+const otrosDe = (circulo) => circulo.miembros.filter((m) => m.id !== datos.yo);
+// Con 2 personas (tú + 1), un privado y un mensaje al círculo llegan a la misma persona
+const privadoPermitido = (circulo) => otrosDe(circulo).length <= 1 || datos.privados;
+const AVISO_PRIVADOS = "Primero comprueba los privados: manda uno en un círculo de 2 personas.";
+
