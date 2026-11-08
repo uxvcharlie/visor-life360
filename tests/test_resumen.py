@@ -33,3 +33,10 @@ class PruebasAyudas(unittest.TestCase):
         self.assertEqual(resumen.numero(3), 3.0)
         self.assertIsNone(resumen.numero(None))
         self.assertIsNone(resumen.numero("abc"))
+
+    def test_si(self):
+        """Life360 dice "sí" de varias formas."""
+        for valor in ("1", 1, True, "true", "True"):
+            self.assertTrue(resumen.si(valor))
+        for valor in ("0", 0, False, None, "false", ""):
+            self.assertFalse(resumen.si(valor))
