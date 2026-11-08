@@ -93,3 +93,18 @@ def mensajes_iniciales():
         ],
         "c-amigos": [],
     }
+
+
+class LifeFalsa:
+    """Servidor con la forma de la API de Life360 y datos inventados.
+
+    respetar_destinatario=False imita una Life360 que ignora a quién va un
+    mensaje (sirve para probar la comprobación de privados).
+    """
+
+    def __init__(self, respetar_destinatario=True):
+        self.respetar_destinatario = respetar_destinatario
+        self.mensajes = mensajes_iniciales()
+        self.enviados = []
+        self.siguiente_error = None  # (status, cabeceras) para simular fallas
+        self.servidor = None
