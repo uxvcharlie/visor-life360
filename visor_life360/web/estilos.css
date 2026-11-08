@@ -29,3 +29,12 @@ html, body {
 body { display: grid; grid-template-columns: 340px 1fr; }
 [hidden] { display: none !important; }
 * { scrollbar-color: var(--borde) transparent; scrollbar-width: thin; }
+
+/* --- Panel de la izquierda --------------------------------------------- */
+aside {
+  background: var(--panel);
+  border-right: 1px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
