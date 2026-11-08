@@ -40,3 +40,13 @@ class PruebasAyudas(unittest.TestCase):
             self.assertTrue(resumen.si(valor))
         for valor in ("0", 0, False, None, "false", ""):
             self.assertFalse(resumen.si(valor))
+
+    def test_unir(self):
+        """Se saltan las partes vacías al armar una dirección."""
+        self.assertEqual(resumen.unir("Calle 1", None, "", "Centro"), "Calle 1, Centro")
+        self.assertIsNone(resumen.unir(None, ""))
+
+
+class PruebasMiembro(unittest.TestCase):
+    def setUp(self):
+        self.m = resumen.miembro(MIEMBRO)
