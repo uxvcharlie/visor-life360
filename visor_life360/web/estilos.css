@@ -16,3 +16,13 @@
   --dorado: #c9a45c;
   --rojo: #c4574b;
 }
+
+/* --- Base -------------------------------------------------------------- */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--tinta);
+  color: var(--texto);
+  font: 15px/1.4 "Noto Sans", "Segoe UI", system-ui, sans-serif;
+}
