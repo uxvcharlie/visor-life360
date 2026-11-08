@@ -63,3 +63,9 @@ class PruebasEnvio(ConLifeFalsa):
         """Después de mandar, se trae el chat otra vez."""
         self.enviar("c-familia", "hola")
         self.assertTrue(self.estado.forzar.is_set())
+
+    def test_error_de_life360(self):
+        self.falsa.siguiente_error = (500, {})
+        codigo, respuesta = self.enviar("c-familia", "hola")
+        self.assertEqual(codigo, 502)
+        self.assertIn("500", respuesta["error"])
