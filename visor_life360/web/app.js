@@ -25,3 +25,17 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 const capas = new Map(); // id de la persona -> {marca, radio, m}
 const capaLugares = L.layerGroup().addTo(mapa);
 
+// --- Estado de la página --------------------------------------------------
+
+let datos = null;
+let circuloSel = null;
+let yaEncuadre = false;
+let ultimaVersion = null;
+let activo = null;
+let pendiente = null; // texto del mensaje mientras se confirma
+let enviando = false;
+let destino = ""; // "" = todo el círculo; si no, id de la persona
+let claveDestinos = "";
+let claveLugares = "";
+let temporizadorAviso = null;
+
