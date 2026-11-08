@@ -45,3 +45,9 @@ class PruebasEnvio(ConLifeFalsa):
         self.assertEqual(codigo, 409)
         self.assertIn("círculo de 2", respuesta["error"])
         self.assertEqual(self.falsa.enviados, [])
+
+    def test_comprobacion_en_circulo_de_dos(self):
+        """En un círculo de 2 se manda y se mira si Life360 guardó el destinatario."""
+        codigo, respuesta = self.enviar("c-amigos", "prueba", ["u-caro"])
+        self.assertEqual((codigo, respuesta.get("comprobacion")), (200, True))
+        self.assertTrue(envio.privados_comprobados())
