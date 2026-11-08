@@ -61,3 +61,13 @@ class PruebasComandos(ConConfig):
         with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()) as salida:
             cli.main(["--version"])
         self.assertIn("visor-life360", salida.getvalue())
+
+    def test_puerto_por_defecto(self):
+        """El demo usa otro puerto para poder abrir los dos a la vez."""
+        p = cli.crear_parser()
+        self.assertIsNone(p.parse_args([]).puerto)
+        self.assertNotEqual(cli.PUERTO, cli.PUERTO_DEMO)
+
+
+if __name__ == "__main__":
+    unittest.main()
