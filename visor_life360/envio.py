@@ -16,3 +16,9 @@ def privados_comprobados():
     except (OSError, ValueError):
         return False
     return datos.get("funciona") is True
+
+
+def guardar_comprobacion(funciona):
+    rutas.crear_carpeta()
+    datos = {"funciona": funciona, "fecha": time.strftime("%Y-%m-%d %H:%M:%S")}
+    rutas.archivo_privados().write_text(json.dumps(datos), encoding="utf-8")
