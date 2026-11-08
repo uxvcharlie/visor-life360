@@ -181,3 +181,13 @@ Las pruebas usan una Life360 falsa con datos inventados: no hace falta cuenta ni
 python3 -m unittest discover -s tests -t .
 ```
 
+## 🤝 Contribuir
+
+¿Encontraste un error o tienes una idea? Mira [CONTRIBUIR.md](CONTRIBUIR.md).
+
+## 📄 Licencia
+
+[MIT](LICENSE). Las rutas de la API se basan en el trabajo de
+[ha-life360](https://github.com/pnbruckner/ha-life360). Mapa: [Leaflet](https://leafletjs.com/) y
+[© OpenStreetMap](https://www.openstreetmap.org/copyright).
+Life360 es una marca de Life360, Inc.; este proyecto no está afiliado ni respaldado por ellos.
