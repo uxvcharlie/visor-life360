@@ -23,3 +23,10 @@ class ConConfig(unittest.TestCase):
         self.carpeta = tempfile.mkdtemp(prefix="visor-prueba-")
         self.antes = os.environ.get("VISOR_LIFE360_CONFIG")
         os.environ["VISOR_LIFE360_CONFIG"] = self.carpeta
+
+    def tearDown(self):
+        if self.antes is None:
+            os.environ.pop("VISOR_LIFE360_CONFIG", None)
+        else:
+            os.environ["VISOR_LIFE360_CONFIG"] = self.antes
+        shutil.rmtree(self.carpeta, ignore_errors=True)
