@@ -139,3 +139,9 @@ class PruebasMensajes(unittest.TestCase):
         tercero = resumen.mensajes(self.DATOS)[2]
         self.assertEqual(tercero["texto"], "sin texto")
         self.assertTrue(tercero["foto"])
+
+    def test_limite(self):
+        self.assertEqual(len(resumen.mensajes(self.DATOS, cuantos=1)), 1)
+
+    def test_sin_mensajes(self):
+        self.assertEqual(resumen.mensajes({}), [])
