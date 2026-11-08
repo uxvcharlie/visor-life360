@@ -16,3 +16,12 @@ const $ = (id) => document.getElementById(id);
 
 const mapa = L.map("mapa", { zoomControl: true, worldCopyJump: true }).setView([20, 0], 2);
 
+// OpenStreetMap: gratis y sin clave. El modo oscuro es un filtro CSS.
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+}).addTo(mapa);
+
+const capas = new Map(); // id de la persona -> {marca, radio, m}
+const capaLugares = L.layerGroup().addTo(mapa);
+
