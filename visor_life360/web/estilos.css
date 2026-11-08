@@ -26,3 +26,6 @@ html, body {
   color: var(--texto);
   font: 15px/1.4 "Noto Sans", "Segoe UI", system-ui, sans-serif;
 }
+body { display: grid; grid-template-columns: 340px 1fr; }
+[hidden] { display: none !important; }
+* { scrollbar-color: var(--borde) transparent; scrollbar-width: thin; }
