@@ -12,7 +12,7 @@ Comment=Tu círculo de Life360 en un mapa (no oficial)
 Exec="$carpeta/iniciar.sh"
 Icon=$carpeta/visor_life360/web/icono.svg
 Terminal=false
-Categories=Network;Utility;
+Categories=Utility;
 Keywords=life360;mapa;ubicacion;familia;
 FIN
 chmod +x "$carpeta/iniciar.sh"
