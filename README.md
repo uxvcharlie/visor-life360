@@ -34,3 +34,11 @@
 - 🔒 **Privados** a una sola persona, con una comprobación para que nunca le lleguen a todo el círculo.
 - 🔄 Se **actualiza solo** cada 30 segundos y se **cierra solo** cuando no lo usas.
 
+## 🧰 Qué necesitas
+
+- **Python 3.9 o más nuevo.** No hay que instalar nada más: solo usa lo que trae Python.
+- Una **cuenta de Life360** y un navegador (Chrome, Edge, Firefox…).
+- **Windows 10/11** o **Linux**. (macOS: próximamente.)
+
+## 📦 Instalación
+
