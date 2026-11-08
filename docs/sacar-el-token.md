@@ -22,3 +22,8 @@ Presiona **F12** (o clic derecho en la página → **Inspeccionar**).
 1. Arriba, entra a la pestaña **Application** (si no se ve, búscala con `»`).
 2. En la columna de la izquierda: **Storage → Cookies → `https://life360.com`**.
 
+### Firefox, Zen, LibreWolf
+
+1. Arriba, entra a la pestaña **Almacenamiento** (*Storage*).
+2. En la columna de la izquierda: **Cookies → `https://life360.com`**.
+
