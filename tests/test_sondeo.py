@@ -41,3 +41,10 @@ class PruebasSondeo(ConLifeFalsa):
         sondeo.consultar(self.cliente, self.estado, con_extras=False)
         guardados = json.loads(rutas.archivo_circulos().read_text(encoding="utf-8"))
         self.assertEqual(guardados[0], {"id": "c-familia", "nombre": "Familia"})
+
+    def test_usa_los_circulos_guardados(self):
+        """Si ya están guardados, no se le piden a Life360."""
+        rutas.crear_carpeta()
+        rutas.archivo_circulos().write_text('[{"id": "c-amigos", "nombre": "Solo amigos"}]', encoding="utf-8")
+        circulos = sondeo.consultar(self.cliente, self.estado, con_extras=False)
+        self.assertEqual([c["nombre"] for c in circulos], ["Solo amigos"])
