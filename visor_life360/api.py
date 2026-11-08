@@ -10,3 +10,8 @@ import urllib.parse
 import urllib.request
 
 from . import credencial
+
+API = "https://api-cloudfront.life360.com"
+# Life360 rechaza clientes que no conoce: este es el de su app de Android
+AGENTE = "com.life360.android.safetymapd/KOKO/23.50.0 android/13"
+FORMULARIO = "application/x-www-form-urlencoded"
