@@ -35,3 +35,22 @@ def limpiar(texto):
     if not FORMATO.fullmatch(t):
         raise TokenInvalido("Eso no parece un token: copia solo el valor de LIFE360_AUTH_TOKEN.")
     return t
+
+
+def guardar(texto):
+    """Valida y guarda el token. Si no es válido, no toca el que ya había.
+
+    Devuelve cuántos caracteres tiene el token guardado.
+    """
+    token = limpiar(texto)
+    rutas.crear_carpeta()
+    destino = rutas.archivo_token()
+    temporal = destino.with_suffix(".tmp")
+    mascara = os.umask(0o077) if sys.platform != "win32" else None
+    try:
+        temporal.write_text(token, encoding="ascii")
+    finally:
+        if mascara is not None:
+            os.umask(mascara)
+    os.replace(temporal, destino)
+    return len(token)
