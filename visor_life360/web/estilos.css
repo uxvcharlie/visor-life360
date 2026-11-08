@@ -131,3 +131,10 @@ li:hover, li.activo { border-color: var(--vino); }
 .leaflet-container a.leaflet-popup-close-button { color: var(--suave); }
 .leaflet-control-attribution { background: #141216cc !important; color: var(--suave) !important; }
 .leaflet-control-attribution a { color: var(--vino-claro) !important; }
+
+/* --- Ficha (al tocar un ícono) ----------------------------------------- */
+.popup-ficha .leaflet-popup-content { margin: 14px 16px; }
+.ficha { font-size: 13px; line-height: 1.35; }
+.ficha .cabeza { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 15px; }
+.ficha .cabeza .avatar { width: 36px; height: 36px; font-size: 13px; }
+.ficha .fila { display: grid; grid-template-columns: 22px 1fr; gap: 4px; margin: 4px 0; }
