@@ -319,3 +319,11 @@ function pintarInfoCirculo(circulo) {
 
 const SOLO_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Component}‍️\s]+$/u;
 
+function mensajeHTML(x) {
+  const emoji = SOLO_EMOJI.test(x.texto) && !/^\d+$/.test(x.texto.trim()) ? " emoji" : "";
+  const cuerpo = x.texto || (x.foto ? "📷 Foto" : "");
+  const privado = x.para?.length ? `<span class="privado">🔒 a ${texto(x.para.join(", "))}</span>` : "";
+  return `<div class="msg"><b>${texto(x.autor || "¿?")}</b>${privado}<span class="cuando">${haceCuanto(x.ts)}</span>` +
+         `<div class="txt${emoji}">${texto(cuerpo)}</div></div>`;
+}
+
