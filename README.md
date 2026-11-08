@@ -63,3 +63,23 @@ Python 3 ya viene en casi todas las distros. Si no lo tienes:
 `sudo apt install python3` (Debian/Ubuntu), `sudo dnf install python3` (Fedora) o
 `sudo pacman -S python` (Arch).
 
+## 🔑 Paso 1: tu token (solo una vez)
+
+El visor entra a Life360 con el *token* de tu sesión web: es como una llave temporal.
+
+1. Abre [life360.com/login](https://life360.com/login) e inicia sesión (te puede pedir un código por SMS o correo).
+2. Presiona **F12** y entra a:
+   - Chrome / Edge: pestaña **Application** → **Cookies** → `https://life360.com`
+   - Firefox: pestaña **Almacenamiento** (*Storage*) → **Cookies** → `https://life360.com`
+3. Busca `LIFE360_AUTH_TOKEN` y copia su **valor** (doble clic sobre el valor → Ctrl+C).
+4. Guárdalo en el visor:
+
+   | Sistema | Qué hacer | Cómo pegar |
+   |---|---|---|
+   | Windows | Doble clic en `poner-token.bat` | **Clic derecho** en la ventana, después Enter |
+   | Linux | `./iniciar.sh token` | **Ctrl+Shift+V**, después Enter |
+
+   Mientras pegas **no se ve nada**: es normal, es para que nadie lo lea en tu pantalla.
+
+¿Te perdiste? La guía con más detalle está en [docs/sacar-el-token.md](docs/sacar-el-token.md).
+
