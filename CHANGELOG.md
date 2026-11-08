@@ -1,5 +1,25 @@
 # Cambios
 
+## 1.1.0
+
+### Arreglos
+- Tocar la foto de alguien en el mapa ya abre su ficha. Antes se abría y se cerraba al instante, y
+  solo funcionaba desde la lista.
+- La ficha abierta se actualiza sola en vez de quedarse con datos viejos.
+
+### Nuevo
+- Distancia entre personas: a ti en cada tarjeta, a cada uno en la ficha y líneas con los km en el mapa.
+- Pestañas **Personas** y **Chat**, con un punto cuando llega un mensaje nuevo.
+- Tus mensajes salen a la derecha, como en cualquier chat.
+
+### Diseño
+- Íconos SVG ([Lucide](https://lucide.dev)) en lugar de emojis en los controles.
+- Tarjetas con elevación, estado de cada persona en su foto y pila de batería con su nivel.
+- Ficha con recuadros (distancia, batería, actualizado, precisión) y botones grandes para Waze y Google Maps.
+- Selectores, campo de mensaje, avisos flotantes y controles del mapa con el mismo tema.
+- Tarjetas de carga mientras llega la primera respuesta.
+- Los colores y el mapa base no cambiaron.
+
 ## 1.0.0
 
 Primera versión.
@@ -31,4 +51,4 @@ Primera versión.
 - Token con permisos `600` en Linux, nunca en el navegador ni en pantalla.
 - Servidor solo en `127.0.0.1`, con protección contra DNS rebinding y peticiones de otras páginas.
 - Esperas con backoff exponencial y respeto de `Retry-After`.
-- 114 pruebas automáticas sin cuenta ni internet.
+- 114 pruebas automáticas sin cuenta ni internet (116 desde la 1.1.0).
