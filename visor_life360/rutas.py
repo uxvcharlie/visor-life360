@@ -24,3 +24,13 @@ def carpeta_config():
         return Path(base) / NOMBRE
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
     return Path(base) / NOMBRE
+
+
+def archivo_token():
+    """El token de tu sesión de Life360."""
+    return carpeta_config() / "token"
+
+
+def archivo_circulos():
+    """La lista de tus círculos (Life360 limita mucho esa consulta)."""
+    return carpeta_config() / "circulos.json"
