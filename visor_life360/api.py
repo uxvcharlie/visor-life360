@@ -54,3 +54,32 @@ class Cliente:
         self.base = base.rstrip("/")
         self.leer_token = leer_token
         self.tiempo = tiempo
+
+    def pedir(self, ruta, metodo="GET", datos=None, tipo=FORMULARIO):
+        """Hace la petición y devuelve el JSON. Lanza ErrorLife360 si falla."""
+        try:
+            token = self.leer_token()
+        except credencial.TokenInvalido as e:
+            raise ErrorLife360(0, str(e)) from None
+        cabeceras = {
+            "accept": "application/json",
+            "cache-control": "no-cache",
+            "user-agent": AGENTE,
+            "authorization": f"Bearer {token}",
+        }
+        if datos is not None:
+            cabeceras["content-type"] = tipo
+        req = urllib.request.Request(self.base + ruta, data=datos, method=metodo, headers=cabeceras)
+        try:
+            with urllib.request.urlopen(req, timeout=self.tiempo) as respuesta:
+                cuerpo = respuesta.read()
+        except urllib.error.HTTPError as e:
+            motivo = leer_motivo(e)
+            e.close()
+            texto = f"Life360 respondió {e.code} en {ruta.split('?')[0]}"
+            if motivo:
+                texto += f": {motivo}"
+            raise ErrorLife360(e.code, texto, leer_retry_after(e.headers)) from None
+        except (urllib.error.URLError, OSError) as e:
+            raise ErrorLife360(-1, f"Sin conexión con Life360 ({e})") from None
+        return json.loads(cuerpo) if cuerpo.strip() else {}
