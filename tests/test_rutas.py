@@ -27,3 +27,13 @@ class PruebasRutas(unittest.TestCase):
             os.environ.pop("VISOR_LIFE360_CONFIG", None)
             self.assertEqual(rutas.carpeta_config().name, "visor-life360")
             self.assertIn("Roaming", str(rutas.carpeta_config()))
+
+    def test_archivos_dentro_de_la_carpeta(self):
+        """El token y los datos guardados viven en la misma carpeta."""
+        with mock.patch.dict(os.environ, {"VISOR_LIFE360_CONFIG": "/tmp/otra"}):
+            for archivo in (rutas.archivo_token(), rutas.archivo_circulos(), rutas.archivo_privados()):
+                self.assertEqual(archivo.parent, Path("/tmp/otra"))
+
+
+if __name__ == "__main__":
+    unittest.main()
