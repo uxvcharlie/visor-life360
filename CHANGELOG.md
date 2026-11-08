@@ -16,3 +16,8 @@ Primera versión.
 - Ficha al tocar el ícono: distancia a ti, teléfono, correo, admin, desde cuándo está en Life360,
   coordenadas y botones para Waze, Google Maps, llamar, WhatsApp y mensaje.
 
+### Mensajes
+- Chat del círculo con Quick Notes y mensajes privados marcados con 🔒.
+- Quick Notes y texto libre, siempre con confirmación de a quién le llega.
+- Privados con comprobación en un círculo de 2 antes de habilitarlos en los demás.
+
