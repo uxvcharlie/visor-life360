@@ -80,3 +80,29 @@ def anotar_error(estado, mensaje, espera):
     with estado.lock:
         estado.error = mensaje
         estado.proxima = time.time() + espera
+
+
+def una_vuelta(cliente, estado, intento, ultimos_extras):
+    """Consulta una vez. Devuelve (errores seguidos, cuándo se pidieron extras)."""
+    forzado = estado.forzar.is_set()
+    estado.forzar.clear()
+    con_extras = forzado or time.time() - ultimos_extras >= EXTRAS_CADA
+    try:
+        circulos = consultar(cliente, estado, con_extras)
+    except ErrorLife360 as e:
+        intento += 1
+        mensaje = str(e)
+        if e.status == 401:
+            mensaje = "El token venció o no es válido. Sácalo otra vez y corre: python visor.py token"
+        anotar_error(estado, mensaje, espera_tras_error(e.status, intento, e.retry_after))
+        return intento, ultimos_extras
+    except Exception as e:  # que un error raro no congele el mapa
+        intento += 1
+        anotar_error(estado, f"Error inesperado: {type(e).__name__}: {e}", 60)
+        return intento, ultimos_extras
+    with estado.lock:
+        estado.circulos = circulos
+        estado.actualizado = time.time()
+        estado.error = None
+        estado.proxima = time.time() + REFRESCO
+    return 0, (time.time() if con_extras else ultimos_extras)
