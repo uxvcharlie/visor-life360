@@ -53,3 +53,11 @@ con Waze instalado, abre la app.
 
 No, a propósito: solo escucha en `127.0.0.1` para que nadie más en tu red vea las ubicaciones.
 
+## El puerto 8360 está ocupado
+
+Ábrelo con otro:
+
+```bash
+python visor.py --puerto 8370
+```
+
