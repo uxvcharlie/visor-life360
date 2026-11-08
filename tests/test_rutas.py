@@ -19,3 +19,11 @@ class PruebasRutas(unittest.TestCase):
         with mock.patch.dict(os.environ, entorno), mock.patch.object(sys, "platform", "linux"):
             os.environ.pop("VISOR_LIFE360_CONFIG", None)
             self.assertEqual(rutas.carpeta_config(), Path("/tmp/xdg/visor-life360"))
+
+    def test_windows_usa_appdata(self):
+        """En Windows va dentro de %APPDATA%."""
+        entorno = {"APPDATA": "C:/Usuarios/ejemplo/AppData/Roaming"}
+        with mock.patch.dict(os.environ, entorno), mock.patch.object(sys, "platform", "win32"):
+            os.environ.pop("VISOR_LIFE360_CONFIG", None)
+            self.assertEqual(rutas.carpeta_config().name, "visor-life360")
+            self.assertIn("Roaming", str(rutas.carpeta_config()))
