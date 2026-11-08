@@ -22,3 +22,14 @@ def guardar_comprobacion(funciona):
     rutas.crear_carpeta()
     datos = {"funciona": funciona, "fecha": time.strftime("%Y-%m-%d %H:%M:%S")}
     rutas.archivo_privados().write_text(json.dumps(datos), encoding="utf-8")
+
+
+def comprobar_privado(cliente, cid, yo, texto, para):
+    """Busca el mensaje recién mandado y mira si Life360 guardó el destinatario.
+
+    Devuelve True o False, o None si no lo encontró.
+    """
+    for m in cliente.mensajes(cid, 10).get("messages", []):
+        if m.get("userId") == yo and (m.get("text") or "").strip() == texto:
+            return set(para) <= set(m.get("toUserId") or [])
+    return None
