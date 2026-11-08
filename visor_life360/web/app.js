@@ -436,3 +436,35 @@ function pintarSelectorCirculos() {
   circuloSel = sel.value || datos.circulos[0]?.id;
 }
 
+function pintar() {
+  if (!datos) return;
+  pintarSelectorCirculos();
+  const circulo = circuloActual();
+  const miembros = circulo ? circulo.miembros : [];
+  pintarMensajes(circulo);
+  pintarLugares(circulo);
+  pintarInfoCirculo(circulo);
+
+  const lista = $("lista");
+  lista.replaceChildren(...miembros.map(tarjeta));
+
+  const vistos = new Set();
+  for (const m of miembros) {
+    if (m.lat == null || !m.comparte) continue;
+    vistos.add(m.id);
+    pintarMarcador(m);
+  }
+  for (const [id, capa] of capas) {
+    if (!vistos.has(id)) {
+      capa.marca.remove();
+      capa.radio.remove();
+      capas.delete(id);
+    }
+  }
+  if (!yaEncuadre && vistos.size) {
+    const puntos = miembros.filter((m) => vistos.has(m.id)).map((m) => [m.lat, m.lon]);
+    mapa.fitBounds(puntos, { padding: [60, 60], maxZoom: 15 });
+    yaEncuadre = true;
+  }
+}
+
