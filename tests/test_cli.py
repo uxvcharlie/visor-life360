@@ -32,3 +32,9 @@ class PruebasComandos(ConConfig):
         self.assertEqual(codigo, 1)
         self.assertIn("no se tocó", texto)
         self.assertFalse(rutas.archivo_token().exists())
+
+    def test_el_token_no_se_imprime(self):
+        """El token nunca aparece en la pantalla."""
+        with mock.patch("getpass.getpass", return_value=EJEMPLO):
+            _, texto = correr("token")
+        self.assertNotIn(EJEMPLO, texto)
