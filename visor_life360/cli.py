@@ -91,11 +91,16 @@ def preparar_demo():
 
 
 def cmd_abrir(args):
-    if llamar(args.puerto, "/api/estado") is not None:
+    abierto = llamar(args.puerto, "/api/estado")
+    if isinstance(abierto, dict) and "version" in abierto:
         print(f"El visor ya estaba abierto: {url(args.puerto)}")
         if not args.no_abrir:
             webbrowser.open(url(args.puerto))
         return 0
+    if abierto is not None:
+        # Algo responde en ese puerto, pero no es este visor (por ejemplo, otro programa)
+        print(f"[X] El puerto {args.puerto} lo está usando otro programa. Prueba con: --puerto 8370")
+        return 1
     if args.demo:
         cliente, extra = preparar_demo(), {"demo": True}
         print("Modo demo: datos inventados, no se usa tu cuenta.")

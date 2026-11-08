@@ -1,6 +1,8 @@
 import contextlib
 import io
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
 from tests.base import ConConfig
@@ -56,6 +58,30 @@ class PruebasComandos(ConConfig):
         codigo, texto = correr("parar")
         self.assertEqual(codigo, 1)
         self.assertIn("No hay", texto)
+
+    def test_puerto_ocupado_por_otro_programa(self):
+        """Si otro programa responde en el puerto, no se confunde con el visor."""
+
+        class Otro(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"circulos": []}')
+
+        otro = HTTPServer(("127.0.0.1", 0), Otro)
+        threading.Thread(target=otro.serve_forever, daemon=True).start()
+        try:
+            salida = io.StringIO()
+            with contextlib.redirect_stdout(salida):
+                codigo = cli.main(["--puerto", str(otro.server_address[1]), "--no-abrir"])
+        finally:
+            otro.shutdown()
+            otro.server_close()
+        self.assertEqual(codigo, 1)
+        self.assertIn("otro programa", salida.getvalue())
 
     def test_version(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()) as salida:
