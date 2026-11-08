@@ -51,3 +51,15 @@
 3. *(Opcional)* Doble clic en `instalar\acceso-directo-windows.bat` para tener el ícono
    **Visor Life360** en el Escritorio.
 
+### Linux
+
+```bash
+git clone https://github.com/uxvcharlie/visor-life360.git
+cd visor-life360
+./instalar/acceso-directo-linux.sh   # opcional: lo agrega al menú de aplicaciones
+```
+
+Python 3 ya viene en casi todas las distros. Si no lo tienes:
+`sudo apt install python3` (Debian/Ubuntu), `sudo dnf install python3` (Fedora) o
+`sudo pacman -S python` (Arch).
+
