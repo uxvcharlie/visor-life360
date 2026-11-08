@@ -48,3 +48,12 @@ def persona(uid, nombre, apellido, dlat, dlon, bateria, **extra):
     }
     datos.update(extra)
     return datos
+
+
+def beto_en_camino():
+    """Beto va manejando: se mueve en círculo alrededor del centro."""
+    angulo = (time.time() / 60) % (2 * math.pi)
+    return {"latitude": str(CENTRO[0] + 0.015 * math.sin(angulo)),
+            "longitude": str(CENTRO[1] + 0.02 * math.cos(angulo)),
+            "isDriving": "1", "inTransit": "1", "userActivity": "in_vehicle",
+            "speed": 13.4, "timestamp": str(ahora() - 20), "address1": "Gran Vía"}
