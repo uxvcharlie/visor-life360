@@ -27,3 +27,8 @@ Primera versión.
 - Accesos directos para el Escritorio de Windows y el menú de Linux.
 - Modo demo con una Life360 falsa y datos inventados.
 
+### Seguridad
+- Token con permisos `600` en Linux, nunca en el navegador ni en pantalla.
+- Servidor solo en `127.0.0.1`, con protección contra DNS rebinding y peticiones de otras páginas.
+- Esperas con backoff exponencial y respeto de `Retry-After`.
+- 114 pruebas automáticas sin cuenta ni internet.
