@@ -54,3 +54,6 @@ Solo dos:
 
 La página también descarga Leaflet desde `cdnjs.cloudflare.com`. No hay analíticas ni rastreo.
 
+## ¿Encontraste un problema de seguridad?
+
+Abre un *issue* sin poner datos reales, o escríbele al autor del repositorio.
