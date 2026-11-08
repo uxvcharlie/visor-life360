@@ -13,3 +13,12 @@ from pathlib import Path
 
 from . import __version__, envio, sondeo
 from .estado import Estado
+
+WEB = Path(__file__).resolve().parent / "web"
+TIPOS = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+}
