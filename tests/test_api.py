@@ -54,3 +54,10 @@ class PruebasErrores(ConLifeFalsa):
         with self.assertRaises(ErrorLife360) as error:
             self.cliente.pedir("/v3/no-existe")
         self.assertIn("Not Found", str(error.exception))
+
+    def test_retry_after(self):
+        """Un 429 trae cuántos segundos pidió esperar Life360."""
+        self.falsa.siguiente_error = (429, {"retry-after": "42"})
+        with self.assertRaises(ErrorLife360) as error:
+            self.cliente.yo()
+        self.assertEqual((error.exception.status, error.exception.retry_after), (429, 42.0))
