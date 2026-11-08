@@ -50,3 +50,10 @@ class PruebasAyudas(unittest.TestCase):
 class PruebasMiembro(unittest.TestCase):
     def setUp(self):
         self.m = resumen.miembro(MIEMBRO)
+
+    def test_nombre_completo(self):
+        self.assertEqual(self.m["nombre"], "Ana Ejemplo")
+
+    def test_ubicacion(self):
+        """Latitud, longitud y precisión salen como números."""
+        self.assertEqual((self.m["lat"], self.m["lon"], self.m["precision"]), (40.4168, -3.7038, 25.0))
