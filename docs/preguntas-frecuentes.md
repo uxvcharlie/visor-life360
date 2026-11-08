@@ -23,3 +23,12 @@ No. Life360 no manda esa información y el visor no intenta sacarla de otras for
 Life360 ya casi no deja entrar con usuario y contraseña desde otros programas, sobre todo si tu cuenta
 tiene un teléfono verificado. Con el token no tienes que escribir tu contraseña en ningún lado.
 
+## Entré a un círculo nuevo y no aparece
+
+La lista de círculos se guarda para no pedirla siempre (Life360 limita mucho esa consulta).
+Pídela otra vez:
+
+```bash
+python visor.py circulos
+```
+
