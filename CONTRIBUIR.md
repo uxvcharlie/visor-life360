@@ -18,3 +18,12 @@ cd visor-life360
 python3 visor.py --demo
 ```
 
+## Pruebas
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
+Todas usan `visor_life360/demo.py` (una Life360 falsa), así que no necesitan cuenta ni internet.
+Si agregas algo nuevo, agrega su prueba.
+
