@@ -138,3 +138,13 @@ li:hover, li.activo { border-color: var(--vino); }
 .ficha .cabeza { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 15px; }
 .ficha .cabeza .avatar { width: 36px; height: 36px; font-size: 13px; }
 .ficha .fila { display: grid; grid-template-columns: 22px 1fr; gap: 4px; margin: 4px 0; }
+.ficha small { color: var(--suave); }
+.ficha code { font-size: 12px; color: var(--suave); user-select: all; }
+.ficha .rojo { color: var(--rojo); }
+.ficha .botones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ficha .btn, .leaflet-container .ficha a.btn {
+  margin: 0; display: inline-block; padding: 5px 10px; border-radius: 8px;
+  background: var(--ciruela); color: var(--texto); text-decoration: none;
+  font-size: 13px; border: 0; cursor: pointer;
+}
+.ficha .btn:hover { background: var(--vino); }
