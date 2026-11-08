@@ -8,3 +8,9 @@ import unittest
 
 from visor_life360.api import Cliente
 from visor_life360.demo import TOKEN, LifeFalsa
+
+
+def puerto_libre():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
