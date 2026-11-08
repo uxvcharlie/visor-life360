@@ -41,3 +41,24 @@ Todo va a `https://api-cloudfront.life360.com` con la cabecera `authorization: B
 Al mandar se usan los campos `type=message`, `message`, `text` y, para privados, `toUserId[]` y
 `receiverIds[]`. Se mandan nombres repetidos porque Life360 no documenta cuál lee.
 
+## Qué se le pasa a la página
+
+`visor_life360/resumen.py` convierte cada respuesta en algo simple. Por ejemplo, un miembro:
+
+```json
+{
+  "id": "u-ana",
+  "nombre": "Ana García",
+  "lat": 40.4168,
+  "lon": -3.7038,
+  "bateria": 82.0,
+  "manejando": false,
+  "actividad": "unknown",
+  "velocidad": 0.0,
+  "lugar": "Casa",
+  "telefono": "+34600000066"
+}
+```
+
+*(Datos del modo demo.)* No se pasan el PIN ni los datos médicos que Life360 guarda.
+
