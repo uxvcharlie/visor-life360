@@ -97,3 +97,10 @@ class PruebasServidor(ConLifeFalsa):
     def test_ruta_desconocida(self):
         self.assertEqual(self.post("/api/otra", {})[0], 404)
         self.assertEqual(self.pedir("GET", "/no-existe")[0], 404)
+
+    def test_apagar(self):
+        """POST /api/apagar cierra el servidor."""
+        self.assertEqual(self.post("/api/apagar", {})[0], 202)
+        time.sleep(0.5)
+        with self.assertRaises(OSError):
+            self.pedir("GET", "/api/estado")
