@@ -39,3 +39,8 @@ guardado a quién iba y, si funcionó, los habilita en todos los círculos.
 Si sale *"Life360 ignoró el destinatario"*, los privados quedan bloqueados en los círculos grandes:
 así nunca le llega a todo el círculo algo que era para una persona.
 
+## Dice "caminando" o "en bici" solo a veces
+
+Life360 no siempre manda qué actividad está haciendo cada quien. Cuando no la manda pero la persona
+se está moviendo, el visor muestra *En movimiento* con la velocidad.
+
