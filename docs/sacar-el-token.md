@@ -13,3 +13,12 @@ navegador cuando inicias sesión en su página. Con él, el visor puede ver tu c
 2. Escribe tu correo o teléfono. Life360 te puede mandar un **código** por SMS o correo: escríbelo.
 3. Cuando entres, deja esa pestaña abierta.
 
+## 2. Abre las herramientas del navegador
+
+Presiona **F12** (o clic derecho en la página → **Inspeccionar**).
+
+### Chrome, Edge, Brave, Opera
+
+1. Arriba, entra a la pestaña **Application** (si no se ve, búscala con `»`).
+2. En la columna de la izquierda: **Storage → Cookies → `https://life360.com`**.
+
