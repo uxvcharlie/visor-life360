@@ -25,3 +25,40 @@ def contacto(miembro, canal, respaldo):
         if c.get("channel") == canal and c.get("value"):
             return c["value"]
     return miembro.get(respaldo) or None
+
+
+def miembro(m):
+    """Un miembro del círculo. A propósito NO se pasan pinNumber ni medical."""
+    loc = m.get("location") or {}
+    rasgos = m.get("features") or {}
+    nombre = " ".join(p for p in (m.get("firstName"), m.get("lastName")) if p) or "¿?"
+    return {
+        "id": m.get("id"),
+        "nombre": nombre,
+        "avatar": m.get("avatar") or None,
+        "comparte": si(rasgos.get("shareLocation", "1")),
+        "desconectado": si(rasgos.get("disconnected")),
+        "aviso": (m.get("issues") or {}).get("title") or None,
+        "admin": si(m.get("isAdmin")),
+        "cuenta_desde": numero(m.get("createdAt")),
+        "telefono": contacto(m, "Voice", "loginPhone"),
+        "correo": contacto(m, "Email", "loginEmail"),
+        # Dónde está
+        "lat": numero(loc.get("latitude")),
+        "lon": numero(loc.get("longitude")),
+        "precision": numero(loc.get("accuracy")),
+        "ts": numero(loc.get("timestamp")),
+        "desde": numero(loc.get("since")),
+        "lugar": loc.get("name") or None,
+        "direccion": unir(loc.get("address1"), loc.get("address2")),
+        "direccion_corta": loc.get("shortAddress") or None,
+        # Su teléfono
+        "bateria": numero(loc.get("battery")),
+        "cargando": si(loc.get("charge")),
+        "wifi": si(loc.get("wifiState")),
+        # Movimiento (la velocidad viene en m/s; -1 = no se sabe)
+        "manejando": si(loc.get("isDriving")),
+        "en_transito": si(loc.get("inTransit")),
+        "actividad": loc.get("userActivity") or "unknown",
+        "velocidad": numero(loc.get("speed")),
+    }
