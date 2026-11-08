@@ -74,3 +74,10 @@ function distanciaKm(a, b) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+function distanciaTexto(km) {
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+}
+
+const enlace = (href, txt) =>
+  `<a class="btn" href="${texto(href)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+
