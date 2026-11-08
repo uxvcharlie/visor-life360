@@ -103,3 +103,11 @@ li:hover, li.activo { border-color: var(--vino); }
   margin: 6px 0 0; padding: 2px 8px; font-size: 12px;
   background: transparent; border: 1px solid var(--borde);
 }
+
+/* --- Avatares ---------------------------------------------------------- */
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--vino);
+  background: var(--ciruela) center / cover; display: grid; place-items: center;
+  font-weight: 700; color: var(--texto); overflow: hidden;
+}
+.avatar.viejo { border-color: var(--suave); filter: grayscale(.6); }
