@@ -162,3 +162,7 @@ li:hover, li.activo { border-color: var(--vino); }
 .msg { padding: 6px 10px; border-radius: 10px; background: var(--tarjeta); margin-bottom: 6px; font-size: 13px; }
 .msg b { color: var(--vino-claro); }
 .msg .cuando { color: var(--suave); font-size: 11px; margin-left: 6px; }
+.msg .privado { color: var(--dorado); font-size: 11px; margin-left: 6px; }
+.msg .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg .txt.emoji { font-size: 22px; line-height: 1.2; }
+.msg.vacio { color: var(--suave); }
