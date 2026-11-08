@@ -42,3 +42,7 @@ class ConLifeFalsa(ConConfig):
         self.falsa = LifeFalsa(respetar_destinatario=self.respetar_destinatario)
         self.base = self.falsa.iniciar()
         self.cliente = Cliente(base=self.base, leer_token=lambda: TOKEN, tiempo=5)
+
+    def tearDown(self):
+        self.falsa.detener()
+        super().tearDown()
