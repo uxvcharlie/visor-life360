@@ -84,3 +84,7 @@ class PruebasLife360IgnoraDestinatario(ConLifeFalsa):
         self.assertFalse(envio.privados_comprobados())
         codigo, _ = envio.enviar(self.cliente, estado, "c-familia", "secreto", ["u-caro"])
         self.assertEqual(codigo, 409)
+
+
+if __name__ == "__main__":
+    unittest.main()
