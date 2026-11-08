@@ -170,3 +170,9 @@ function metaHTML(m) {
   return partes.join("");
 }
 
+function movHTML(m) {
+  const mv = movimiento(m);
+  const av = avisos(m).map((a) => `<div class="aviso">⚠ ${texto(a)}</div>`).join("");
+  return (mv ? `<div class="mov${mv.mueve ? "" : " quieto"}">${mv.icono} ${texto(mv.texto)}</div>` : "") + av;
+}
+
