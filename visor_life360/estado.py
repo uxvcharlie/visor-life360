@@ -14,3 +14,16 @@ class Estado:
         self.ultima_vista = time.time()
         self.forzar = threading.Event()  # "Actualizar" en la página
         self.yo = None               # tu id de Life360
+
+    def foto(self, extra=None):
+        """Copia de lo que necesita la página, más lo que venga en `extra`."""
+        with self.lock:
+            datos = {
+                "circulos": self.circulos,
+                "actualizado": self.actualizado,
+                "error": self.error,
+                "proxima": self.proxima,
+                "yo": self.yo,
+            }
+        datos.update(extra or {})
+        return datos
