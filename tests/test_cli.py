@@ -50,3 +50,9 @@ class PruebasComandos(ConConfig):
         rutas.archivo_circulos().write_text("[]", encoding="utf-8")
         correr("circulos")
         self.assertFalse(rutas.archivo_circulos().exists())
+
+    def test_parar_sin_visor(self):
+        """Si no hay visor abierto, lo dice."""
+        codigo, texto = correr("parar")
+        self.assertEqual(codigo, 1)
+        self.assertIn("No hay", texto)
