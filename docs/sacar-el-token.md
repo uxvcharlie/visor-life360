@@ -44,3 +44,15 @@ tampoco pasa nada: el visor lo limpia.
 2. Cuando diga `Token:`, **clic derecho** dentro de la ventana para pegar.
 3. Presiona **Enter**.
 
+### Linux
+
+```bash
+./iniciar.sh token
+```
+
+Pega con **Ctrl+Shift+V** y presiona **Enter**.
+
+> [!NOTE]
+> Mientras pegas **no se ve nada**. Es a propósito, para que nadie lo lea en tu pantalla.
+> Si sale `[OK] Token guardado`, ya está.
+
