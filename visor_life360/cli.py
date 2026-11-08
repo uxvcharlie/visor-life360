@@ -88,3 +88,36 @@ def preparar_demo():
     os.environ["VISOR_LIFE360_CONFIG"] = tempfile.mkdtemp(prefix="visor-life360-demo-")
     base = LifeFalsa().iniciar()
     return Cliente(base=base, leer_token=lambda: TOKEN)
+
+
+def cmd_abrir(args):
+    if llamar(args.puerto, "/api/estado") is not None:
+        print(f"El visor ya estaba abierto: {url(args.puerto)}")
+        if not args.no_abrir:
+            webbrowser.open(url(args.puerto))
+        return 0
+    if args.demo:
+        cliente, extra = preparar_demo(), {"demo": True}
+        print("Modo demo: datos inventados, no se usa tu cuenta.")
+    else:
+        cliente, extra = Cliente(), None
+        if not rutas.archivo_token().exists():
+            print("Todavía no hay token: el mapa te lo va a avisar.")
+            print("Guíate con docs/sacar-el-token.md y después corre: python visor.py token")
+
+    def al_iniciar(_servidor):
+        print(f"Visor abierto en {url(args.puerto)}")
+        print("Para cerrarlo: Ctrl+C aquí, o cierra esta ventana. Se cierra solo a los 15 min sin uso.")
+        if not args.no_abrir:
+            webbrowser.open(url(args.puerto))
+
+    from .servidor import servir
+
+    try:
+        servir(cliente, args.puerto, al_iniciar, extra)
+    except OSError as e:
+        print(f"[X] No se pudo usar el puerto {args.puerto} ({e}). Prueba con: --puerto 8370")
+        return 1
+    except KeyboardInterrupt:
+        print("\nVisor cerrado.")
+    return 0
