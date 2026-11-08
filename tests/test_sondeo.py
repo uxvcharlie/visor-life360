@@ -77,3 +77,10 @@ class PruebasSondeo(ConLifeFalsa):
         intento, _ = sondeo.una_vuelta(self.cliente, self.estado, 0, 0.0)
         self.assertEqual(intento, 1)
         self.assertIn("ZeroDivisionError", self.estado.error)
+
+    def test_se_apaga_sin_nadie(self):
+        """Si nadie mira el mapa en 15 min, el bucle apaga el servidor."""
+        apagado = []
+        self.estado.ultima_vista = time.time() - sondeo.APAGAR_TRAS - 1
+        sondeo.bucle(self.cliente, self.estado, lambda: apagado.append(True))
+        self.assertEqual(apagado, [True])
