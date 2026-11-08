@@ -42,3 +42,12 @@
 
 ## 📦 Instalación
 
+### Windows
+
+1. Instala Python desde [python.org/downloads](https://www.python.org/downloads/).
+   En la primera pantalla del instalador marca **"Add python.exe to PATH"**.
+2. Descarga este proyecto: botón verde **Code → Download ZIP** y descomprímelo donde quieras
+   (por ejemplo, en Documentos).
+3. *(Opcional)* Doble clic en `instalar\acceso-directo-windows.bat` para tener el ícono
+   **Visor Life360** en el Escritorio.
+
