@@ -83,3 +83,13 @@ class PruebasServidor(ConLifeFalsa):
         status, _ = self.pedir("POST", "/api/recargar", "esto no es json",
                                {"content-type": "application/json", "x-visor-life360": "1"})
         self.assertEqual(status, 400)
+
+    def test_recargar(self):
+        self.assertEqual(self.post("/api/recargar", {})[0], 202)
+        self.assertTrue(self.estado.forzar.is_set())
+
+    def test_mandar_mensaje(self):
+        status, datos = self.post("/api/mensaje", {"circulo": "c-familia", "texto": "👍 ¡Ok!"},
+                                  origin=f"http://127.0.0.1:{self.puerto}")
+        self.assertEqual(status, 200, datos)
+        self.assertEqual(self.falsa.enviados[-1]["text"], "👍 ¡Ok!")
