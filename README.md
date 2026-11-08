@@ -95,3 +95,10 @@ Se abre solo en tu navegador, en <http://127.0.0.1:8360>.
 - Deja abierta la ventana negra (la terminal): **es el visor**. Si la cierras, el mapa deja de actualizarse.
 - Si no lo usas por 15 minutos, se cierra solo.
 
+## 🧪 Modo demo
+
+¿Quieres verlo antes de poner tu token? Ábrelo con datos inventados, sin cuenta:
+
+- Windows: doble clic en `demo.bat`
+- Linux: `./iniciar.sh --demo`
+
