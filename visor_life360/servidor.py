@@ -124,3 +124,16 @@ def crear_servidor(cliente, puerto, extra=None):
     manejador = crear_manejador(cliente, estado, puerto, apagar, extra)
     caja["servidor"] = ThreadingHTTPServer(("127.0.0.1", puerto), manejador)
     return caja["servidor"], estado, apagar
+
+
+def servir(cliente, puerto, al_iniciar=None, extra=None):
+    """Arranca el sondeo y el servidor web. Bloquea hasta que se apague."""
+    servidor, estado, apagar = crear_servidor(cliente, puerto, extra)
+    threading.Thread(target=sondeo.bucle, args=(cliente, estado, apagar), daemon=True).start()
+    if al_iniciar:
+        al_iniciar(servidor)
+    try:
+        servidor.serve_forever()
+    finally:
+        servidor.server_close()
+    return estado
