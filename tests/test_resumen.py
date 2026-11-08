@@ -57,3 +57,13 @@ class PruebasMiembro(unittest.TestCase):
     def test_ubicacion(self):
         """Latitud, longitud y precisión salen como números."""
         self.assertEqual((self.m["lat"], self.m["lon"], self.m["precision"]), (40.4168, -3.7038, 25.0))
+
+    def test_lugar_y_direccion(self):
+        self.assertEqual(self.m["lugar"], "Casa")
+        self.assertEqual(self.m["direccion"], "Calle Inventada 1, Madrid")
+        self.assertEqual(self.m["direccion_corta"], "Calle Inventada")
+
+    def test_bateria_y_wifi(self):
+        self.assertEqual(self.m["bateria"], 76.0)
+        self.assertTrue(self.m["cargando"])
+        self.assertTrue(self.m["wifi"])
