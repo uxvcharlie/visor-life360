@@ -56,3 +56,8 @@ class PruebasComandos(ConConfig):
         codigo, texto = correr("parar")
         self.assertEqual(codigo, 1)
         self.assertIn("No hay", texto)
+
+    def test_version(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()) as salida:
+            cli.main(["--version"])
+        self.assertIn("visor-life360", salida.getvalue())
