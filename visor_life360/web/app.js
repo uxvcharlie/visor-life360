@@ -149,3 +149,14 @@ const otrosDe = (circulo) => circulo.miembros.filter((m) => m.id !== datos.yo);
 const privadoPermitido = (circulo) => otrosDe(circulo).length <= 1 || datos.privados;
 const AVISO_PRIVADOS = "Primero comprueba los privados: manda uno en un círculo de 2 personas.";
 
+// --- Tarjetas de la lista -------------------------------------------------
+
+function avatarHTML(m) {
+  const viejo = !m.ts || (Date.now() / 1000 - m.ts) / 60 > VIEJO_MIN;
+  const div = document.createElement("div");
+  div.className = "avatar" + (viejo ? " viejo" : "");
+  if (m.avatar) div.style.backgroundImage = `url("${m.avatar}")`;
+  else div.textContent = iniciales(m.nombre);
+  return div.outerHTML;
+}
+
