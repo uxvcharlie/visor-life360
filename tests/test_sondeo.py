@@ -70,3 +70,10 @@ class PruebasSondeo(ConLifeFalsa):
         self.falsa.siguiente_error = (401, {})
         sondeo.una_vuelta(self.cliente, self.estado, 0, 0.0)
         self.assertIn("visor.py token", self.estado.error)
+
+    def test_error_raro_no_congela(self):
+        """Un error inesperado se muestra y se reintenta en 1 minuto."""
+        self.cliente.miembros = lambda cid: 1 / 0
+        intento, _ = sondeo.una_vuelta(self.cliente, self.estado, 0, 0.0)
+        self.assertEqual(intento, 1)
+        self.assertIn("ZeroDivisionError", self.estado.error)
