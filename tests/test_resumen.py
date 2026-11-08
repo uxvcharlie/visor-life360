@@ -67,3 +67,13 @@ class PruebasMiembro(unittest.TestCase):
         self.assertEqual(self.m["bateria"], 76.0)
         self.assertTrue(self.m["cargando"])
         self.assertTrue(self.m["wifi"])
+
+    def test_velocidad_desconocida(self):
+        """-1 significa que Life360 no sabe la velocidad."""
+        self.assertEqual(self.m["velocidad"], -1.0)
+        self.assertFalse(self.m["manejando"])
+
+    def test_contacto(self):
+        """Teléfono y correo salen de la lista communications."""
+        self.assertEqual(self.m["telefono"], "+10000000000")
+        self.assertEqual(self.m["correo"], "ana@ejemplo.com")
