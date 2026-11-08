@@ -62,3 +62,20 @@ Al mandar se usan los campos `type=message`, `message`, `text` y, para privados,
 
 *(Datos del modo demo.)* No se pasan el PIN ni los datos médicos que Life360 guarda.
 
+## Cuando algo falla
+
+`visor_life360/espera.py` decide cuánto esperar antes de reintentar. La espera se duplica con cada
+error seguido (*backoff exponencial*), con un máximo:
+
+| Error | Primera espera | Máximo |
+|---|---|---|
+| Sin internet | 15 s | 5 min |
+| Falta el token | 15 s | 1 min |
+| 429 (demasiadas peticiones) | 2 min | 30 min |
+| 403 (bloqueo) | 5 min | 1 h |
+| 401 (token vencido) | 10 min | 1 h |
+| Otros (5xx) | 1 min | 15 min |
+
+Si Life360 manda `Retry-After`, se respeta (con un mínimo de 30 s). El botón **Actualizar** salta la
+espera.
+
