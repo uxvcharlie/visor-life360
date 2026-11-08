@@ -38,3 +38,9 @@ tomaron para cuidarla.
   el primer privado solo se permite en un círculo de 2 personas (donde da igual), y el visor revisa cómo
   quedó guardado antes de habilitarlos en los demás.
 
+## Qué datos se muestran (y cuáles no)
+
+Se muestra lo que Life360 comparte con los miembros de tu círculo: ubicación, batería, movimiento,
+lugares, teléfono y correo. **No** se muestran el PIN ni los datos médicos, aunque Life360 los mande.
+Tampoco se intenta sacar la IP de nadie.
+
