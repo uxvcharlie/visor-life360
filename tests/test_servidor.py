@@ -31,3 +31,8 @@ class PruebasServidor(ConLifeFalsa):
         datos = respuesta.read()
         conexion.close()
         return respuesta.status, datos
+
+    def post(self, ruta, cuerpo, **extra):
+        cabeceras = {"content-type": "application/json", "x-visor-life360": "1"}
+        cabeceras.update(extra)
+        return self.pedir("POST", ruta, json.dumps(cuerpo), cabeceras)
