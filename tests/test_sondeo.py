@@ -48,3 +48,11 @@ class PruebasSondeo(ConLifeFalsa):
         rutas.archivo_circulos().write_text('[{"id": "c-amigos", "nombre": "Solo amigos"}]', encoding="utf-8")
         circulos = sondeo.consultar(self.cliente, self.estado, con_extras=False)
         self.assertEqual([c["nombre"] for c in circulos], ["Solo amigos"])
+
+    def test_vuelta_buena(self):
+        """Una vuelta sin errores limpia el error y agenda la siguiente."""
+        self.estado.error = "algo viejo"
+        intento, _ = sondeo.una_vuelta(self.cliente, self.estado, 3, 0.0)
+        self.assertEqual(intento, 0)
+        self.assertIsNone(self.estado.error)
+        self.assertGreater(self.estado.proxima, time.time())
