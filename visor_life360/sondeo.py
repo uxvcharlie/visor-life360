@@ -106,3 +106,18 @@ def una_vuelta(cliente, estado, intento, ultimos_extras):
         estado.error = None
         estado.proxima = time.time() + REFRESCO
     return 0, (time.time() if con_extras else ultimos_extras)
+
+
+def bucle(cliente, estado, apagar):
+    """Corre en un hilo aparte mientras el servidor esté encendido."""
+    intento, ultimos_extras = 0, 0.0
+    while True:
+        ahora = time.time()
+        if ahora - estado.ultima_vista > APAGAR_TRAS:
+            print("Nadie mira el mapa hace 15 minutos: me cierro.", flush=True)
+            apagar()
+            return
+        mirando = ahora - estado.ultima_vista < SIN_VISTA
+        if mirando and (ahora >= estado.proxima or estado.forzar.is_set()):
+            intento, ultimos_extras = una_vuelta(cliente, estado, intento, ultimos_extras)
+        estado.forzar.wait(1)
