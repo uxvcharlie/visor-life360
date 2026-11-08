@@ -1,0 +1,4 @@
+# Los .bat necesitan finales de línea de Windows; los .sh, de Linux
+*.bat text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
