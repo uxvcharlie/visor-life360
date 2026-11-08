@@ -27,3 +27,12 @@ Presiona **F12** (o clic derecho en la página → **Inspeccionar**).
 1. Arriba, entra a la pestaña **Almacenamiento** (*Storage*).
 2. En la columna de la izquierda: **Cookies → `https://life360.com`**.
 
+## 3. Copia el valor
+
+1. En la lista, busca la fila **`LIFE360_AUTH_TOKEN`**. Puedes escribir `LIFE360` en el filtro.
+2. Haz **doble clic en la columna Value** (Valor) de esa fila.
+3. Presiona **Ctrl+C**.
+
+Copia solo el **valor**, no el nombre. Si sin querer copias `LIFE360_AUTH_TOKEN=…` completo,
+tampoco pasa nada: el visor lo limpia.
+
