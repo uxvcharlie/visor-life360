@@ -50,3 +50,27 @@ def validar(estado, cid, texto, para):
     if para and len(otros) > 1 and not privados_comprobados():
         return 409, {"error": "Primero comprueba los privados: manda uno en un círculo de 2 personas."}
     return None
+
+
+def enviar(cliente, estado, cid, texto, para=None):
+    """Valida y manda. Devuelve (código HTTP, respuesta para la página)."""
+    para = para if para is not None else []
+    problema = validar(estado, cid, texto, para)
+    if problema:
+        return problema
+    texto = texto.strip()
+    try:
+        cliente.enviar_mensaje(cid, texto, para)
+    except ErrorLife360 as e:
+        return 502, {"error": str(e)}
+    respuesta = {"ok": True}
+    if para and not privados_comprobados():
+        try:
+            funciona = comprobar_privado(cliente, cid, estado.yo, texto, para)
+        except ErrorLife360:
+            funciona = None
+        if funciona is not None:
+            guardar_comprobacion(funciona)
+        respuesta["comprobacion"] = funciona
+    estado.forzar.set()  # trae el chat otra vez para que se vea lo que mandaste
+    return 200, respuesta
