@@ -85,3 +85,10 @@ class PruebasGuardar(ConConfig):
         with self.assertRaises(credencial.TokenInvalido) as error:
             credencial.leer()
         self.assertIn("no es texto", str(error.exception))
+
+    def test_borrar(self):
+        """borrar() quita el token y dice si había uno."""
+        credencial.guardar(EJEMPLO)
+        self.assertTrue(credencial.borrar())
+        self.assertFalse(credencial.borrar())
+        self.assertFalse(rutas.archivo_token().exists())
