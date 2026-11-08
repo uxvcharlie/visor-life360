@@ -315,3 +315,7 @@ function pintarInfoCirculo(circulo) {
   $("infoCirculo").style.borderColor = i.color || "transparent";
 }
 
+// --- Chat -----------------------------------------------------------------
+
+const SOLO_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Component}‍️\s]+$/u;
+
