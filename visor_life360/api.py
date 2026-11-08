@@ -97,3 +97,11 @@ class Cliente:
     def circulo(self, cid):
         """Datos del círculo: color, fecha, cuántos son, Premium."""
         return self.pedir(f"/v3/circles/{cid}")
+
+    def miembros(self, cid):
+        """Los miembros con su ubicación, batería y estado."""
+        return self.pedir(f"/v3/circles/{cid}/members").get("members", [])
+
+    def mensajes(self, cid, cuantos=20):
+        """El chat del círculo (incluye las Quick Notes)."""
+        return self.pedir(f"/v3/circles/{cid}/messages?count={int(cuantos)}")
