@@ -47,3 +47,9 @@ class PruebasLimpiar(unittest.TestCase):
         """Una frase sin espacios tendría forma de token: con espacios, no."""
         with self.assertRaises(credencial.TokenInvalido):
             credencial.limpiar("una imagen o cualquier otra cosa larga")
+
+    def test_rechaza_vacio(self):
+        """Vacío o None se rechazan con el mismo error."""
+        for valor in ("", None, "   "):
+            with self.assertRaises(credencial.TokenInvalido):
+                credencial.limpiar(valor)
