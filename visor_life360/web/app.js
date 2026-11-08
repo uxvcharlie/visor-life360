@@ -303,3 +303,15 @@ function pintarLugares(circulo) {
   }
 }
 
+function pintarInfoCirculo(circulo) {
+  const i = circulo?.info || {};
+  const partes = [];
+  if (circulo) partes.push(`${circulo.miembros.length} miembros`);
+  if (circulo?.lugares?.length) partes.push(`${circulo.lugares.length} lugares`);
+  if (i.creado) partes.push(`creado ${mesAnio(i.creado)}`);
+  if (i.premium) partes.push("Premium");
+  if (i.sin_leer) partes.push(`${i.sin_leer} sin leer`);
+  $("infoCirculo").textContent = partes.join(" · ");
+  $("infoCirculo").style.borderColor = i.color || "transparent";
+}
+
