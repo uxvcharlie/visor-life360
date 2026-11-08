@@ -25,3 +25,8 @@ class PruebasEnvio(ConLifeFalsa):
 
     def test_circulo_inexistente(self):
         self.assertEqual(self.enviar("c-otro", "hola")[0], 400)
+
+    def test_texto_vacio_o_largo(self):
+        self.assertEqual(self.enviar("c-familia", "   ")[0], 400)
+        self.assertEqual(self.enviar("c-familia", "a" * (envio.LARGO_MAX + 1))[0], 400)
+        self.assertEqual(self.falsa.enviados, [])
