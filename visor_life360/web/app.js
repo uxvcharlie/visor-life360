@@ -176,3 +176,20 @@ function movHTML(m) {
   return (mv ? `<div class="mov${mv.mueve ? "" : " quieto"}">${mv.icono} ${texto(mv.texto)}</div>` : "") + av;
 }
 
+function tarjeta(m) {
+  const li = document.createElement("li");
+  li.dataset.id = m.id;
+  li.classList.toggle("activo", m.id === activo);
+  const boton = m.id !== datos.yo ? `<button type="button" class="privar" data-privado>✉ Mensaje</button>` : "";
+  li.innerHTML =
+    `${avatarHTML(m)}<div><div class="nombre">${texto(m.nombre)}</div>` +
+    `<div class="lugar">${texto(lineaLugar(m))}</div>${movHTML(m)}` +
+    `<div class="meta">${metaHTML(m)}</div>${boton}</div>`;
+  li.onclick = (e) => {
+    if (!e.target.closest("[data-privado]")) return enfocar(m);
+    if (!privadoPermitido(circuloActual())) return avisar(AVISO_PRIVADOS, true);
+    elegirDestino(m.id);
+  };
+  return li;
+}
+
