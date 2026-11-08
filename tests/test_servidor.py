@@ -51,3 +51,11 @@ class PruebasServidor(ConLifeFalsa):
         """No se pueden leer archivos fuera de la carpeta web."""
         self.assertEqual(self.pedir("GET", "/../servidor.py")[0], 404)
         self.assertEqual(self.pedir("GET", "/%2e%2e/servidor.py")[0], 404)
+
+    def test_estado(self):
+        status, datos = self.pedir("GET", "/api/estado")
+        estado = json.loads(datos)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(estado["circulos"]), 2)
+        self.assertTrue(estado["demo"])
+        self.assertIn("version", estado)
