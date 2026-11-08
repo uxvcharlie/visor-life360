@@ -66,3 +66,12 @@ def leer():
     except (UnicodeDecodeError, ValueError):
         raise TokenInvalido("El token guardado no es texto. Vuelve a correr: python visor.py token") from None
     return limpiar(contenido)
+
+
+def borrar():
+    """Borra el token guardado (por ejemplo, antes de prestar la compu)."""
+    try:
+        rutas.archivo_token().unlink()
+        return True
+    except FileNotFoundError:
+        return False
