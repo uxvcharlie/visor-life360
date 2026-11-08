@@ -10,3 +10,9 @@ const PROPIAS = { "content-type": "application/json", "x-visor-life360": "1" };
 // Quick Notes: van al chat del círculo
 const NOTAS = ["❤️ ¡Te quiero!", "👋 ¡Hola!", "🏠 Ya llegué", "🚗 Voy en camino", "👍 ¡Ok!", "😘"];
 
+const $ = (id) => document.getElementById(id);
+
+// --- Mapa -----------------------------------------------------------------
+
+const mapa = L.map("mapa", { zoomControl: true, worldCopyJump: true }).setView([20, 0], 2);
+
