@@ -44,3 +44,9 @@ class PruebasComandos(ConConfig):
         codigo, texto = correr("olvidar")
         self.assertEqual(codigo, 0)
         self.assertFalse(rutas.archivo_token().exists())
+
+    def test_circulos(self):
+        rutas.crear_carpeta()
+        rutas.archivo_circulos().write_text("[]", encoding="utf-8")
+        correr("circulos")
+        self.assertFalse(rutas.archivo_circulos().exists())
