@@ -146,6 +146,11 @@ class PruebasMensajes(unittest.TestCase):
         self.assertEqual([m["mio"] for m in lista], [True, False, False])
         self.assertFalse(any(m["mio"] for m in resumen.mensajes(self.DATOS)))
 
+    def test_autor_id(self):
+        """Cada mensaje trae el id de quien lo escribió (la página busca su foto)."""
+        lista = resumen.mensajes(self.DATOS)
+        self.assertEqual([m["autor_id"] for m in lista], ["u-1", "u-2", "u-x"])
+
     def test_limite(self):
         self.assertEqual(len(resumen.mensajes(self.DATOS, cuantos=1)), 1)
 

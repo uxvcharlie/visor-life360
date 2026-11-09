@@ -80,6 +80,7 @@ def mensajes(datos, cuantos=20, yo=None):
         salida.append({
             "id": msg.get("id"),
             "autor": nombre(msg.get("userId")),
+            "autor_id": msg.get("userId"),  # para poner su foto junto al mensaje
             "mio": yo is not None and msg.get("userId") == yo,
             "para": [nombre(u) or "¿?" for u in (msg.get("toUserId") or [])],
             "texto": msg.get("text") or msg.get("title") or "",
