@@ -75,8 +75,8 @@
     <button type="button" role="tab" id="tabPersonas" aria-controls="lista" aria-selected="true">
       <svg class="icono" aria-hidden="true"><use href="#i-gente"/></svg>Personas<span class="contador" id="contador"></span>
     </button>
-    <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false">
-      <svg class="icono" aria-hidden="true"><use href="#i-chat"/></svg>Chat<span class="punto-nuevo" id="nuevoChat" hidden></span>
+    <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false" tabindex="-1">
+      <svg class="icono" aria-hidden="true"><use href="#i-chat"/></svg>Chat<span class="punto-nuevo" id="nuevoChat" hidden><span class="solo-lector">, mensajes nuevos</span></span>
     </button>
   </nav>
   <ul id="lista" class="lista" role="tabpanel" aria-labelledby="tabPersonas"></ul>
@@ -92,11 +92,13 @@
       </label>
       <div id="botonesNotas"></div>
       <form id="formLibre" class="campo" autocomplete="off">
-        <input id="textoLibre" maxlength="200" placeholder="Escribe un mensaje…" aria-label="Mensaje">
+        <input id="textoLibre" maxlength="200" placeholder="Escribe un mensaje…" aria-label="Mensaje" aria-describedby="contadorTexto">
+        <span id="contadorTexto" class="contador-texto" hidden></span>
         <button class="boton-enviar" aria-label="Enviar">
           <svg class="icono" aria-hidden="true"><use href="#i-enviar"/></svg>
         </button>
       </form>
+      <p id="errorEnvio" class="error-envio" role="alert" hidden></p>
       <div id="confirmacion"></div>
     </div>
   </section>

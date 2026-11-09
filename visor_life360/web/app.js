@@ -17,7 +17,15 @@ const $ = (id) => document.getElementById(id);
 
 // --- Mapa -----------------------------------------------------------------
 
-const mapa = L.map("mapa", { zoomControl: true, worldCopyJump: true }).setView([20, 0], 2);
+// Colores de estilos.css: el mapa usa los mismos, así cambian juntos
+const token = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+const COLOR = { tinta: token("--tinta"), vino: token("--vino"), vinoClaro: token("--vino-claro"), dorado: token("--dorado") };
+
+const mapa = L.map("mapa", { zoomControl: false, worldCopyJump: true }).setView([20, 0], 2);
+// Leaflet trae los textos en inglés
+L.control.zoom({ zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(mapa);
+mapa.on("popupopen", (e) =>
+  e.popup.getElement()?.querySelector(".leaflet-popup-close-button")?.setAttribute("aria-label", "Cerrar ficha"));
 
 // OpenStreetMap: gratis y sin clave. El modo oscuro es un filtro CSS.
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -32,7 +40,7 @@ const capaDistancias = L.layerGroup().addTo(mapa);
 // --- Estado de la página --------------------------------------------------
 
 let datos = null;
-let circuloSel = null;
+let circuloSel = vistaGuardada().circulo || null;
 let yaEncuadre = false;
 let ultimaVersion = null;
 let activo = null;
@@ -339,9 +347,9 @@ function mostrarDistancias(m) {
     if (o.id === m.id || !tieneUbicacion(o)) continue;
     const tramo = [[m.lat, m.lon], [o.lat, o.lon]];
     // Borde oscuro debajo para que la línea se lea sobre cualquier parte del mapa
-    L.polyline(tramo, { color: "#141216", weight: 6, opacity: 0.55, interactive: false }).addTo(capaDistancias);
+    L.polyline(tramo, { color: COLOR.tinta, weight: 6, opacity: 0.55, interactive: false }).addTo(capaDistancias);
     L.polyline(tramo, {
-      color: "#c0607a", weight: 2.5, opacity: 1, dashArray: "6 7", lineCap: "round", interactive: false,
+      color: COLOR.vinoClaro, weight: 2.5, opacity: 1, dashArray: "6 7", lineCap: "round", interactive: false,
     }).addTo(capaDistancias);
     L.tooltip({ permanent: true, direction: "center", className: "etiqueta-distancia", interactive: false })
       .setLatLng([(m.lat + o.lat) / 2, (m.lon + o.lon) / 2])
@@ -366,7 +374,7 @@ function pintarMarcador(m) {
   let capa = capas.get(m.id);
   if (!capa) {
     capa = {
-      radio: L.circle([m.lat, m.lon], { radius: m.precision || 0, color: "#8e3b50", weight: 1, fillOpacity: 0.12 }).addTo(mapa),
+      radio: L.circle([m.lat, m.lon], { radius: m.precision || 0, color: COLOR.vino, weight: 1, fillOpacity: 0.12 }).addTo(mapa),
       marca: L.marker([m.lat, m.lon], { icon: divIcono, title: m.nombre, riseOnHover: true }).addTo(mapa),
     };
     // Leaflet ya abre la ficha al hacer clic en el ícono. Un segundo manejador
@@ -383,6 +391,8 @@ function pintarMarcador(m) {
     capa.radio.setLatLng([m.lat, m.lon]).setRadius(m.precision || 0);
   }
   capa.m = m;
+  // Con iniciales, el lector de pantalla leería "BR" en vez del nombre (el title no cuenta)
+  capa.marca.getElement()?.setAttribute("aria-label", `${m.nombre}: ver su ficha`);
   // setPopupContent actualiza la ficha abierta en vez de crear otra encima
   capa.marca.setPopupContent(fichaHTML(m));
 }
@@ -423,7 +433,7 @@ function pintarLugares(circulo) {
   for (const p of lugares) {
     const radio = p.radio || 100;
     L.circle([p.lat, p.lon], {
-      radius: radio, color: "#c9a45c", weight: 1.5, dashArray: "5 5", fillOpacity: 0.06, interactive: false,
+      radius: radio, color: COLOR.dorado, weight: 1.5, dashArray: "5 5", fillOpacity: 0.06, interactive: false,
     }).addTo(capaLugares);
     // La etiqueta va en el borde de arriba para no tapar a quien esté adentro (1° de latitud ≈ 111 320 m)
     L.tooltip({ permanent: true, direction: "top", className: "etiqueta-lugar", interactive: false })
@@ -437,7 +447,7 @@ function pintarInfoCirculo(circulo) {
   const i = circulo?.info || {};
   const partes = [];
   if (circulo) {
-    partes.push(`<span class="dato color" style="--color:${texto(i.color || "#8e3b50")}">${circulo.miembros.length} personas</span>`);
+    partes.push(`<span class="dato color" style="--color:${texto(i.color || COLOR.vino)}">${circulo.miembros.length} personas</span>`);
   }
   if (circulo?.lugares?.length) partes.push(`<span class="dato">${icono("casa")}${circulo.lugares.length} lugares</span>`);
   if (i.creado) partes.push(`<span class="dato">Desde ${mesAnio(i.creado)}</span>`);
@@ -531,6 +541,9 @@ function mostrarPestana(nombre) {
   const chat = nombre === "chat";
   $("tabPersonas").setAttribute("aria-selected", String(!chat));
   $("tabChat").setAttribute("aria-selected", String(chat));
+  // Solo la pestaña activa entra en el orden de Tab; entre ellas se pasa con las flechas
+  $("tabPersonas").tabIndex = chat ? -1 : 0;
+  $("tabChat").tabIndex = chat ? 0 : -1;
   $("lista").hidden = chat;
   $("chat").hidden = !chat;
   if (chat) {
@@ -538,6 +551,41 @@ function mostrarPestana(nombre) {
     const caja = $("mensajes");
     caja.scrollTop = caja.scrollHeight;
   }
+  guardarVista();
+}
+
+// Flechas, Inicio y Fin cambian de pestaña (patrón de pestañas de WAI-ARIA)
+$("tabPersonas").parentElement.addEventListener("keydown", (e) => {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  const otra = e.key === "Home" ? "personas" : e.key === "End" ? "chat" : pestana === "chat" ? "personas" : "chat";
+  mostrarPestana(otra);
+  $(otra === "chat" ? "tabChat" : "tabPersonas").focus();
+});
+
+// --- Recordar el círculo y la pestaña ---------------------------------------
+// En la URL (#circulo=…&vista=chat) para que F5 vuelva a lo mismo, y en el navegador
+// para cuando se abre de nuevo desde el menú, que llega sin nada en la URL.
+
+function vistaGuardada() {
+  const url = new URLSearchParams(location.hash.slice(1));
+  let guardada = {};
+  try {
+    guardada = JSON.parse(localStorage.getItem("visor-life360-vista") || "{}");
+  } catch { /* sin almacenamiento: solo la URL */ }
+  return { circulo: url.get("circulo") || guardada.circulo, vista: url.get("vista") || guardada.vista };
+}
+
+function guardarVista() {
+  const vista = { circulo: circuloSel, vista: pestana === "chat" ? "chat" : undefined };
+  const url = new URLSearchParams();
+  if (vista.circulo) url.set("circulo", vista.circulo);
+  if (vista.vista) url.set("vista", vista.vista);
+  const q = url.toString();
+  history.replaceState(null, "", q ? `#${q}` : location.pathname);
+  try {
+    localStorage.setItem("visor-life360-vista", JSON.stringify(vista));
+  } catch { /* sin almacenamiento: solo la URL */ }
 }
 
 function marcarChatVisto() {
@@ -548,8 +596,29 @@ function marcarChatVisto() {
 $("tabPersonas").onclick = () => mostrarPestana("personas");
 $("tabChat").onclick = () => mostrarPestana("chat");
 
+// Los problemas al enviar salen debajo del campo, donde estás mirando; "" lo quita
+function errorDeEnvio(msg) {
+  const caja = $("errorEnvio");
+  caja.innerHTML = msg ? `${icono("alerta")}<span>${texto(msg)}</span>` : "";
+  caja.hidden = !msg;
+}
+
+function actualizarContador() {
+  const n = $("textoLibre").value.length;
+  const c = $("contadorTexto");
+  c.hidden = n < 160;
+  c.textContent = `${n}/200`;
+  c.classList.toggle("lleno", n >= 200);
+}
+
+$("textoLibre").addEventListener("input", () => {
+  actualizarContador();
+  errorDeEnvio("");
+});
+
 async function enviarMensaje(nota) {
   enviando = true;
+  errorDeEnvio("");
   pintar();
   const aQuien = paraQuien(circuloActual());
   try {
@@ -559,13 +628,16 @@ async function enviarMensaje(nota) {
       body: JSON.stringify({ circulo: circuloSel, texto: nota, para: destino ? [destino] : [] }),
     });
     const res = await r.json().catch(() => ({}));
-    if (!r.ok) avisar(res.error || `No se pudo enviar (${r.status})`, true);
+    if (!r.ok) errorDeEnvio(res.error || `No se pudo enviar (${r.status})`);
     else if (res.comprobacion === true) avisar("Privado enviado y comprobado: ya puedes mandar privados en cualquier círculo");
-    else if (res.comprobacion === false) avisar("Se envió, pero Life360 ignoró el destinatario: los privados quedan bloqueados", true);
+    else if (res.comprobacion === false) errorDeEnvio("Se envió, pero Life360 ignoró el destinatario: los privados quedan bloqueados");
     else avisar(`«${nota}» enviado ${aQuien}`);
-    if (r.ok) $("textoLibre").value = "";
+    if (r.ok) {
+      $("textoLibre").value = "";
+      actualizarContador();
+    }
   } catch {
-    avisar("El visor no responde: ábrelo otra vez", true);
+    errorDeEnvio("El visor no responde: ábrelo otra vez");
   }
   enviando = false;
   pendiente = null;
@@ -589,6 +661,7 @@ $("notas").onclick = (e) => {
   const boton = e.target.closest("[data-accion]");
   if (!boton || enviando) return;
   const accion = boton.dataset.accion;
+  errorDeEnvio("");
   if (accion === "elegir") pendiente = NOTAS[+boton.dataset.i];
   else if (accion === "cancelar") pendiente = null;
   else if (accion === "enviar") return enviarMensaje(pendiente);
@@ -604,7 +677,9 @@ function pintarSelectorCirculos() {
     sel.innerHTML = datos.circulos.map((c) => `<option value="${texto(c.id)}">${texto(c.nombre)}</option>`).join("");
     if (circuloSel) sel.value = circuloSel;
   }
+  const antes = circuloSel;
   circuloSel = sel.value || datos.circulos[0]?.id;
+  if (circuloSel !== antes) guardarVista(); // el guardado ya no existe: se anota el que quedó
 }
 
 function pintar() {
@@ -693,6 +768,7 @@ $("circulo").onchange = () => {
   destino = "";
   ultimoMensajeVisto = null;
   mapa.closePopup();
+  guardarVista();
   pintar();
 };
 
@@ -704,5 +780,6 @@ $("recargar").onclick = async () => {
   await fetch("/api/recargar", { method: "POST", headers: PROPIAS, body: "{}" }).catch(() => {});
 };
 
+if (vistaGuardada().vista === "chat") mostrarPestana("chat");
 sondear();
 setInterval(sondear, 5000);

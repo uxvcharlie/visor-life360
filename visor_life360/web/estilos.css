@@ -7,16 +7,21 @@
   --panel: #1c191e;
   --tarjeta: #242026;
   --tarjeta-alta: #2b262d;
+  --boton-hover: #352f37;
+  --cabecera: #201c22;
   --borde: #342e36;
   --texto: #e9e4ea;
   --suave: #a49aa6;
-  --tenue: #7d737f;
+  /* tenue, vino-claro y rojo: el mismo tono de antes, más claro, para llegar a 4.5:1 (WCAG AA)
+     también sobre --tarjeta-alta, el fondo más claro donde salen */
+  --tenue: #968d98;
   --vino: #8e3b50;
-  --vino-claro: #c0607a;
+  --vino-hover: #9e4459;
+  --vino-claro: #c9788e;
   --ciruela: #4f3852;
   --verde: #7fa37a;
   --dorado: #c9a45c;
-  --rojo: #c4574b;
+  --rojo: #d0796f;
 
   --vino-velo: rgb(142 59 80 / .16);
   --dorado-velo: rgb(201 164 92 / .14);
@@ -68,7 +73,7 @@ aside {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: linear-gradient(180deg, #201c22 0, var(--panel) 160px);
+  background: linear-gradient(180deg, var(--cabecera) 0, var(--panel) 160px);
   box-shadow: 1px 0 0 var(--linea), 8px 0 24px rgb(0 0 0 / .25);
   z-index: 1;
 }
@@ -125,9 +130,9 @@ aside {
   font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
   transition: background-color var(--rapido) var(--curva), scale var(--rapido) var(--curva);
 }
-.boton:hover { background: #352f37; }
+.boton:hover { background: var(--boton-hover); }
 .boton.primario { background: var(--vino); }
-.boton.primario:hover { background: #9e4459; }
+.boton.primario:hover { background: var(--vino-hover); }
 .boton.fantasma { background: transparent; box-shadow: inset 0 0 0 1px var(--borde); }
 .boton.fantasma:hover { background: var(--tarjeta); }
 .boton:disabled { opacity: .6; cursor: wait; }
@@ -196,6 +201,11 @@ aside {
 }
 .contador:empty { display: none; }
 .punto-nuevo { width: 7px; height: 7px; border-radius: 50%; background: var(--vino-claro); box-shadow: 0 0 0 3px var(--vino-velo); }
+/* Texto que solo oye el lector de pantalla */
+.solo-lector {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
 
 /* --- Lista de personas ---------------------------------------------------- */
 .lista { list-style: none; margin: 0; padding: 0 12px 12px; overflow-y: auto; flex: 1; min-height: 120px; }
@@ -367,7 +377,7 @@ aside {
 .ficha-cabeza .mov, .ficha-cabeza .mov .icono { color: var(--dorado); }
 .etiqueta-admin {
   display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; vertical-align: 2px;
-  background: var(--vino-velo); color: var(--vino-claro); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--vino-velo); color: var(--vino-claro); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
 }
 
 .ficha-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -376,7 +386,7 @@ aside {
 }
 .recuadro small {
   display: flex; align-items: center; gap: 5px; color: var(--tenue);
-  font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
 .recuadro small .icono { width: 12px; height: 12px; }
 .recuadro b { display: block; margin-top: 3px; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -394,7 +404,7 @@ aside {
 .ficha-distancias { border-radius: var(--r-medio); background: var(--tarjeta); box-shadow: var(--sombra-1); overflow: hidden; }
 .ficha-distancias h3 {
   margin: 0; padding: 8px 10px 6px; display: flex; align-items: center; gap: 6px;
-  color: var(--tenue); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--tenue); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
 .ficha-distancias h3 .icono { width: 12px; height: 12px; }
 .ficha-distancias ul { list-style: none; margin: 0; padding: 0 4px 4px; }
@@ -426,7 +436,9 @@ aside {
 .burbuja.mia { align-self: flex-end; border-radius: 16px 16px 6px 16px; background: var(--ciruela); }
 .burbuja-cabeza { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--tenue); }
 .burbuja-cabeza b { color: var(--vino-claro); font-size: 12px; }
-.burbuja.mia .burbuja-cabeza b { color: var(--dorado); }
+/* Sobre el ciruela de tus burbujas, el gris y el dorado van más claros para pasar 4.5:1 */
+.burbuja.mia .burbuja-cabeza { color: #b3aab4; }
+.burbuja.mia .burbuja-cabeza b { color: #cca864; }
 .burbuja-cabeza .privado { display: inline-flex; align-items: center; gap: 3px; color: var(--dorado); }
 .burbuja-cabeza .privado .icono { width: 11px; height: 11px; }
 .burbuja .txt { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
@@ -463,7 +475,7 @@ aside {
   background: var(--vino); color: #fff;
   transition: background-color var(--rapido) var(--curva), scale var(--rapido) var(--curva);
 }
-.boton-enviar:hover { background: #9e4459; }
+.boton-enviar:hover { background: var(--vino-hover); }
 .boton-enviar .icono { width: 16px; height: 16px; translate: -1px 1px; } /* centrado óptico */
 .boton-enviar::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; } /* área de clic de 40 px */
 /* Radio concéntrico: botones de 10px + 12px de padding = 22px */
@@ -474,6 +486,17 @@ aside {
 }
 .confirmar b { color: var(--texto); }
 .confirmar .botones { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* Error de envío: sale junto al campo, no lejos sobre el mapa */
+.error-envio {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 9px 12px;
+  border-radius: var(--r-medio); background: var(--rojo-velo); box-shadow: inset 0 0 0 1px rgb(208 121 111 / .4);
+  font-size: 13px; text-wrap: pretty;
+}
+.error-envio .icono { color: var(--rojo); margin-top: 2px; }
+/* Contador de caracteres: aparece cerca del límite de 200 */
+.contador-texto { flex: none; font-size: 12px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.contador-texto.lleno { color: var(--rojo); font-weight: 600; }
 
 /* --- Pie y avisos flotantes ----------------------------------------------- */
 .pie { padding: 8px 16px 10px; font-size: 11px; color: var(--tenue); border-top: 1px solid var(--linea); }
