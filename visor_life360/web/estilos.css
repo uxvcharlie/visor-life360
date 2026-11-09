@@ -33,6 +33,11 @@
   --sombra-2: 0 1px 0 rgb(255 255 255 / .04) inset, 0 2px 6px rgb(0 0 0 / .3), 0 10px 24px rgb(0 0 0 / .28);
   --sombra-3: 0 1px 0 rgb(255 255 255 / .05) inset, 0 12px 32px rgb(0 0 0 / .45), 0 2px 8px rgb(0 0 0 / .35);
 
+  /* Panel flotante sobre el mapa. Radio concéntrico: selector de 12px + 16px de margen = 28px */
+  --panel-ancho: 368px;
+  --panel-margen: 12px;
+  --r-panel: 28px;
+
   --r-chico: 8px;
   --r-medio: 12px;
   --r-grande: 16px;
@@ -54,7 +59,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-body { display: grid; grid-template-columns: 360px 1fr; overflow: hidden; }
+body { overflow: hidden; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--vino-claro); outline-offset: 2px; }
@@ -69,13 +74,20 @@ button { cursor: pointer; }
 .ficha-distancias h3 .icono, .etiqueta-lugar .icono { stroke-width: 2; }
 
 /* --- Panel de la izquierda ------------------------------------------------ */
+/* El mapa ocupa toda la ventana y el panel flota encima, a la izquierda */
 aside {
+  position: fixed; z-index: 2;
+  top: var(--panel-margen); left: var(--panel-margen); bottom: var(--panel-margen);
+  width: var(--panel-ancho);
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: linear-gradient(180deg, var(--cabecera) 0, var(--panel) 160px);
-  box-shadow: 1px 0 0 var(--linea), 8px 0 24px rgb(0 0 0 / .25);
-  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--r-panel);
+  background:
+    radial-gradient(120% 60% at 0 0, rgb(142 59 80 / .22), transparent 70%),
+    linear-gradient(180deg, var(--cabecera) 0, var(--panel) 200px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .07), 0 2px 6px rgb(0 0 0 / .3), 0 24px 64px rgb(0 0 0 / .55);
 }
 
 /* --- Cabecera ------------------------------------------------------------- */
@@ -298,15 +310,46 @@ aside {
 .persona:hover .estado-persona, .persona.activo .estado-persona { box-shadow: 0 0 0 3px var(--tarjeta-alta); }
 
 /* --- Mapa y marcadores ---------------------------------------------------- */
-#mapa { height: 100%; background: var(--tinta); }
+#mapa { position: fixed; inset: 0; z-index: 0; background: var(--tinta); }
+/* Controles del mapa a la derecha, con el mismo margen que el panel */
+.leaflet-top.leaflet-right .leaflet-control { margin: var(--panel-margen) var(--panel-margen) 0 0; }
 /* OpenStreetMap no tiene modo oscuro: se invierten los colores */
 .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
-.marca .avatar { width: 40px; height: 40px; font-size: 13px; box-shadow: 0 0 0 2px var(--vino), 0 4px 12px rgb(0 0 0 / .55); }
-.marca.moviendo .avatar { box-shadow: 0 0 0 2px var(--dorado), 0 4px 12px rgb(0 0 0 / .55); }
-.marca.viejo .avatar { box-shadow: 0 0 0 2px var(--tenue), 0 4px 12px rgb(0 0 0 / .55); filter: grayscale(.6); }
-.marca.activo .avatar { box-shadow: 0 0 0 3px var(--vino-claro), 0 0 0 7px rgb(192 96 122 / .25), 0 4px 12px rgb(0 0 0 / .55); }
+/* Marcador: gota de 48 px con la foto adentro; la punta (y = 58 px) marca el lugar exacto.
+   Debajo, el nombre. La caja es transparente al clic: solo la gota y el nombre responden. */
+.marcador { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.marcador .pin, .marcador .pin-nombre { pointer-events: auto; }
+.pin {
+  position: relative; width: 48px; height: 48px; display: grid; place-items: center;
+  transform-origin: 24px 58px; /* crece desde la punta, así no se mueve del lugar */
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / .5));
+}
+/* La gota: un cuadrado con tres esquinas redondas, girado 45° para que la punta quede abajo */
+.pin::before {
+  content: ""; position: absolute; inset: 0;
+  border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--vino);
+}
+.marcador .avatar {
+  position: relative; width: 40px; height: 40px; font-size: 13px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
+}
+.marcador.moviendo .pin::before { background: var(--dorado); }
+.marcador.viejo .pin::before { background: #5d5560; }
+.marcador.viejo .avatar { filter: grayscale(.6); }
+.marcador.activo .pin { scale: 1.12; filter: drop-shadow(0 0 10px rgb(201 120 142 / .75)) drop-shadow(0 6px 10px rgb(0 0 0 / .5)); }
+.marcador.activo .pin::before { background: var(--vino-claro); }
+.pin-nombre {
+  margin-top: 14px; max-width: 96px; padding: 3px 9px; border-radius: 999px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: rgb(20 18 22 / .92); color: var(--texto); box-shadow: 0 2px 8px rgb(0 0 0 / .45);
+  font: 600 11px/1.3 "Noto Sans", "Segoe UI", system-ui, sans-serif;
+}
+.marcador.activo .pin-nombre { background: var(--vino); color: #fff; }
+/* Foco del teclado en el marcador: el anillo va en el nombre, no en la caja transparente */
+.marcador:focus-visible { outline: none; }
+.marcador:focus-visible .pin-nombre { outline: 2px solid var(--vino-claro); outline-offset: 2px; }
 .insignia {
-  position: absolute; right: -5px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%;
+  position: absolute; right: -4px; bottom: 0; width: 20px; height: 20px; border-radius: 50%;
   display: grid; place-items: center; background: var(--panel); color: var(--dorado);
   box-shadow: 0 0 0 1.5px var(--dorado);
 }
@@ -369,10 +412,25 @@ aside {
 .popup-ficha .leaflet-popup-content { margin: 16px; width: 300px !important; }
 
 .ficha { display: grid; gap: 14px; font-size: 13px; line-height: 1.4; }
-.ficha-cabeza { display: flex; align-items: center; gap: 12px; padding-right: 28px; }
-.ficha-cabeza .avatar { width: 52px; height: 52px; font-size: 17px; flex: none; }
-.ficha-cabeza h2 { margin: 0; font-size: 16px; line-height: 1.25; text-wrap: balance; }
-.ficha-cabeza p { margin: 3px 0 0; color: var(--suave); display: flex; align-items: center; gap: 6px; }
+/* Cabecera de la ficha: franja de color según el estado, pegada a los bordes de la ficha
+   (radio 26px = 27px de la ficha − 1px de su padding) */
+.ficha-cabeza {
+  display: flex; align-items: center; gap: 14px;
+  margin: -16px -16px 0; padding: 20px 48px 18px 18px;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(135deg, rgb(142 59 80 / .42), rgb(79 56 82 / .2) 55%, transparent 90%);
+  box-shadow: inset 0 -1px 0 var(--linea);
+}
+.ficha-cabeza.mueve { background: linear-gradient(135deg, rgb(201 164 92 / .3), rgb(79 56 82 / .2) 55%, transparent 90%); }
+.ficha-cabeza.viejo { background: linear-gradient(135deg, rgb(150 141 152 / .22), transparent 80%); }
+.ficha-cabeza .avatar {
+  width: 60px; height: 60px; font-size: 19px; flex: none;
+  box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--vino-claro), 0 8px 20px rgb(0 0 0 / .45);
+}
+.ficha-cabeza.mueve .avatar { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--dorado), 0 8px 20px rgb(0 0 0 / .45); }
+.ficha-cabeza.viejo .avatar { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--tenue), 0 8px 20px rgb(0 0 0 / .45); }
+.ficha-cabeza h2 { margin: 0; font-size: 18px; line-height: 1.25; text-wrap: balance; }
+.ficha-cabeza p { margin: 4px 0 0; color: #c2b8c4; display: flex; align-items: center; gap: 6px; }
 .ficha-cabeza p .icono { width: 14px; height: 14px; }
 .ficha-cabeza .mov, .ficha-cabeza .mov .icono { color: var(--dorado); }
 .etiqueta-admin {
@@ -434,6 +492,15 @@ aside {
   background: var(--tarjeta); box-shadow: var(--sombra-1); font-size: 13px;
 }
 .burbuja.mia { align-self: flex-end; border-radius: 16px 16px 6px 16px; background: var(--ciruela); }
+/* Mensajes de los demás: su foto a la izquierda. Seguidos de la misma persona (menos de 5 min):
+   sin cabecera, más juntos y sin foto repetida */
+.fila-msg { display: flex; align-items: flex-start; gap: 8px; max-width: 90%; align-self: flex-start; }
+.fila-msg .burbuja { max-width: 100%; min-width: 0; }
+.avatar.mini { width: 28px; height: 28px; font-size: 10px; flex: none; box-shadow: 0 0 0 1.5px var(--vino); }
+.hueco { width: 28px; flex: none; }
+.mensajes > .seguido { margin-top: -5px; }
+.burbuja.seguido { border-top-left-radius: 6px; }
+.burbuja.mia.seguido { border-top-left-radius: 16px; border-top-right-radius: 6px; }
 .burbuja-cabeza { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--tenue); }
 .burbuja-cabeza b { color: var(--vino-claro); font-size: 12px; }
 /* Sobre el ciruela de tus burbujas, el gris y el dorado van más claros para pasar 4.5:1 */
@@ -501,7 +568,8 @@ aside {
 /* --- Pie y avisos flotantes ----------------------------------------------- */
 .pie { padding: 8px 16px 10px; font-size: 11px; color: var(--tenue); border-top: 1px solid var(--linea); }
 .aviso-flotante {
-  position: fixed; left: calc(50% + 180px); bottom: 24px; z-index: 1000;
+  /* centrado en la parte del mapa que deja libre el panel */
+  position: fixed; left: calc(50% + (var(--panel-ancho) + var(--panel-margen)) / 2); bottom: 24px; z-index: 1000;
   display: flex; align-items: center; gap: 10px; max-width: min(460px, calc(100vw - 32px));
   padding: 11px 16px; border-radius: 14px; background: var(--panel); box-shadow: var(--sombra-3), inset 0 0 0 1px rgb(127 163 122 / .4);
   font-size: 14px; text-wrap: pretty;
@@ -518,9 +586,17 @@ aside {
 }
 
 /* --- Pantallas angostas --------------------------------------------------- */
+/* El mapa queda fijo arriba y la página se desplaza entera: la cabecera se va
+   y la lista usa todo el alto, sin una caja con scroll dentro de otra */
 @media (max-width: 760px) {
-  body { grid-template-columns: 1fr; grid-template-rows: 42vh 1fr; overflow: auto; }
-  aside { order: 2; box-shadow: 0 -1px 0 var(--linea); }
+  body { display: flex; flex-direction: column; overflow: auto; }
+  #mapa { position: sticky; top: 0; order: -1; flex: none; height: 40vh; z-index: 3; }
+  aside {
+    position: static; width: auto; flex: none; min-height: 60vh; overflow: visible;
+    border-radius: 0; box-shadow: 0 -1px 0 var(--linea);
+  }
+  .lista { overflow: visible; flex: none; }
+  .mensajes { flex: none; max-height: 50vh; }
   .aviso-flotante { left: 50%; }
   .persona .accion { opacity: 1; }
 }

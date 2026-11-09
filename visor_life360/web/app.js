@@ -23,7 +23,15 @@ const COLOR = { tinta: token("--tinta"), vino: token("--vino"), vinoClaro: token
 
 const mapa = L.map("mapa", { zoomControl: false, worldCopyJump: true }).setView([20, 0], 2);
 // Leaflet trae los textos en inglés
-L.control.zoom({ zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(mapa);
+L.control.zoom({ position: "topright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(mapa);
+
+// Ancho que tapa el panel flotante por la izquierda (0 en ventanas angostas, donde va abajo).
+// Sirve para centrar a las personas en la parte del mapa que sí se ve.
+function tapaPanel() {
+  const panel = document.querySelector("aside");
+  return getComputedStyle(panel).position === "fixed" ? panel.getBoundingClientRect().right : 0;
+}
+const margenFicha = () => L.point(tapaPanel() + 16, 24);
 mapa.on("popupopen", (e) =>
   e.popup.getElement()?.querySelector(".leaflet-popup-close-button")?.setAttribute("aria-label", "Cerrar ficha"));
 
@@ -35,6 +43,8 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 const capas = new Map(); // id de la persona -> {marca, radio, m}
 const capaLugares = L.layerGroup().addTo(mapa);
+// Los nombres de los lugares van debajo de los marcadores (600): una gota nunca queda tapada
+mapa.createPane("lugares").style.zIndex = 550;
 const capaDistancias = L.layerGroup().addTo(mapa);
 
 // --- Estado de la página --------------------------------------------------
@@ -296,7 +306,7 @@ function fichaHTML(m) {
   fila("mira", `<code>${m.lat.toFixed(6)}, ${m.lon.toFixed(6)}</code>`);
 
   return `<div class="ficha">` +
-    `<div class="ficha-cabeza">${avatarHTML(m)}<div><h2>${texto(m.nombre)}${admin}</h2>${sub}</div></div>` +
+    `<div class="ficha-cabeza${esVieja(m) ? " viejo" : mv?.mueve ? " mueve" : ""}">${avatarHTML(m)}<div><h2>${texto(m.nombre)}${admin}</h2>${sub}</div></div>` +
     `<div class="ficha-datos">${datosFicha}</div>` +
     `<ul class="ficha-lista">${filas.join("")}</ul>` +
     distanciasHTML(m) +
@@ -360,17 +370,23 @@ function mostrarDistancias(m) {
 
 // --- Marcadores -----------------------------------------------------------
 
+// Gota con la foto y, debajo, el primer nombre (o "Tú")
 function marcaHTML(m) {
   const mv = movimiento(m);
-  return avatarHTML(m) + (mv && mv.mueve ? `<span class="insignia">${icono(mv.icono)}</span>` : "");
+  const insignia = mv && mv.mueve ? `<span class="insignia">${icono(mv.icono)}</span>` : "";
+  const nombre = m.id === datos.yo ? "Tú" : texto(primerNombre(m.nombre));
+  return `<div class="pin">${avatarHTML(m)}${insignia}</div><span class="pin-nombre">${nombre}</span>`;
 }
 
 function clasesMarca(m) {
-  return "marca" + (movimiento(m)?.mueve ? " moviendo" : "") + (esVieja(m) ? " viejo" : "") + (m.id === activo ? " activo" : "");
+  return "marcador" + (movimiento(m)?.mueve ? " moviendo" : "") + (esVieja(m) ? " viejo" : "") + (m.id === activo ? " activo" : "");
 }
 
+// Caja de 96 × 84 px; la punta de la gota (48, 58) cae justo en la ubicación
+const ICONO = { iconSize: [96, 84], iconAnchor: [48, 58], popupAnchor: [0, -62] };
+
 function pintarMarcador(m) {
-  const divIcono = L.divIcon({ className: clasesMarca(m), html: marcaHTML(m), iconSize: [40, 40], iconAnchor: [20, 20] });
+  const divIcono = L.divIcon({ className: clasesMarca(m), html: marcaHTML(m), ...ICONO });
   let capa = capas.get(m.id);
   if (!capa) {
     capa = {
@@ -379,7 +395,7 @@ function pintarMarcador(m) {
     };
     // Leaflet ya abre la ficha al hacer clic en el ícono. Un segundo manejador
     // de clic la abría y Leaflet la volvía a cerrar al instante.
-    capa.marca.bindPopup("", OPCIONES_FICHA);
+    capa.marca.bindPopup("", { ...OPCIONES_FICHA, autoPanPaddingTopLeft: margenFicha() });
     capa.marca.on("popupopen", () => {
       marcarActivo(capa.m.id);
       mostrarDistancias(capa.m);
@@ -415,12 +431,20 @@ function enfocar(m) {
   };
   mapa.once("moveend", abrir);
   setTimeout(abrir, 1000); // por si el mapa ya estaba ahí y no se mueve
-  const punto = [m.lat, m.lon];
   const zoom = Math.max(mapa.getZoom(), 15);
+  // El centro se corre a la izquierda la mitad de lo que tapa el panel (la persona queda
+  // en el medio de lo que se ve) y un cuarto del alto hacia arriba (la ficha cabe encima)
+  const corrimiento = [tapaPanel() / 2, mapa.getSize().y * 0.25];
+  const punto = mapa.unproject(mapa.project([m.lat, m.lon], zoom).subtract(corrimiento), zoom);
   // El vuelo lo anima Leaflet desde JS: la regla de CSS de "reducir movimiento" no lo alcanza
   if (MOVIMIENTO_REDUCIDO.matches) mapa.setView(punto, zoom, { animate: false });
   else mapa.flyTo(punto, zoom, { duration: 0.8 });
 }
+
+// Si la ventana cambia de tamaño, las fichas vuelven a calcular cuánto tapa el panel
+window.addEventListener("resize", () => {
+  for (const capa of capas.values()) capa.marca.getPopup().options.autoPanPaddingTopLeft = margenFicha();
+});
 
 // --- Lugares guardados ----------------------------------------------------
 
@@ -435,9 +459,11 @@ function pintarLugares(circulo) {
     L.circle([p.lat, p.lon], {
       radius: radio, color: COLOR.dorado, weight: 1.5, dashArray: "5 5", fillOpacity: 0.06, interactive: false,
     }).addTo(capaLugares);
-    // La etiqueta va en el borde de arriba para no tapar a quien esté adentro (1° de latitud ≈ 111 320 m)
-    L.tooltip({ permanent: true, direction: "top", className: "etiqueta-lugar", interactive: false })
-      .setLatLng([p.lat + radio / 111320, p.lon])
+    // La etiqueta va en el borde derecho: arriba está la gota de quien esté adentro y abajo su nombre.
+    // 1° de latitud ≈ 111 320 m; uno de longitud, eso por el coseno de la latitud.
+    const grados = radio / (111320 * Math.cos((p.lat * Math.PI) / 180));
+    L.tooltip({ permanent: true, direction: "right", className: "etiqueta-lugar", interactive: false, pane: "lugares" })
+      .setLatLng([p.lat, p.lon + grados])
       .setContent(`${icono("casa")}${texto(p.nombre)}`)
       .addTo(capaLugares);
   }
@@ -460,13 +486,28 @@ function pintarInfoCirculo(circulo) {
 
 const SOLO_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Component}‍️\s]+$/u;
 
-function mensajeHTML(x) {
+// Seguido = misma persona, mismo destinatario y menos de 5 min después del anterior
+function esSeguido(x, anterior) {
+  return !!anterior && anterior.autor_id === x.autor_id && anterior.mio === x.mio &&
+    (anterior.para || []).join() === (x.para || []).join() &&
+    Math.abs((x.ts || 0) - (anterior.ts || 0)) < 300;
+}
+
+function mensajeHTML(x, anterior) {
   const emoji = SOLO_EMOJI.test(x.texto) && !/^\d+$/.test(x.texto.trim()) ? " emoji" : "";
   const cuerpo = x.texto || (x.foto ? "📷 Foto" : "");
   const privado = x.para?.length ? `<span class="privado">${icono("candado")}a ${texto(x.para.join(", "))}</span>` : "";
   const autor = x.mio ? "Tú" : texto(x.autor || "¿?");
-  return `<div class="burbuja${x.mio ? " mia" : ""}"><div class="burbuja-cabeza"><b>${autor}</b>${privado}<span>${haceCuanto(x.ts)}</span></div>` +
-         `<div class="txt${emoji}">${texto(cuerpo)}</div></div>`;
+  const seguido = esSeguido(x, anterior);
+  const cabeza = seguido ? "" :
+    `<div class="burbuja-cabeza"><b>${autor}</b>${privado}<span>${haceCuanto(x.ts)}</span></div>`;
+  const burbuja = `<div class="burbuja${x.mio ? " mia" : ""}${seguido ? " seguido" : ""}">${cabeza}` +
+    `<div class="txt${emoji}">${texto(cuerpo)}</div></div>`;
+  if (x.mio) return burbuja;
+  // La foto de quien escribe, solo en el primero de cada tanda (sin gris de "ubicación vieja")
+  const persona = circuloActual()?.miembros.find((p) => p.id === x.autor_id) || { nombre: x.autor || "¿?" };
+  const foto = seguido ? `<span class="hueco"></span>` : avatarHTML({ ...persona, ts: Date.now() / 1000 }, "mini");
+  return `<div class="fila-msg${seguido ? " seguido" : ""}">${foto}${burbuja}</div>`;
 }
 
 // Como en cualquier chat: lo más nuevo abajo
@@ -476,7 +517,7 @@ function pintarMensajes(circulo) {
   pintarNotas(circulo);
   $("nombreChat").textContent = circulo ? circulo.nombre : "";
   const abajo = caja.scrollHeight - caja.scrollTop - caja.clientHeight < 40;
-  caja.innerHTML = msgs.length ? msgs.map(mensajeHTML).join("") : `<div class="vacio">Sin mensajes todavía</div>`;
+  caja.innerHTML = msgs.length ? msgs.map((x, i) => mensajeHTML(x, msgs[i - 1])).join("") : `<div class="vacio">Sin mensajes todavía</div>`;
   if (abajo) caja.scrollTop = caja.scrollHeight;
   // Punto en la pestaña Chat si llegó algo que no has visto
   const ultimo = circulo?.mensajes?.[0];
@@ -573,7 +614,9 @@ function vistaGuardada() {
   try {
     guardada = JSON.parse(localStorage.getItem("visor-life360-vista") || "{}");
   } catch { /* sin almacenamiento: solo la URL */ }
-  return { circulo: url.get("circulo") || guardada.circulo, vista: url.get("vista") || guardada.vista };
+  // Si la URL trae algo, manda ella completa (sin "vista" = Personas); si no, lo guardado
+  if (url.has("circulo")) return { circulo: url.get("circulo"), vista: url.get("vista") };
+  return { circulo: guardada.circulo, vista: guardada.vista };
 }
 
 function guardarVista() {
@@ -724,7 +767,8 @@ function pintar() {
 
   if (!yaEncuadre && vistos.size) {
     const puntos = miembros.filter((m) => vistos.has(m.id)).map((m) => [m.lat, m.lon]);
-    mapa.fitBounds(puntos, { padding: [60, 60], maxZoom: 15 });
+    // A la izquierda se suma lo que tapa el panel, para que nadie quede debajo
+    mapa.fitBounds(puntos, { paddingTopLeft: [tapaPanel() + 60, 90], paddingBottomRight: [60, 60], maxZoom: 15 });
     yaEncuadre = true;
   }
 }
