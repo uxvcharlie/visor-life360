@@ -10,6 +10,8 @@ const PROPIAS = { "content-type": "application/json", "x-visor-life360": "1" };
 // Quick Notes: van al chat del círculo
 const NOTAS = ["❤️ ¡Te quiero!", "👋 ¡Hola!", "🏠 Ya llegué", "🚗 Voy en camino", "👍 ¡Ok!", "😘"];
 const OPCIONES_FICHA = { maxWidth: 332, minWidth: 300, className: "popup-ficha", autoPanPadding: [24, 24] };
+// Si el sistema pide "reducir movimiento" (se consulta en cada uso, por si cambia)
+const MOVIMIENTO_REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
 
 const $ = (id) => document.getElementById(id);
 
@@ -92,13 +94,22 @@ const enlace = (href, html, clase = "") =>
 
 function avisar(msg, mal = false) {
   const t = $("aviso");
+  clearTimeout(temporizadorAviso);
+  t.classList.remove("saliendo");
   t.innerHTML = `${icono(mal ? "alerta" : "check")}<span>${texto(msg)}</span>`;
   t.classList.toggle("mal", mal);
   t.hidden = true;
   void t.offsetWidth; // reinicia la animación de entrada si ya había un aviso
   t.hidden = false;
-  clearTimeout(temporizadorAviso);
-  temporizadorAviso = setTimeout(() => (t.hidden = true), 4500);
+  temporizadorAviso = setTimeout(() => {
+    // Sale suave en 150 ms. Se espera con setTimeout y no con transitionend:
+    // con "reducir movimiento" no hay transiciones y ese evento nunca llegaría.
+    t.classList.add("saliendo");
+    temporizadorAviso = setTimeout(() => {
+      t.hidden = true;
+      t.classList.remove("saliendo");
+    }, 150);
+  }, 4500);
 }
 
 // --- Qué está haciendo cada persona ---------------------------------------
@@ -227,7 +238,8 @@ function tarjeta(m) {
     `<button type="button" class="boton-icono accion" data-privado aria-label="Mensaje a ${texto(primerNombre(m.nombre))}">${icono("chat")}</button>`;
   li.innerHTML =
     `<div class="avatar-caja">${avatarHTML(m)}${tieneUbicacion(m) ? `<span class="estado-persona${estado}"></span>` : ""}</div>` +
-    `<div class="persona-cuerpo"><div class="persona-arriba"><span class="nombre">${texto(m.nombre)}</span>${lado}</div>` +
+    // El nombre es un botón que cubre toda la tarjeta: así se llega con Tab y se abre con Enter
+    `<div class="persona-cuerpo"><div class="persona-arriba"><button type="button" class="nombre abrir">${texto(m.nombre)}</button>${lado}</div>` +
     `${lineasHTML(m)}<div class="meta">${metaHTML(m)}</div></div>${boton}`;
   li.onclick = (e) => {
     if (!e.target.closest("[data-privado]")) return enfocar(m);
@@ -393,7 +405,11 @@ function enfocar(m) {
   };
   mapa.once("moveend", abrir);
   setTimeout(abrir, 1000); // por si el mapa ya estaba ahí y no se mueve
-  mapa.flyTo([m.lat, m.lon], Math.max(mapa.getZoom(), 15), { duration: 0.8 });
+  const punto = [m.lat, m.lon];
+  const zoom = Math.max(mapa.getZoom(), 15);
+  // El vuelo lo anima Leaflet desde JS: la regla de CSS de "reducir movimiento" no lo alcanza
+  if (MOVIMIENTO_REDUCIDO.matches) mapa.setView(punto, zoom, { animate: false });
+  else mapa.flyTo(punto, zoom, { duration: 0.8 });
 }
 
 // --- Lugares guardados ----------------------------------------------------
@@ -602,8 +618,16 @@ function pintar() {
   $("contador").textContent = miembros.length || "";
 
   const lista = $("lista");
+  // Al rehacer la lista no se pierde el foco del teclado: se vuelve al mismo botón
+  const enfocado = document.activeElement?.closest?.(".persona");
+  const claseFoco = document.activeElement?.classList.contains("accion") ? ".accion" : ".abrir";
+  const anilloVisible = !!enfocado && document.activeElement.matches(":focus-visible");
   if (!datos.actualizado && !datos.error) lista.innerHTML = esqueletos();
   else lista.replaceChildren(...miembros.map(tarjeta));
+  if (enfocado) {
+    lista.querySelector(`.persona[data-id="${CSS.escape(enfocado.dataset.id)}"] ${claseFoco}`)
+      ?.focus({ preventScroll: true, focusVisible: anilloVisible });
+  }
 
   const vistos = new Set();
   for (const m of miembros) {

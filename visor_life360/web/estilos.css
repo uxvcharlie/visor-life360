@@ -56,9 +56,12 @@ button { cursor: pointer; }
 
 .icono {
   width: 16px; height: 16px; flex: none;
-  fill: none; stroke: currentColor; stroke-width: 1.75;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
   stroke-linecap: round; stroke-linejoin: round;
 }
+/* Junto a texto en negrita (600–700) el trazo sube a 2 para pesar lo mismo que la letra */
+.boton .icono, .pestanas .icono, .selector > .icono, .recuadro small .icono,
+.ficha-distancias h3 .icono, .etiqueta-lugar .icono { stroke-width: 2; }
 
 /* --- Panel de la izquierda ------------------------------------------------ */
 aside {
@@ -115,6 +118,7 @@ aside {
 @keyframes girar { to { rotate: 360deg; } }
 
 .boton {
+  position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px;
   background: var(--tarjeta-alta); color: var(--texto); box-shadow: var(--sombra-1);
@@ -127,6 +131,8 @@ aside {
 .boton.fantasma { background: transparent; box-shadow: inset 0 0 0 1px var(--borde); }
 .boton.fantasma:hover { background: var(--tarjeta); }
 .boton:disabled { opacity: .6; cursor: wait; }
+/* Área de clic de 40 px de alto; los botones vecinos están a 6 px, así que no se pisan */
+.boton::after { content: ""; position: absolute; inset: -3px 0; }
 
 /* --- Selectores ----------------------------------------------------------- */
 .selector {
@@ -208,6 +214,11 @@ aside {
 .persona-cuerpo { min-width: 0; display: grid; gap: 4px; }
 .persona-arriba { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .nombre { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Botón del nombre: su ::after cubre la tarjeta entera y lleva el anillo de foco */
+.abrir { min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+.abrir::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-grande); }
+.abrir:focus-visible { outline: none; }
+.abrir:focus-visible::after { outline: 2px solid var(--vino-claro); outline-offset: 2px; }
 .distancia {
   margin-left: auto; flex: none; font-size: 12px; font-weight: 600; color: var(--suave);
   font-variant-numeric: tabular-nums;
@@ -232,6 +243,7 @@ aside {
 .meta .icono { width: 13px; height: 13px; }
 
 .persona .accion {
+  z-index: 1; /* encima del botón del nombre, que cubre la tarjeta */
   align-self: start; width: 32px; height: 32px; border-radius: 9px;
   opacity: 0; transition: opacity var(--rapido) var(--curva), background-color var(--rapido) var(--curva), scale var(--rapido) var(--curva);
 }
@@ -269,6 +281,7 @@ aside {
 .estado-persona {
   position: absolute; right: -1px; bottom: -1px; width: 14px; height: 14px; border-radius: 50%;
   background: var(--verde); box-shadow: 0 0 0 3px var(--tarjeta);
+  transition: box-shadow var(--rapido) var(--curva); /* al mismo ritmo que el fondo de la tarjeta */
 }
 .estado-persona.mueve { background: var(--dorado); }
 .estado-persona.viejo { background: var(--tenue); }
@@ -290,7 +303,7 @@ aside {
 .insignia .icono { width: 12px; height: 12px; stroke-width: 2; }
 .etiqueta-lugar, .etiqueta-distancia {
   display: inline-flex; align-items: center; gap: 4px;
-  background: rgb(20 18 22 / .85); backdrop-filter: blur(6px);
+  background: rgb(20 18 22 / .92); /* sin backdrop-filter: casi no se notaba y se recalculaba en cada cuadro */
   border: 0; border-radius: 999px; box-shadow: 0 2px 8px rgb(0 0 0 / .4);
   font: 600 11px/1 "Noto Sans", "Segoe UI", system-ui, sans-serif; padding: 4px 8px;
 }
@@ -302,22 +315,46 @@ aside {
 /* Controles del mapa con el mismo tema */
 .leaflet-bar { border: 0 !important; border-radius: var(--r-medio) !important; overflow: hidden; box-shadow: var(--sombra-2) !important; }
 .leaflet-bar a, .leaflet-bar a:hover {
+  display: grid; place-items: center;
   width: 36px !important; height: 36px !important; line-height: 36px !important;
   background: var(--panel) !important; color: var(--texto) !important; border-bottom-color: var(--borde) !important;
 }
 .leaflet-bar a:hover { background: var(--tarjeta-alta) !important; }
+.leaflet-bar a.leaflet-disabled { opacity: .4; cursor: default; }
+
+/* Leaflet dibuja ×, + y − con letras: se cambian por los mismos íconos de Lucide (x, plus, minus) */
+.leaflet-container a.leaflet-popup-close-button span,
+.leaflet-control-zoom a span { display: none; }
+.leaflet-container a.leaflet-popup-close-button::before,
+.leaflet-control-zoom a::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--glifo) center / contain no-repeat;
+  mask: var(--glifo) center / contain no-repeat;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
+}
+.leaflet-control-zoom-in {
+  --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E");
+}
+.leaflet-control-zoom-out {
+  --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
 .leaflet-control-attribution { background: rgb(20 18 22 / .8) !important; color: var(--suave) !important; border-radius: 8px 0 0 0; }
 .leaflet-control-attribution a { color: var(--vino-claro) !important; }
 
 /* --- Ficha (al tocar un ícono) -------------------------------------------- */
+/* Radio concéntrico: botones de 10px + 17px hasta el borde (1px de padding + 16px de margen) = 27px */
 .leaflet-popup-content-wrapper {
-  background: var(--panel); color: var(--texto); border-radius: 20px; box-shadow: var(--sombra-3);
+  background: var(--panel); color: var(--texto); border-radius: 27px; box-shadow: var(--sombra-3);
 }
 .leaflet-popup-tip { background: var(--panel); box-shadow: none; }
 .leaflet-container a.leaflet-popup-close-button {
   top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 8px;
-  display: grid; place-items: center; color: var(--suave); font: 400 20px/1 system-ui;
+  display: grid; place-items: center; color: var(--suave);
 }
+/* Área de clic de 40 px alrededor de la X de 28 px */
+.leaflet-container a.leaflet-popup-close-button::after { content: ""; position: absolute; inset: -6px; }
 .leaflet-container a.leaflet-popup-close-button:hover { background: var(--tarjeta); color: var(--texto); }
 .popup-ficha .leaflet-popup-content { margin: 16px; width: 300px !important; }
 
@@ -401,12 +438,15 @@ aside {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
   padding: 10px 14px 12px; border-top: 1px solid var(--linea);
 }
-.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+/* Las frases bajan a otra fila en vez de esconderse a la derecha */
+.chips { display: flex; flex-wrap: wrap; gap: 8px 6px; }
 .chip {
-  flex: none; padding: 6px 10px; border: 0; border-radius: 999px;
+  position: relative; flex: none; min-width: 40px; min-height: 32px; padding: 6px 10px; border: 0; border-radius: 999px;
   background: var(--tarjeta); box-shadow: var(--sombra-1); font-size: 13px; white-space: nowrap;
   transition: background-color var(--rapido) var(--curva), scale var(--rapido) var(--curva);
 }
+/* Área de clic de 40 px de alto; las filas están a 8 px, así que no se pisan */
+.chip::after { content: ""; position: absolute; inset: -4px 0; }
 .chip:hover { background: var(--tarjeta-alta); }
 .chips.apagado .chip { opacity: .45; }
 .campo {
@@ -418,14 +458,17 @@ aside {
 .campo input:focus { outline: none; }
 .campo input::placeholder { color: var(--tenue); }
 .boton-enviar {
+  position: relative;
   display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%;
   background: var(--vino); color: #fff;
   transition: background-color var(--rapido) var(--curva), scale var(--rapido) var(--curva);
 }
 .boton-enviar:hover { background: #9e4459; }
 .boton-enviar .icono { width: 16px; height: 16px; translate: -1px 1px; } /* centrado óptico */
+.boton-enviar::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; } /* área de clic de 40 px */
+/* Radio concéntrico: botones de 10px + 12px de padding = 22px */
 .confirmar {
-  display: grid; gap: 10px; padding: 12px; border-radius: var(--r-medio);
+  display: grid; gap: 10px; padding: 12px; border-radius: 22px;
   background: var(--tarjeta-alta); box-shadow: var(--sombra-2), inset 0 0 0 1px rgb(192 96 122 / .4);
   font-size: 13px; text-wrap: pretty;
 }
@@ -445,6 +488,11 @@ aside {
 .aviso-flotante.mal { box-shadow: var(--sombra-3), inset 0 0 0 1px rgb(196 87 75 / .5); }
 .aviso-flotante.mal .icono { color: var(--rojo); }
 @keyframes entrar { from { opacity: 0; transform: translateY(8px); } }
+/* Salida más corta y suave que la entrada: baja 4 px mientras se desvanece */
+.aviso-flotante.saliendo {
+  opacity: 0; translate: -50% 4px;
+  transition: opacity 150ms var(--curva), translate 150ms var(--curva);
+}
 
 /* --- Pantallas angostas --------------------------------------------------- */
 @media (max-width: 760px) {
@@ -452,6 +500,14 @@ aside {
   aside { order: 2; box-shadow: 0 -1px 0 var(--linea); }
   .aviso-flotante { left: 50%; }
   .persona .accion { opacity: 1; }
+}
+/* Pantallas táctiles: las áreas de clic suben a 44 px */
+@media (pointer: coarse) {
+  .boton { min-height: 38px; }
+  .chip { min-height: 36px; }
+  .boton-enviar::after { inset: -5px; }
+  .persona .accion::after { inset: -6px; }
+  .leaflet-container a.leaflet-popup-close-button::after { inset: -8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

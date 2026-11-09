@@ -1,5 +1,24 @@
 # Cambios
 
+## Sin publicar
+
+### Accesibilidad
+- Las tarjetas de la lista se pueden recorrer con Tab y abrir con Enter. El nombre es un botón que cubre
+  toda la tarjeta, y al refrescar la lista el foco se queda donde estaba.
+- Con "reducir movimiento" activado en el sistema, el mapa salta directo a la persona en vez de volar.
+- Áreas de clic de al menos 40 px (44 px en pantallas táctiles) en la X de la ficha, el botón de enviar,
+  las frases rápidas y los botones de texto.
+
+### Diseño
+- Las frases rápidas del chat bajan a una segunda fila en vez de esconderse a la derecha.
+- La X de la ficha y el + y − del mapa usan los mismos íconos de Lucide que el resto.
+- Grosor de los íconos según el texto de al lado: 1.5 junto a texto normal, 2 junto a negritas.
+- Esquinas concéntricas en la ficha y en la confirmación de envío.
+- El aviso flotante sale con un desvanecido corto en vez de desaparecer de golpe.
+- El aro de estado en la foto cambia al mismo ritmo que la tarjeta al pasar el ratón.
+- El + del mapa se ve apagado cuando ya no se puede acercar más.
+- Las etiquetas del mapa ya no usan desenfoque de fondo, que se recalculaba en cada cuadro al moverlo.
+
 ## 1.1.0
 
 ### Arreglos
