@@ -1,23 +1,40 @@
 # Cambios
 
-## Sin publicar
+## 1.2.0
+
+### Diseño nuevo
+- El mapa ocupa toda la ventana y el panel flota encima, a la izquierda, con esquinas redondas.
+- Marcadores en forma de gota con la foto adentro y el nombre debajo: vino, dorado si la persona se
+  mueve y gris si su ubicación es vieja. El de la ficha abierta crece y brilla.
+- La ficha tiene una franja de color según el estado y la foto más grande.
+- En el chat sale la foto de quien escribe, y los mensajes seguidos de la misma persona van juntos.
+- Al tocar a alguien en la lista, el mapa lo deja en el centro de la parte que se ve, con espacio
+  para la ficha encima.
+- Los nombres de los lugares van a la derecha del círculo y nunca tapan a una persona.
+- Las frases rápidas del chat bajan a una segunda fila en vez de esconderse a la derecha.
+- La X de la ficha y el + y − del mapa usan los mismos íconos de Lucide que el resto. El + se ve
+  apagado cuando ya no se puede acercar más.
+- Grosor de los íconos según el texto de al lado, esquinas concéntricas, salida suave del aviso
+  flotante y el aro de estado al mismo ritmo que la tarjeta.
 
 ### Accesibilidad
-- Las tarjetas de la lista se pueden recorrer con Tab y abrir con Enter. El nombre es un botón que cubre
-  toda la tarjeta, y al refrescar la lista el foco se queda donde estaba.
-- Con "reducir movimiento" activado en el sistema, el mapa salta directo a la persona en vez de volar.
-- Áreas de clic de al menos 40 px (44 px en pantallas táctiles) en la X de la ficha, el botón de enviar,
-  las frases rápidas y los botones de texto.
+- Contraste de 4.5:1 en todo el texto chico: el gris tenue, el vino claro y el rojo son el mismo tono
+  de antes, un poco más claro.
+- Las tarjetas de la lista se recorren con Tab y se abren con Enter; al refrescar, el foco se queda
+  donde estaba. Las pestañas Personas y Chat se cambian con las flechas.
+- Áreas de clic de al menos 40 px (44 px en pantallas táctiles).
+- Con "reducir movimiento" activado en el sistema, el mapa salta directo en vez de volar.
+- Acercar, Alejar y Cerrar ficha en español; cada marcador se lee con el nombre de la persona y el
+  punto de mensajes nuevos también se anuncia.
+- Etiquetas de 11 px como mínimo.
 
-### Diseño
-- Las frases rápidas del chat bajan a una segunda fila en vez de esconderse a la derecha.
-- La X de la ficha y el + y − del mapa usan los mismos íconos de Lucide que el resto.
-- Grosor de los íconos según el texto de al lado: 1.5 junto a texto normal, 2 junto a negritas.
-- Esquinas concéntricas en la ficha y en la confirmación de envío.
-- El aviso flotante sale con un desvanecido corto en vez de desaparecer de golpe.
-- El aro de estado en la foto cambia al mismo ritmo que la tarjeta al pasar el ratón.
-- El + del mapa se ve apagado cuando ya no se puede acercar más.
-- Las etiquetas del mapa ya no usan desenfoque de fondo, que se recalculaba en cada cuadro al moverlo.
+### Otros cambios
+- El círculo y la pestaña quedan en la URL (`#circulo=…&vista=chat`) y en el navegador: F5 o abrirlo
+  de nuevo desde el menú vuelve a lo mismo.
+- Si un mensaje no se puede enviar, el error sale debajo del campo. Contador de caracteres desde 160.
+- Ventana angosta: el mapa queda fijo arriba y la página se desplaza entera.
+- Cada mensaje del chat trae el id de quien lo escribió (`autor_id`).
+- Las etiquetas del mapa ya no usan desenfoque de fondo, que se recalculaba en cada cuadro.
 
 ## 1.1.0
 

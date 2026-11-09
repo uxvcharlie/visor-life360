@@ -9,10 +9,10 @@
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Linux y Windows](https://img.shields.io/badge/Linux%20%7C%20Windows-listo-4f3852)](#-instalación)
 [![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-7fa37a)](#-qué-necesitas)
-[![117 pruebas](https://img.shields.io/badge/pruebas-117-c9a45c)](#-pruebas)
+[![118 pruebas](https://img.shields.io/badge/pruebas-118-c9a45c)](#-pruebas)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-8e3b50)](LICENSE)
 
-<img src="docs/img/demo.jpg" alt="El visor con datos inventados: lista de personas, chat con Quick Notes y el mapa" width="900">
+<img src="docs/img/demo.jpg" alt="El visor con datos inventados: panel flotante con la lista de personas y el mapa con un marcador por persona" width="900">
 
 <sub>Captura del <a href="#-modo-demo">modo demo</a>. Todos los nombres, lugares y números son inventados.</sub>
 
