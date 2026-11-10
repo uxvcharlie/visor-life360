@@ -235,7 +235,9 @@ function metaHTML(m) {
 
 function lineasHTML(m) {
   const mv = movimiento(m);
-  const lineas = [`<div class="linea">${icono("pin")}<span>${texto(lineaLugar(m))}</span></div>`];
+  // "En Casa desde hace 2 h" ya dice dónde está: no se repite "Casa" en la línea de arriba
+  const enLugar = mv && !mv.mueve && mv.icono === "casa";
+  const lineas = enLugar ? [] : [`<div class="linea">${icono("pin")}<span>${texto(lineaLugar(m))}</span></div>`];
   if (mv) {
     lineas.push(`<div class="linea mov${mv.mueve ? "" : " quieto"}">${icono(mv.icono)}<span>${texto(mv.texto)}</span></div>`);
   }
@@ -327,15 +329,16 @@ function distanciasHTML(m) {
 
 function botonesFicha(m) {
   const botones = [
-    enlace(`https://waze.com/ul?ll=${m.lat},${m.lon}&navigate=yes`, `${icono("navegar")}Waze`, "primario"),
-    enlace(`https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}`, `${icono("mapa")}Google Maps`, "primario"),
+    enlace(`https://waze.com/ul?ll=${m.lat},${m.lon}&navigate=yes`, `${icono("navegar")}Waze`),
+    enlace(`https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}`, `${icono("mapa")}Google Maps`),
   ];
   const digitos = (m.telefono || "").replace(/\D/g, "");
   if (digitos) {
     botones.push(enlace(`tel:+${digitos}`, `${icono("telefono")}Llamar`), enlace(`https://wa.me/${digitos}`, `${icono("chat")}WhatsApp`));
   }
   if (m.id !== datos.yo) {
-    botones.push(`<button type="button" class="boton fantasma ancho" data-privado-id="${texto(m.id)}">${icono("enviar")}Mandarle un mensaje</button>`);
+    // Un solo botón principal (vino): lo que se hace dentro del visor. Los demás abren otras apps.
+    botones.push(`<button type="button" class="boton primario ancho" data-privado-id="${texto(m.id)}">${icono("enviar")}Mandarle un mensaje</button>`);
   }
   return botones;
 }
@@ -382,8 +385,8 @@ function clasesMarca(m) {
   return "marcador" + (movimiento(m)?.mueve ? " moviendo" : "") + (esVieja(m) ? " viejo" : "") + (m.id === activo ? " activo" : "");
 }
 
-// Caja de 96 × 84 px; la punta de la gota (48, 58) cae justo en la ubicación
-const ICONO = { iconSize: [96, 84], iconAnchor: [48, 58], popupAnchor: [0, -62] };
+// Caja de 96 × 76 px; el centro de la foto (48, 23: 40 px + aro de 3 px) cae justo en la ubicación
+const ICONO = { iconSize: [96, 76], iconAnchor: [48, 23], popupAnchor: [0, -28] };
 
 function pintarMarcador(m) {
   const divIcono = L.divIcon({ className: clasesMarca(m), html: marcaHTML(m), ...ICONO });
@@ -472,14 +475,16 @@ function pintarLugares(circulo) {
 function pintarInfoCirculo(circulo) {
   const i = circulo?.info || {};
   const partes = [];
-  if (circulo) {
-    partes.push(`<span class="dato color" style="--color:${texto(i.color || COLOR.vino)}">${circulo.miembros.length} personas</span>`);
-  }
-  if (circulo?.lugares?.length) partes.push(`<span class="dato">${icono("casa")}${circulo.lugares.length} lugares</span>`);
-  if (i.creado) partes.push(`<span class="dato">Desde ${mesAnio(i.creado)}</span>`);
-  if (i.premium) partes.push(`<span class="dato">Premium</span>`);
-  if (i.sin_leer) partes.push(`<span class="dato">${icono("chat")}${i.sin_leer} sin leer</span>`);
+  // Con un solo círculo no hay selector: el nombre va al inicio de esta línea
+  if (circulo && datos.circulos.length < 2) partes.push(`<span><b>${texto(circulo.nombre)}</b></span>`);
+  if (circulo) partes.push(`<span>${circulo.miembros.length} personas</span>`);
+  if (circulo?.lugares?.length) partes.push(`<span>${circulo.lugares.length} lugares</span>`);
+  if (i.creado) partes.push(`<span>desde ${mesAnio(i.creado)}</span>`);
+  if (i.premium) partes.push(`<span>Premium</span>`);
+  if (i.sin_leer) partes.push(`<span class="nuevo">${i.sin_leer} sin leer</span>`);
   $("infoCirculo").innerHTML = partes.join("");
+  // La muestra del selector toma el color del círculo
+  $("selectorCirculo").style.setProperty("--color", i.color || COLOR.vino);
 }
 
 // --- Chat -----------------------------------------------------------------
@@ -582,6 +587,7 @@ function mostrarPestana(nombre) {
   const chat = nombre === "chat";
   $("tabPersonas").setAttribute("aria-selected", String(!chat));
   $("tabChat").setAttribute("aria-selected", String(chat));
+  $("tabChat").parentElement.dataset.vista = nombre; // mueve el subrayado (estilos.css)
   // Solo la pestaña activa entra en el orden de Tab; entre ellas se pasa con las flechas
   $("tabPersonas").tabIndex = chat ? -1 : 0;
   $("tabChat").tabIndex = chat ? 0 : -1;

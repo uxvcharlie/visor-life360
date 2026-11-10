@@ -42,24 +42,20 @@
 <aside>
   <header class="cabecera">
     <div class="marca">
-      <img src="/icono.svg" alt="" width="36" height="36">
+      <img src="/icono.svg" alt="" width="32" height="32">
       <div class="marca-texto">
-        <h1>Visor <span>Life360</span></h1>
-        <p>Tu círculo en la compu</p>
+        <h1>Visor <span class="acento">Life360</span><span class="insignia-demo" id="demo" hidden>Demo</span></h1>
+        <p class="estado" role="status">
+          <span class="punto" id="punto"></span>
+          <span id="textoEstado">Conectando…</span>
+        </p>
       </div>
-      <span class="insignia-demo" id="demo" hidden>Demo</span>
-    </div>
-    <div class="barra">
-      <span class="pastilla-estado" id="pastilla">
-        <span class="punto" id="punto"></span>
-        <span id="textoEstado">Conectando…</span>
-      </span>
       <button class="boton-icono" id="recargar" type="button" title="Pedir ubicaciones ya, sin esperar los 30 s" aria-label="Actualizar">
         <svg class="icono" aria-hidden="true"><use href="#i-recargar"/></svg>
       </button>
     </div>
-    <label class="selector" id="selectorCirculo" hidden>
-      <span class="selector-etiqueta">Círculo</span>
+    <label class="selector selector-circulo" id="selectorCirculo" hidden>
+      <span class="solo-lector">Círculo</span>
       <select id="circulo"></select>
       <svg class="icono" aria-hidden="true"><use href="#i-abajo"/></svg>
     </label>
@@ -71,7 +67,7 @@
     <span id="textoError"></span>
   </div>
 
-  <nav class="pestanas" role="tablist" aria-label="Vistas">
+  <nav class="pestanas" role="tablist" aria-label="Vistas" data-vista="personas">
     <button type="button" role="tab" id="tabPersonas" aria-controls="lista" aria-selected="true">
       <svg class="icono" aria-hidden="true"><use href="#i-gente"/></svg>Personas<span class="contador" id="contador"></span>
     </button>
