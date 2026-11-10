@@ -1,5 +1,27 @@
 # Cambios
 
+## Sin publicar
+
+### Diseño renovado (mismos colores: tinta, vino, ciruela y dorado)
+- Mapa en gris tinta con un toque ciruela en vez de los colores invertidos de OpenStreetMap: queda
+  de fondo y lo único con color son las personas. Los parques y el agua ya no se distinguen por color.
+- Marcadores redondos con la foto centrada justo en la ubicación y un aro del color del estado
+  (vino, dorado si se mueve, gris si la ubicación es vieja). El elegido crece y lleva un halo.
+- Lista de personas en filas planas en vez de tarjetas con sombra; la elegida queda en vino.
+  Si alguien está en un lugar guardado, ya no se repite el nombre del lugar en dos líneas.
+- Cabecera más corta: el estado va debajo del nombre, el selector muestra el color del círculo y
+  los datos del círculo van en una sola línea.
+- Pestañas con un subrayado que se desliza a la elegida.
+- Ficha sin franja de color: el estado va en el aro de la foto, los cuatro datos en una sola caja
+  con líneas finas, y un único botón principal (Mandarle un mensaje). Entra creciendo desde la
+  punta que señala a la persona.
+- Superficies separadas con líneas de 1 px; la sombra queda solo para lo que flota sobre el mapa.
+- Al apretar, los botones se encogen un 3 %. El color al pasar el ratón solo sale con ratón de
+  verdad (en pantallas táctiles se quedaba pegado).
+- Con "reducir movimiento" se quitan los desplazamientos y las escalas, pero se quedan los cambios
+  de color y de opacidad.
+- Texto secundario y terciario con contraste de 4.5:1 o más sobre todos los fondos donde sale.
+
 ## 1.2.0
 
 ### Diseño nuevo
