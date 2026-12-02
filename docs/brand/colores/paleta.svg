@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 280" width="820" height="280">
+  <rect width="820" height="280" rx="14" fill="#1a171d" stroke="#37303e" stroke-width="1.5"/>
+  <text x="26" y="34" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" fill="#8d8392" letter-spacing="1.4">PALETA CONSTELACIÓN · TINTA, VINO, CIRUELA Y MARFIL</text>
+
+  <!-- Fila 1: Superficies y marca (5 bloques) -->
+  <g transform="translate(26 52)">
+    <rect width="146" height="92" rx="8" fill="#121014" stroke="#37303e" stroke-width="1"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#f0ebe6">Tinta</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#8d8392">#121014</text>
+  </g>
+  <g transform="translate(182 52)">
+    <rect width="146" height="92" rx="8" fill="#1a171d" stroke="#37303e" stroke-width="1"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#f0ebe6">Chasis</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#8d8392">#1a171d</text>
+  </g>
+  <g transform="translate(338 52)">
+    <rect width="146" height="92" rx="8" fill="#8e3b50"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#fbf6f8">Vino marca</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#f4c8d4">#8e3b50</text>
+  </g>
+  <g transform="translate(494 52)">
+    <rect width="146" height="92" rx="8" fill="#d18297"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#1a1518">Vino claro</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#3a1924">#d18297</text>
+  </g>
+  <g transform="translate(650 52)">
+    <rect width="144" height="92" rx="8" fill="#4f3852"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#f0ebe6">Ciruela</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#d4c7d8">#4f3852</text>
+  </g>
+
+  <!-- Fila 2: Pozo LCD, Marfil tecla y 3 LEDs de estado -->
+  <g transform="translate(26 160)">
+    <rect width="146" height="92" rx="8" fill="#0d0b10" stroke="#2d2633" stroke-width="1"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#f0ebe6">Pozo LCD</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#8d8392">#0d0b10</text>
+  </g>
+  <g transform="translate(182 160)">
+    <rect width="146" height="92" rx="8" fill="#e8dfd6"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#1a1518">Marfil tecla</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#524844">#e8dfd6</text>
+  </g>
+  <g transform="translate(338 160)">
+    <rect width="146" height="92" rx="8" fill="#d4ae63"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#1a1518">LED Movimiento</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#3b2f14">#d4ae63</text>
+  </g>
+  <g transform="translate(494 160)">
+    <rect width="146" height="92" rx="8" fill="#82a87d"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#121812">LED En línea</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#233821">#82a87d</text>
+  </g>
+  <g transform="translate(650 160)">
+    <rect width="144" height="92" rx="8" fill="#d97a70"/>
+    <text x="12" y="66" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="13" fill="#1a1212">LED Alerta</text>
+    <text x="12" y="82" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#3c1b18">#d97a70</text>
+  </g>
+</svg>

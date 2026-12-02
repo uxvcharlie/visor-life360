@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <rect x="6" y="6" width="168" height="168" rx="34" fill="#1a171d" stroke="#37303e" stroke-width="2"/>
+  <rect x="14" y="14" width="152" height="152" rx="26" fill="none" stroke="#09070b" stroke-width="1.5"/>
+  <circle cx="24" cy="24" r="2.2" fill="#0d0b10"/>
+  <circle cx="156" cy="24" r="2.2" fill="#0d0b10"/>
+  <circle cx="24" cy="156" r="2.2" fill="#0d0b10"/>
+  <circle cx="156" cy="156" r="2.2" fill="#0d0b10"/>
+  <g transform="translate(42 26) scale(0.75)">
+    <rect x="4" y="4" width="120" height="120" rx="28" fill="#121014" stroke="#352e3a" stroke-width="2"/>
+    <circle cx="64" cy="64" r="44" fill="none" stroke="#4f3852" stroke-width="1.75" stroke-dasharray="4 6" opacity="0.75"/>
+    <path d="M93.9 72.0A31 31 0 1 1 66.7 33.1" fill="none" stroke="#8e3b50" stroke-width="8" stroke-linecap="round"/>
+    <g fill="none" stroke="#76587a" stroke-width="2.5" stroke-dasharray="3.5 3.5" stroke-linecap="round">
+      <line x1="52" y1="68" x2="89" y2="41"/>
+      <line x1="52" y1="68" x2="79" y2="89"/>
+      <line x1="89" y1="41" x2="79" y2="89"/>
+    </g>
+    <circle cx="52" cy="68" r="14" fill="#121014"/>
+    <circle cx="52" cy="68" r="10.5" fill="#d18297"/>
+    <circle cx="52" cy="68" r="4.5" fill="#f0ecf1"/>
+    <circle cx="89" cy="41" r="12" fill="#121014"/>
+    <circle cx="89" cy="41" r="8.5" fill="#d4ae63"/>
+    <circle cx="79" cy="89" r="10.5" fill="#121014"/>
+    <circle cx="79" cy="89" r="6.5" fill="#4f3852" stroke="#f0ecf1" stroke-width="2.5"/>
+  </g>
+  <rect x="26" y="132" width="128" height="24" rx="5" fill="#0d0b10" stroke="#2a2430" stroke-width="1"/>
+  <text x="90" y="148" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="10.5" fill="#f0ebe6" letter-spacing="1.2">VISOR LIFE360</text>
+</svg>

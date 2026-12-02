@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" width="240" height="220">
+  <g transform="translate(64 16) scale(0.875)">
+    <rect x="4" y="4" width="120" height="120" rx="28" fill="#121014" stroke="#352e3a" stroke-width="2"/>
+    <circle cx="64" cy="64" r="44" fill="none" stroke="#4f3852" stroke-width="1.75" stroke-dasharray="4 6" opacity="0.75"/>
+    <path d="M93.9 72.0A31 31 0 1 1 66.7 33.1" fill="none" stroke="#8e3b50" stroke-width="8" stroke-linecap="round"/>
+    <g fill="none" stroke="#76587a" stroke-width="2.5" stroke-dasharray="3.5 3.5" stroke-linecap="round">
+      <line x1="52" y1="68" x2="89" y2="41"/>
+      <line x1="52" y1="68" x2="79" y2="89"/>
+      <line x1="89" y1="41" x2="79" y2="89"/>
+    </g>
+    <circle cx="52" cy="68" r="14" fill="#121014"/>
+    <circle cx="52" cy="68" r="10.5" fill="#d18297"/>
+    <circle cx="52" cy="68" r="4.5" fill="#f0ecf1"/>
+    <circle cx="89" cy="41" r="12" fill="#121014"/>
+    <circle cx="89" cy="41" r="8.5" fill="#d4ae63"/>
+    <circle cx="79" cy="89" r="10.5" fill="#121014"/>
+    <circle cx="79" cy="89" r="6.5" fill="#4f3852" stroke="#f0ecf1" stroke-width="2.5"/>
+  </g>
+  <text x="120" y="168" text-anchor="middle" font-family="'IBM Plex Sans', 'Noto Sans', sans-serif" font-size="27">
+    <tspan font-weight="600" fill="#f0ebe6" letter-spacing="-0.4">Visor</tspan><tspan dx="6" font-weight="400" fill="#d18297">Life360</tspan>
+  </text>
+  <text x="120" y="191" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="500" font-size="10.5" fill="#8d8392" letter-spacing="1.6">MAPA LOCAL · PC</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <rect x="2" y="2" width="1196" height="316" rx="16" fill="#121014" stroke="#352e3a" stroke-width="2"/>
+  <rect x="10" y="10" width="1180" height="300" rx="11" fill="none" stroke="#221d27" stroke-width="1"/>
+
+  <!-- Micro-remaches discretos -->
+  <circle cx="24" cy="24" r="2.5" fill="#28222e"/>
+  <circle cx="1176" cy="24" r="2.5" fill="#28222e"/>
+  <circle cx="24" cy="296" r="2.5" fill="#28222e"/>
+  <circle cx="1176" cy="296" r="2.5" fill="#28222e"/>
+
+  <!-- Constelación derecha: anillos de alcance + 3 nodos y vectores de distancia -->
+  <g transform="translate(955 154)" fill="none">
+    <circle r="130" stroke="#4f3852" stroke-width="1.2" stroke-dasharray="4 7" opacity="0.5"/>
+    <circle r="84" stroke="#8e3b50" stroke-width="2.2" stroke-dasharray="150 40 220 55" opacity="0.6"/>
+  </g>
+  <g fill="none" stroke="#76587a" stroke-width="1.8" stroke-dasharray="4 4">
+    <line x1="874" y1="168" x2="1020" y2="86"/>
+    <line x1="874" y1="168" x2="988" y2="226"/>
+    <line x1="1020" y1="86" x2="988" y2="226"/>
+  </g>
+  <g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#b6acb9">
+    <rect x="912" y="108" width="58" height="21" rx="4" fill="#18151a" stroke="#4f3852" stroke-width="1"/>
+    <text x="941" y="122" text-anchor="middle">1.7 km</text>
+    <rect x="910" y="196" width="58" height="21" rx="4" fill="#18151a" stroke="#4f3852" stroke-width="1"/>
+    <text x="939" y="210" text-anchor="middle">1.0 km</text>
+  </g>
+  <g>
+    <circle cx="874" cy="168" r="17" fill="#121014"/>
+    <circle cx="874" cy="168" r="12.5" fill="#d18297"/>
+    <circle cx="874" cy="168" r="5" fill="#f0ebe6"/>
+    <text x="874" y="199" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#f0ebe6">Tú · Casa</text>
+
+    <circle cx="1020" cy="86" r="15" fill="#121014"/>
+    <circle cx="1020" cy="86" r="10.5" fill="#d4ae63"/>
+    <text x="1020" y="64" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#d4ae63">Beto · 48 km/h</text>
+
+    <circle cx="988" cy="226" r="13" fill="#121014"/>
+    <circle cx="988" cy="226" r="8.5" fill="#4f3852" stroke="#f0ebe6" stroke-width="2.2"/>
+    <text x="988" y="254" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#b6acb9">Caro</text>
+  </g>
+
+  <!-- Izquierda: isotipo + wordmark + subtítulo + etiquetas sobrias -->
+  <g transform="translate(56 54) scale(0.75)">
+    <rect x="4" y="4" width="120" height="120" rx="28" fill="#1a171d" stroke="#37303e" stroke-width="2"/>
+    <circle cx="64" cy="64" r="44" fill="none" stroke="#4f3852" stroke-width="1.75" stroke-dasharray="4 6" opacity="0.75"/>
+    <path d="M93.9 72.0A31 31 0 1 1 66.7 33.1" fill="none" stroke="#8e3b50" stroke-width="8" stroke-linecap="round"/>
+    <g fill="none" stroke="#76587a" stroke-width="2.5" stroke-dasharray="3.5 3.5" stroke-linecap="round">
+      <line x1="52" y1="68" x2="89" y2="41"/>
+      <line x1="52" y1="68" x2="79" y2="89"/>
+      <line x1="89" y1="41" x2="79" y2="89"/>
+    </g>
+    <circle cx="52" cy="68" r="14" fill="#1a171d"/>
+    <circle cx="52" cy="68" r="10.5" fill="#d18297"/>
+    <circle cx="52" cy="68" r="4.5" fill="#f0ebe6"/>
+    <circle cx="89" cy="41" r="12" fill="#1a171d"/>
+    <circle cx="89" cy="41" r="8.5" fill="#d4ae63"/>
+    <circle cx="79" cy="89" r="10.5" fill="#1a171d"/>
+    <circle cx="79" cy="89" r="6.5" fill="#4f3852" stroke="#f0ebe6" stroke-width="2.5"/>
+  </g>
+
+  <text x="174" y="114" font-family="'IBM Plex Sans', 'Noto Sans', sans-serif" font-size="48">
+    <tspan font-weight="600" fill="#f0ebe6" letter-spacing="-0.8">Visor</tspan><tspan dx="10" font-weight="400" fill="#d18297">Life360</tspan>
+  </text>
+  <rect x="480" y="83" width="42" height="27" rx="6" fill="#1a171d" stroke="#4f3852" stroke-width="1.4"/>
+  <text x="501" y="101" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="13" fill="#e8dfd6" letter-spacing="1">PC</text>
+
+  <text x="60" y="196" font-family="'IBM Plex Sans', 'Noto Sans', sans-serif" font-size="19" fill="#b6acb9">
+    Mira tu círculo de Life360 en la computadora, sin tener el teléfono conectado.
+  </text>
+
+  <!-- Línea de telemetría inferior -->
+  <line x1="60" y1="234" x2="760" y2="234" stroke="#28222e" stroke-width="1"/>
+  <g font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="500">
+    <rect x="60" y="252" width="144" height="28" rx="6" fill="#281920" stroke="#8e3b50" stroke-width="1"/>
+    <text x="132" y="270" text-anchor="middle" fill="#d18297">Windows &amp; Linux</text>
+
+    <rect x="216" y="252" width="150" height="28" rx="6" fill="#1a171d" stroke="#37303e" stroke-width="1"/>
+    <text x="291" y="270" text-anchor="middle" fill="#b6acb9">Local · 127.0.0.1</text>
+
+    <rect x="378" y="252" width="154" height="28" rx="6" fill="#1a171d" stroke="#37303e" stroke-width="1"/>
+    <text x="455" y="270" text-anchor="middle" fill="#b6acb9">Sin dependencias</text>
+
+    <rect x="544" y="252" width="60" height="28" rx="6" fill="#1a171d" stroke="#37303e" stroke-width="1"/>
+    <text x="574" y="270" text-anchor="middle" fill="#b6acb9">MIT</text>
+  </g>
+</svg>

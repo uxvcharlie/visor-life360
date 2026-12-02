@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title>Visor Life360</title>
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
+<!-- Abre ya la conexión con el servidor de teselas: el mapa pinta antes -->
+<link rel="preconnect" href="https://tile.openstreetmap.org">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="/estilos.css">
 </head>
@@ -34,63 +36,91 @@
   <symbol id="i-pausa" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-abajo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-gente" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  <symbol id="i-campana-no" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></symbol>
+  <symbol id="i-llave" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
 
 <aside>
   <header class="cabecera">
+    <span class="remache tl" aria-hidden="true"></span>
+    <span class="remache tr" aria-hidden="true"></span>
     <div class="marca">
-      <img src="/icono.svg" alt="" width="32" height="32">
+      <div class="marco-logo"><img id="logoApp" src="/icono.svg" alt="" width="34" height="34"></div>
       <div class="marca-texto">
         <h1>Visor <span class="acento">Life360</span><span class="insignia-demo" id="demo" hidden>Demo</span></h1>
+        <p class="marca-sub">127.0.0.1 · LOCAL</p>
+      </div>
+      <div class="bandeja-teclas bandeja-sup">
+        <button class="boton-icono" id="avisos" type="button" aria-pressed="false" data-t-title="avisos.activar" data-t-aria="avisos.activar">
+          <span class="led" aria-hidden="true"></span>
+          <svg class="icono" aria-hidden="true"><use href="#i-campana-no"/></svg>
+        </button>
+        <button class="boton-icono" id="recargar" type="button" data-t-title="recargar.titulo" data-t-aria="recargar.aria">
+          <span class="led" aria-hidden="true"></span>
+          <svg class="icono" aria-hidden="true"><use href="#i-recargar"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Display hundido LCD: selector de canal + estado de conexión + telemetría -->
+    <div class="pozo lcd">
+      <div class="selector selector-circulo" id="selectorCirculo" hidden>
+        <span class="lcd-ch" id="lcdCanal" aria-hidden="true">CH 01</span>
+        <select id="circulo" data-t-aria="circulo"></select>
+        <div class="canal-pasos" id="canalPasos">
+          <button type="button" class="btn-paso" id="chPrev" data-t-aria="canal.anterior"><svg class="icono" aria-hidden="true"><use href="#i-izq"/></svg></button>
+          <button type="button" class="btn-paso" id="chNext" data-t-aria="canal.siguiente"><svg class="icono" aria-hidden="true"><use href="#i-der"/></svg></button>
+        </div>
+      </div>
+      <div class="lcd-pie">
         <p class="estado" role="status">
           <span class="punto" id="punto"></span>
-          <span id="textoEstado">Conectando…</span>
+          <span id="textoEstado" data-t="estado.conectando">Conectando…</span>
         </p>
+        <div class="info-circulo" id="infoCirculo"></div>
       </div>
-      <button class="boton-icono" id="recargar" type="button" title="Pedir ubicaciones ya, sin esperar los 30 s" aria-label="Actualizar">
-        <svg class="icono" aria-hidden="true"><use href="#i-recargar"/></svg>
-      </button>
     </div>
-    <label class="selector selector-circulo" id="selectorCirculo" hidden>
-      <span class="solo-lector">Círculo</span>
-      <select id="circulo"></select>
-      <svg class="icono" aria-hidden="true"><use href="#i-abajo"/></svg>
-    </label>
-    <div class="info-circulo" id="infoCirculo"></div>
   </header>
 
   <div class="error" id="error" role="alert" hidden>
     <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
     <span id="textoError"></span>
+    <button type="button" class="boton primario" id="arreglarToken" data-t="token.conectar" hidden>Conectar</button>
   </div>
 
-  <nav class="pestanas" role="tablist" aria-label="Vistas" data-vista="personas">
-    <button type="button" role="tab" id="tabPersonas" aria-controls="lista" aria-selected="true">
-      <svg class="icono" aria-hidden="true"><use href="#i-gente"/></svg>Personas<span class="contador" id="contador"></span>
-    </button>
-    <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false" tabindex="-1">
-      <svg class="icono" aria-hidden="true"><use href="#i-chat"/></svg>Chat<span class="punto-nuevo" id="nuevoChat" hidden><span class="solo-lector">, mensajes nuevos</span></span>
-    </button>
-  </nav>
+  <div class="zona-pestanas">
+    <nav class="pestanas" role="tablist" data-t-aria="vistas" data-vista="personas">
+      <span class="switch-tapa" aria-hidden="true"></span>
+      <button type="button" role="tab" id="tabPersonas" aria-controls="lista" aria-selected="true">
+        <svg class="icono" aria-hidden="true"><use href="#i-gente"/></svg><span data-t="tab.personas">Personas</span><span class="contador" id="contador"></span>
+      </button>
+      <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false" tabindex="-1">
+        <svg class="icono" aria-hidden="true"><use href="#i-chat"/></svg><span data-t="tab.chat">Chat</span><span class="punto-nuevo" id="nuevoChat" hidden><span class="solo-lector" data-t="tab.nuevos">, mensajes nuevos</span></span>
+      </button>
+    </nav>
+  </div>
   <ul id="lista" class="lista" role="tabpanel" aria-labelledby="tabPersonas"></ul>
 
   <section id="chat" class="chat" role="tabpanel" aria-labelledby="tabChat" hidden>
-    <div class="chat-titulo">Chat de <b id="nombreChat"></b></div>
+    <div class="chat-cabecera">
+      <div class="chat-titulo"><span data-t="chat.de">Chat de</span> <b id="nombreChat"></b></div>
+      <!-- Sin selector: Life360 no tiene privados, todo le llega al círculo entero -->
+      <p class="para"><span class="selector-etiqueta" data-t="para">Para</span><b id="destino"></b></p>
+    </div>
     <div id="mensajes" class="mensajes"></div>
     <div id="notas" class="redactar">
-      <label class="selector selector-chico">
-        <span class="selector-etiqueta">Para</span>
-        <select id="destino"></select>
-        <svg class="icono" aria-hidden="true"><use href="#i-abajo"/></svg>
-      </label>
       <div id="botonesNotas"></div>
       <form id="formLibre" class="campo" autocomplete="off">
-        <input id="textoLibre" maxlength="200" placeholder="Escribe un mensaje…" aria-label="Mensaje" aria-describedby="contadorTexto">
+        <input id="textoLibre" maxlength="200" data-t-placeholder="escribe" data-t-aria="mensaje" aria-describedby="contadorTexto">
         <span id="contadorTexto" class="contador-texto" hidden></span>
-        <button class="boton-enviar" aria-label="Enviar">
+        <button class="boton-enviar" data-t-aria="enviar">
           <svg class="icono" aria-hidden="true"><use href="#i-enviar"/></svg>
         </button>
       </form>
@@ -99,13 +129,54 @@
     </div>
   </section>
 
-  <footer class="pie">Proyecto no oficial · sin relación con Life360 · <span id="version"></span></footer>
+  <footer class="pie">
+    <span data-t="pie">Proyecto no oficial · sin relación con Life360</span> · <span id="version"></span>
+    <span class="pie-botones">
+      <button type="button" class="enlace-pie" id="abrirToken"><svg class="icono" aria-hidden="true"><use href="#i-llave"/></svg><span data-t="token.enlace">Cuenta de Life360</span></button>
+      <button type="button" class="enlace-pie" id="idioma" data-t-aria="idioma.cambiar" data-t="idioma.otro">English</button>
+    </span>
+  </footer>
 </aside>
 
-<main id="mapa" aria-label="Mapa"></main>
+<main id="mapa" data-t-aria="mapa"></main>
+
+<!-- Conectar la cuenta: sale solo si no hay token o venció, o desde "Cuenta de Life360" -->
+<dialog id="token" class="dialogo-token" aria-labelledby="tituloToken">
+  <form method="dialog" class="cerrar-dialogo"><button class="boton-icono" data-t-aria="token.cerrar"><svg class="icono" aria-hidden="true"><use href="#i-x"/></svg></button></form>
+  <h2 id="tituloToken" data-t="token.titulo"></h2>
+  <p data-t="token.intro"></p>
+  <p class="token-peligro"><svg class="icono" aria-hidden="true"><use href="#i-candado"/></svg><span data-t="token.peligro"></span></p>
+  <p class="token-ya" id="tokenYa" data-t="token.yaHay" hidden></p>
+  <ol class="pasos">
+    <li><span data-t="token.paso1"></span>
+      <a class="boton" href="https://life360.com/login" target="_blank" rel="noopener noreferrer"><span data-t="token.abrir"></span></a></li>
+    <li data-t="token.paso2"></li>
+    <li>
+      <div class="navegadores" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-nav="chrome">Chrome · Edge · Brave · Opera</button>
+        <button type="button" role="tab" aria-selected="false" data-nav="firefox">Firefox · Zen</button>
+      </div>
+      <span data-nav-texto="chrome" data-t-html="token.paso3chrome"></span>
+      <span data-nav-texto="firefox" data-t-html="token.paso3firefox" hidden></span>
+    </li>
+    <li data-t-html="token.paso4"></li>
+    <li><label for="campoToken" data-t="token.paso5"></label>
+      <form id="formToken" class="campo campo-token" autocomplete="off">
+        <input id="campoToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" data-t-aria="token.campo" data-t-placeholder="token.pegar">
+        <button class="boton primario" data-t="token.conectar"></button>
+      </form>
+      <p id="estadoToken" class="estado-token" role="status"></p>
+    </li>
+  </ol>
+  <div class="seguridad-olvidar">
+    <div class="seg-medidor" id="segMedidor" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button type="button" class="boton fantasma olvidar" id="olvidarToken"><span data-t="token.olvidarMantener"></span></button>
+  </div>
+</dialog>
 <div id="aviso" class="aviso-flotante" role="status" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
