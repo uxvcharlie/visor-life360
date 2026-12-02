@@ -2,6 +2,73 @@
 
 ## Sin publicar
 
+### Identidad visual Constelación e interfaz física
+- **Isotipo oficial Constelación** y kit de marca completo en `docs/brand/` (logos horizontales y
+  apilados, monocromos, insignia, paleta, banner del README, vista previa social `1280×640`, PNGs
+  `16–512 px` e `empaquetar/icono.ico` multi-resolución). Versión animada (`icono-animado.svg`) que
+  se activa solo al sincronizar o probar la conexión.
+- **Paleta oficial tinta, vino, ciruela y marfil cálido** (`#121014`, `#1a171d`, `#8e3b50`,
+  `#4f3852`, `#e8dfd6`) con mapa OSM teñido a tinta-ciruela y contraste AA (4.5:1 o más) en todo el
+  texto. Los colores de estado se quedan en LEDs de punto fino: dorado = en movimiento, verde = al
+  día, rojo = aviso.
+- **Controles físicos con recorrido real (3 px):** botones con faldón inferior y rebote suave,
+  campana de avisos que se queda hundida con LED ámbar al activarse, pozo LCD hundido para el canal
+  del círculo (`CH 01` con teclas `< >`), interruptor mecánico deslizante entre **Personas** y
+  **Chat**, medidor de batería de 5 segmentos, tecla marfil para enviar mensajes, balancín físico
+  `+ / −` en el mapa y barra de 12 LEDs que pide mantener presionado 1.2 s para olvidar el token.
+- Lista en filas planas con barra de estado a la izquierda, avisos en recuadro propio y hora en
+  dorado cuando la ubicación ya es vieja. Si varias personas coinciden en el mismo punto (< 18 px),
+  sus marcadores se separan con una guía fina hacia su punto GPS real.
+- Punta del marcador anclada exactamente al punto GPS (con punto de precisión de 3 px y aro de
+  precisión visible según el estado), zoom mínimo 16 al enfocar a alguien y zoom hasta 20 en el mapa.
+- Chat siempre en orden cronológico (más viejo arriba, más nuevo abajo) tanto en el servidor
+  (`resumen.mensajes`) como en el navegador, corrigiendo el desorden con el que responde Life360.
+- Ficha con LCD de distancia/batería/visto, lugar y tiempo en carro juntos, y matriz 2×2 para Waze,
+  Maps, Llamar y WhatsApp. Lista y chat vacíos con mensaje explicativo.
+
+### Para compartirlo
+- **Paquete para Windows sin instalar Python:** `.zip` con el Python oficial de python.org adentro;
+  se abre con doble clic, sin ventana negra (`pythonw`). Lo impreso va a `visor.log`.
+- **Paquete para Linux** (`.tar.gz`) con el acceso al menú de aplicaciones.
+- `empaquetar/construir.py` arma los dos y comprueba el hash del Python que baja.
+- **Conectar la cuenta desde el mapa:** guía paso a paso según tu navegador, campo para pegar el
+  token, prueba con Life360 antes de guardarlo y botón para olvidarlo. Sin terminal.
+- **Inglés**, además de español (`i18n.js`). Los errores del servidor llegan con una clave y la
+  página los muestra en tu idioma.
+- **Avisos del navegador** (campana): llegadas y salidas de lugares, batería bajo el 20 % y mensajes.
+- **Tiempo en carro** en la ficha, desde tu celular hasta esa persona (OSRM).
+
+### Más rápido
+- Al abrir, el mapa muestra al instante lo último que se vio (guardado en disco) mientras llegan
+  los datos nuevos, si es de menos de un día. `olvidar` también lo borra.
+- Las ubicaciones de todos los círculos se piden a la vez y se pintan sin esperar al chat: de
+  ~17.7 s a ~0.8 s con 4 círculos.
+- Conexiones con Life360 reutilizadas (keep-alive) y respuestas con gzip: cada refresco tarda
+  ~0.2 s en vez de ~0.85 s por petición.
+- La página se entera de cada cambio al instante (long polling) en vez de preguntar cada 5 s.
+- Si se actualizan los archivos de la página, la pestaña abierta se recarga sola (menos de 25 s),
+  salvo que estés escribiendo un mensaje. Ya no hace falta F5 para ver lo nuevo.
+- Si una conexión guardada no contesta en 6 s (se cayó el WiFi), se abre otra en vez de esperar 20 s.
+
+### Mapa
+- De vuelta a OpenStreetMap con filtro de tinta y ciruela: muestra nombres de lugares, tiendas,
+  iglesias y el sentido de las calles. El mapa gris de Esri casi no traía nombres y solo tenía
+  detalle hasta el zoom 16, así que al acercarse se veía borroso. Ahora el zoom llega a 19, el
+  último que dibuja OSM, siempre nítido.
+
+### Rutas
+- **Waze** y **Maps** arrancan la ruta desde tu ubicación de Life360 (tu celular) y no desde la de
+  la compu, que se ubica por IP y salía en otro lado. Waze usa su mapa web con `from=ll.…`, Maps
+  el parámetro `origin`.
+
+### Mensajes
+- Fuera los "privados": Life360 no los tiene (ignora el destinatario y guarda todo como "Me to All").
+  El aviso *"Life360 ignoró el destinatario"* ya no sale.
+- **Mensaje** en la tarjeta o en la ficha de alguien abre el chat del círculo donde están solo tú y
+  esa persona. Si no hay uno, lo explica.
+- En vez del selector *Para*, una línea que dice a quién le llega: *"Caro López · solo ustedes dos"*
+  o *"Todo el círculo · Beto, Caro, Dani"*.
+
 ### Diseño renovado (mismos colores: tinta, vino, ciruela y dorado)
 - Mapa en gris tinta con un toque ciruela en vez de los colores invertidos de OpenStreetMap: queda
   de fondo y lo único con color son las personas. Los parques y el agua ya no se distinguen por color.

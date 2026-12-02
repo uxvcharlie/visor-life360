@@ -14,7 +14,18 @@ tomaron para cuidarla.
   que tenías copiada), no se guarda y el anterior sigue igual.
 - Se pide con `getpass`: no se ve en pantalla mientras lo pegas y nunca se imprime.
 - **Nunca llega al navegador.** La página no lo conoce.
-- Para borrarlo: `python visor.py olvidar`.
+- Se pega en el mapa y viaja solo a `127.0.0.1` (tu propia compu). El servidor lo prueba con Life360
+  antes de guardarlo y **nunca lo devuelve**: la página no lo puede volver a leer.
+- `POST /api/token` y `POST /api/olvidar` tienen las mismas protecciones que mandar mensajes
+  (ver abajo): otra página web no puede cambiar ni borrar tu token.
+- Para borrarlo: **Cuenta de Life360 → Olvidar mi token en esta compu** (o `python visor.py olvidar`).
+
+## La última foto del mapa
+
+- Para abrir rápido, el visor guarda lo último que vio en `ultimo.json`, junto al token. Trae las
+  ubicaciones, la batería y los últimos mensajes de tus círculos.
+- En Linux tiene permisos `600`, igual que el token. Solo se guarda la última foto, no un historial.
+- `python visor.py olvidar` la borra junto con el token.
 
 ## El servidor local
 
@@ -34,9 +45,10 @@ tomaron para cuidarla.
 - Antes de mandar se valida el círculo, el largo (1 a 200 caracteres) y que el destinatario sea de
   ese círculo (y no tú).
 - La página siempre te muestra a quién le va a llegar y pide confirmar.
-- **Privados:** si Life360 ignorara el destinatario, un privado le llegaría a todo el círculo. Por eso
-  el primer privado solo se permite en un círculo de 2 personas (donde da igual), y el visor revisa cómo
-  quedó guardado antes de habilitarlos en los demás.
+- **No hay privados:** Life360 ignora el destinatario y todo lo del chat le llega al círculo entero.
+  Por eso el visor no ofrece "solo para…": para escribirle a una persona abre el círculo donde
+  están solo ustedes dos. El servidor rechaza (409) un destinatario que no sea toda la gente del
+  círculo.
 
 ## Qué datos se muestran (y cuáles no)
 
@@ -53,6 +65,15 @@ Solo dos:
    estás mirando, como en cualquier página con mapa).
 
 La página también descarga Leaflet desde `cdnjs.cloudflare.com`. No hay analíticas ni rastreo.
+
+Al abrir la ficha de alguien, el navegador le pide a `router.project-osrm.org` (OSRM, servidor
+público y gratuito) cuánto se tarda en carro: le llegan tu ubicación y la de esa persona, nada más
+(ni nombres ni token). Se pide solo con la ficha abierta y se guarda 5 minutos.
+
+Los **avisos** los muestra tu navegador desde la pestaña abierta; no pasan por ningún servidor.
+
+Solo si tocas **Waze** o **Maps** en la ficha de alguien, se abre esa página con la ruta: le llegan
+la ubicación de esa persona (el destino) y la tuya según Life360 (el punto de salida).
 
 ## ¿Encontraste un problema de seguridad?
 

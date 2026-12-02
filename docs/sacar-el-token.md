@@ -36,32 +36,26 @@ Presiona **F12** (o clic derecho en la página → **Inspeccionar**).
 Copia solo el **valor**, no el nombre. Si sin querer copias `LIFE360_AUTH_TOKEN=…` completo,
 tampoco pasa nada: el visor lo limpia.
 
-## 4. Guárdalo en el visor
+## 4. Pégalo en el visor
 
-### Windows
+Abre el visor. Si todavía no tiene token, el mapa te muestra **"Conecta tu cuenta de Life360"**:
+pega el valor en el campo y presiona **Conectar**. (Si ya tenías uno, entra por
+**Cuenta de Life360** en el pie del panel.)
 
-1. Doble clic en **`poner-token.bat`** (en la carpeta del visor).
-2. Cuando diga `Token:`, **clic derecho** dentro de la ventana para pegar.
-3. Presiona **Enter**.
-
-### Linux
-
-```bash
-./iniciar.sh token
-```
-
-Pega con **Ctrl+Shift+V** y presiona **Enter**.
+El visor lo prueba con Life360 antes de guardarlo. Si sale *"¡Listo!"* con tu nombre, ya está.
 
 > [!NOTE]
-> Mientras pegas **no se ve nada**. Es a propósito, para que nadie lo lea en tu pantalla.
-> Si sale `[OK] Token guardado`, ya está.
+> El campo oculta lo que pegas, para que nadie lo lea en tu pantalla.
+
+Desde la terminal también se puede: `python3 visor.py token` (pegas y presionas Enter).
 
 ## ¿Y si sale un error?
 
 | Mensaje | Qué pasó |
 |---|---|
 | `Eso no parece un token` | Copiaste otra cosa. Vuelve al paso 3. Tu token anterior no se tocó. |
-| `El token venció o no es válido` (en el mapa) | Life360 vence los tokens cada cierto tiempo. Repite toda la guía. |
+| `Life360 no aceptó ese token` | Copiaste solo una parte, o cerraste sesión en la web. Repite desde el paso 1. |
+| `El token venció o no es válido` (en el mapa) | Life360 vence los tokens cada cierto tiempo. El mapa te lo vuelve a pedir. |
 
 ## ¿Cada cuánto hay que repetirlo?
 
@@ -70,8 +64,5 @@ Life360, el token deja de servir.
 
 ## ¿Cómo lo borro?
 
-```bash
-python visor.py olvidar
-```
-
-En Windows, `py visor.py olvidar`. Hazlo si vas a prestar o vender la compu.
+**Cuenta de Life360** (pie del panel) → **Olvidar mi token en esta compu**. Borra el token, la
+lista de círculos y lo último que se vio en el mapa. Hazlo si vas a prestar o vender la compu.

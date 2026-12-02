@@ -1,15 +1,13 @@
 <div align="center">
 
-<img src="visor_life360/web/icono.svg" width="96" alt="">
-
-# Visor Life360
+<img src="docs/brand/banner/banner-readme.svg" alt="Visor Life360" width="900">
 
 **Mira tu círculo de Life360 en la computadora, sin tener el teléfono conectado.**
 
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Linux y Windows](https://img.shields.io/badge/Linux%20%7C%20Windows-listo-4f3852)](#-instalación)
-[![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-7fa37a)](#-qué-necesitas)
-[![118 pruebas](https://img.shields.io/badge/pruebas-118-c9a45c)](#-pruebas)
+[![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-82a87d)](#-qué-necesitas)
+[![153 pruebas](https://img.shields.io/badge/pruebas-153-d4ae63)](#-pruebas)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-8e3b50)](LICENSE)
 
 <img src="docs/img/demo.jpg" alt="El visor con datos inventados: panel flotante con la lista de personas y el mapa con un marcador por persona" width="900">
@@ -33,69 +31,68 @@
   y líneas en el mapa con los km.
 - 🏠 **Lugares guardados** del círculo (Casa, Escuela…) dibujados en el mapa.
 - 💬 **Chat y Quick Notes** (❤️ ¡Te quiero!, 👋 ¡Hola!, 🚗 Voy en camino…) en su propia pestaña, para mandar desde la compu.
-- 🔒 **Privados** a una sola persona, con una comprobación para que nunca le lleguen a todo el círculo.
+- ✉️ **Mensaje a alguien**: abre el chat del círculo donde están solo ustedes dos (Life360 no tiene privados).
+- 🚘 **Tiempo de viaje:** cuánto tardas en carro desde tu celular hasta esa persona, en su ficha.
+- 🔔 **Avisos del navegador** cuando alguien llega o sale de un lugar guardado, se queda sin batería
+  o escribe en el chat (los activas con la campana).
+- 🌐 **Español e inglés:** elige el idioma en el pie del panel (sale el de tu navegador).
+- 🔑 **Conectas tu cuenta desde el mapa**, paso a paso, sin abrir ninguna terminal.
 - 🔄 Se **actualiza solo** cada 30 segundos y se **cierra solo** cuando no lo usas.
 
 ## 🧰 Qué necesitas
 
-- **Python 3.9 o más nuevo.** No hay que instalar nada más: solo usa lo que trae Python.
 - Una **cuenta de Life360** y un navegador (Chrome, Edge, Firefox…).
-- **Windows 10/11** o **Linux**. (macOS: próximamente.)
+- **Windows 10/11** (no hace falta instalar Python: viene en el paquete) o **Linux** (con `python3`,
+  que ya traen casi todas las distribuciones). macOS: próximamente.
 
 ## 📦 Instalación
 
 ### Windows
 
-1. Instala Python desde [python.org/downloads](https://www.python.org/downloads/).
-   En la primera pantalla del instalador marca **"Add python.exe to PATH"**.
-2. Descarga este proyecto: botón verde **Code → Download ZIP** y descomprímelo donde quieras
-   (por ejemplo, en Documentos).
-3. *(Opcional)* Doble clic en `instalar\acceso-directo-windows.bat` para tener el ícono
-   **Visor Life360** en el Escritorio.
+1. Baja `Visor-Life360-<versión>-Windows.zip` de la página de *Releases*.
+2. Descomprímelo donde quieras (por ejemplo, en Documentos). No lo abras desde dentro del .zip.
+3. Doble clic en **`Abrir Visor Life360.bat`**. Si Windows dice *"Windows protegió tu PC"*:
+   **Más información → Ejecutar de todas formas**.
+4. *(Opcional)* **`Crear acceso directo.bat`** pone **Visor Life360** en el Escritorio y en el menú Inicio.
 
 ### Linux
+
+1. Baja `Visor-Life360-<versión>-Linux.tar.gz` de *Releases* y descomprímelo.
+2. `./instalar/acceso-directo-linux.sh` lo agrega al menú de aplicaciones como **Visor Life360**.
+   También puedes abrirlo con `./iniciar.sh`.
+
+Si no tienes `python3`: `sudo apt install python3` (Debian/Ubuntu), `sudo dnf install python3`
+(Fedora) o `sudo pacman -S python` (Arch).
+
+### Desde el código
 
 ```bash
 git clone https://github.com/uxvcharlie/visor-life360.git
 cd visor-life360
-./instalar/acceso-directo-linux.sh   # opcional: lo agrega al menú de aplicaciones
+python3 visor.py
 ```
 
-Python 3 ya viene en casi todas las distros. Si no lo tienes:
-`sudo apt install python3` (Debian/Ubuntu), `sudo dnf install python3` (Fedora) o
-`sudo pacman -S python` (Arch).
+## 🔑 Conectar tu cuenta (solo una vez)
 
-## 🔑 Paso 1: tu token (solo una vez)
+La primera vez que lo abres, el mapa te muestra **"Conecta tu cuenta de Life360"** con los pasos:
 
-El visor entra a Life360 con el *token* de tu sesión web: es como una llave temporal.
+1. Abrir [life360.com/login](https://life360.com/login) e iniciar sesión.
+2. Presionar **F12** e ir a las cookies de `https://life360.com` (el visor te dice dónde según tu navegador).
+3. Copiar el valor de `LIFE360_AUTH_TOKEN` y **pegarlo en el mapa**.
 
-1. Abre [life360.com/login](https://life360.com/login) e inicia sesión (te puede pedir un código por SMS o correo).
-2. Presiona **F12** y entra a:
-   - Chrome / Edge: pestaña **Application** → **Cookies** → `https://life360.com`
-   - Firefox: pestaña **Almacenamiento** (*Storage*) → **Cookies** → `https://life360.com`
-3. Busca `LIFE360_AUTH_TOKEN` y copia su **valor** (doble clic sobre el valor → Ctrl+C).
-4. Guárdalo en el visor:
+El visor lo prueba con Life360 antes de guardarlo: si lo copiaste mal, te lo dice y no se guarda.
+Cuando venza (puede durar semanas), el mapa te lo vuelve a pedir. Para cambiar de cuenta o borrarlo
+de la compu: **Cuenta de Life360**, en el pie del panel.
 
-   | Sistema | Qué hacer | Cómo pegar |
-   |---|---|---|
-   | Windows | Doble clic en `poner-token.bat` | **Clic derecho** en la ventana, después Enter |
-   | Linux | `./iniciar.sh token` | **Ctrl+Shift+V**, después Enter |
+Más detalle en [docs/sacar-el-token.md](docs/sacar-el-token.md).
 
-   Mientras pegas **no se ve nada**: es normal, es para que nadie lo lea en tu pantalla.
+> [!WARNING]
+> El token funciona como tu contraseña. No lo mandes a nadie ni lo pongas en capturas.
 
-¿Te perdiste? La guía con más detalle está en [docs/sacar-el-token.md](docs/sacar-el-token.md).
+## 🗺️ Abrirlo
 
-## 🗺️ Paso 2: abrirlo
-
-| Sistema | Cómo |
-|---|---|
-| Windows | Doble clic en `iniciar.bat` (o en el ícono del Escritorio) |
-| Linux | `./iniciar.sh` (o **Visor Life360** en el menú de aplicaciones) |
-
-Se abre solo en tu navegador, en <http://127.0.0.1:8360>.
-
-- Deja abierta la ventana negra (la terminal): **es el visor**. Si la cierras, el mapa deja de actualizarse.
-- Si no lo usas por 15 minutos, se cierra solo.
+Desde el acceso directo (Windows), el menú de aplicaciones (Linux) o `python3 visor.py`. Se abre
+solo en tu navegador, en <http://127.0.0.1:8360>. Si no lo usas por 15 minutos, se cierra solo.
 
 ## 🧪 Modo demo
 
@@ -113,7 +110,7 @@ Toca la foto de cualquiera en el mapa (como en la app), o su tarjeta en la lista
 - Arriba: distancia a ti, batería, hace cuánto se actualizó y qué tan precisa es la ubicación.
 - **Distancia a los demás:** cuánto está de cada persona del círculo. En el mapa aparecen líneas
   punteadas desde ella hasta cada uno, con los km.
-- **Waze** y **Google Maps** abren la ruta hasta esa persona.
+- **Waze** y **Google Maps** abren la ruta hasta esa persona, saliendo desde donde está tu celular.
 - **Llamar** y **WhatsApp** usan el número que tiene en Life360.
 - **✉ Mensaje** te deja escribirle solo a esa persona.
 
@@ -124,10 +121,9 @@ Toca la foto de cualquiera en el mapa (como en la app), o su tarjeta en la lista
 - Abre la pestaña **Chat** (tiene un puntito cuando llegó algo nuevo).
 - Los botones (❤️ ¡Te quiero!, 👋 ¡Hola!…) y lo que escribas van al **chat del círculo elegido**:
   les llega a **todos** los de ese círculo. Antes de enviar te dice a quién le va a llegar.
-- Para un **privado**, elige *Para: 🔒 Solo …* (o toca **✉ Mensaje** en la tarjeta de alguien).
-- **La primera vez**, los privados solo se pueden mandar en un círculo de **2 personas** (tú y alguien más).
-  El visor revisa que Life360 haya respetado el destinatario y, si es así, los habilita en todos los círculos.
-  ¿Por qué? Si Life360 ignorara a quién va, el privado le llegaría a todo el círculo. En un círculo de 2 da igual.
+- **Life360 no tiene mensajes privados.** Para escribirle solo a alguien, toca **✉ Mensaje** en su
+  tarjeta: el visor abre el chat del círculo donde están solo ustedes dos. Si no tienen uno, créenlo
+  en la app.
 
 ## ⌨️ Comandos
 
@@ -181,6 +177,15 @@ flowchart LR
 
 Más detalle (rutas de la API, qué se pide y cada cuánto) en [docs/como-funciona.md](docs/como-funciona.md).
 
+## 📦 Armar los paquetes
+
+```bash
+python3 empaquetar/construir.py   # deja en dist/ el .zip de Windows y el .tar.gz de Linux
+```
+
+El de Windows lleva el Python *embeddable* oficial de python.org (3.12.10). El script lo baja y
+comprueba su hash SHA-256, que se verificó contra la firma GPG de python.org.
+
 ## ✅ Pruebas
 
 Las pruebas usan una Life360 falsa con datos inventados: no hace falta cuenta ni internet.
@@ -188,6 +193,11 @@ Las pruebas usan una Life360 falsa con datos inventados: no hace falta cuenta ni
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
+
+## 🎨 Identidad visual
+
+El isotipo **Constelación**, los logos, la paleta oficial (tinta, vino, ciruela y marfil), el banner
+y los PNG del ícono viven en [docs/brand/README.md](docs/brand/README.md).
 
 ## 🤝 Contribuir
 

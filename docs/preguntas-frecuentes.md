@@ -32,17 +32,41 @@ Pídela otra vez:
 python visor.py circulos
 ```
 
-## Los mensajes privados dicen "falta comprobar"
+## ¿Puedo mandarle un mensaje a una sola persona?
 
-Manda un privado en un círculo donde solo estén tú y otra persona. El visor revisa que Life360 haya
-guardado a quién iba y, si funcionó, los habilita en todos los círculos.
-Si sale *"Life360 ignoró el destinatario"*, los privados quedan bloqueados en los círculos grandes:
-así nunca le llega a todo el círculo algo que era para una persona.
+Solo si tienen un círculo donde estén ustedes dos. Life360 no tiene mensajes privados: todo lo que
+entra al chat de un círculo le llega a todos sus miembros (se probó mandando con destinatario y
+Life360 lo guardó como "Me to All"). Al tocar **Mensaje** en la tarjeta de alguien, el visor abre el
+chat del círculo donde están solo tú y esa persona. Si no existe, te dice que lo creen en la app.
 
 ## Dice "caminando" o "en bici" solo a veces
 
 Life360 no siempre manda qué actividad está haciendo cada quien. Cuando no la manda pero la persona
 se está moviendo, el visor muestra *En movimiento* con la velocidad.
+
+## ¿Cómo activo los avisos?
+
+Toca la **campana** de arriba del panel y acepta el permiso del navegador. Te avisa cuando alguien
+llega o sale de un lugar guardado, cuando a alguien le baja la batería del 20 % y cuando escriben en
+el chat. Solo avisa si no estás mirando la pestaña, y la pestaña tiene que seguir abierta (puede
+estar minimizada). Si el navegador los bloqueó, permítelos desde el ícono a la izquierda de la
+dirección.
+
+## ¿Cómo cambio el idioma?
+
+En el pie del panel: **English** / **Español**. Al principio sale el idioma de tu navegador.
+
+## No sale el tiempo en carro
+
+Lo calcula un servidor público y gratuito (OSRM). Si está ocupado, no hay ruta o no se sabe dónde
+estás tú, la línea simplemente no aparece. El resto de la ficha funciona igual.
+
+## ¿Desde dónde arranca la ruta de Waze o Maps?
+
+Desde tu celular: el visor les pasa tu ubicación de Life360 como punto de salida. Si no la pasara,
+arrancarían donde el navegador cree que está la compu, que no tiene GPS y se ubica por la IP (puede
+caer a kilómetros, por ejemplo en el centro de la ciudad). Si tu ubicación no está en Life360, se
+abren sin punto de salida, como antes.
 
 ## ¿Por qué Waze abre en el navegador?
 

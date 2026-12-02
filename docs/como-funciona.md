@@ -12,16 +12,34 @@ sequenceDiagram
     participant V as visor.py (127.0.0.1)
     participant L as Life360
     loop cada 30 s, mientras miras el mapa
-        V->>L: GET /v3/circles/{id}/members
+        V->>L: GET /v3/circles/{id}/members (todos los círculos a la vez)
         L-->>V: ubicaciones, batería, avisos
     end
-    loop cada 5 s
-        P->>V: GET /api/estado
+    loop siempre (long polling)
+        P->>V: GET /api/estado?rev=N
+        Note over V: espera hasta que haya algo nuevo (máx. 25 s)
         V-->>P: datos resumidos (sin el token)
     end
     P->>V: POST /api/mensaje
     V->>L: POST /v3/circles/{id}/messages
 ```
+
+## Por qué abre rápido
+
+- **Foto guardada.** Cada 2 minutos el visor guarda en disco lo último que vio (`ultimo.json`). Al
+  abrirlo, el mapa la muestra al instante con el estado "Guardado hace X · actualizando…" mientras
+  llega lo nuevo. Si tiene más de un día (o una fecha en el futuro, porque cambió el reloj), no se
+  muestra.
+- **Todo a la vez.** Los miembros de todos los círculos se piden en paralelo (5 a la vez). Apenas
+  llegan, el mapa se pinta; el chat, los lugares y las alertas llegan después, también en paralelo.
+- **Conexión reutilizada.** Cada hilo deja abierta su conexión con Life360 (keep-alive). Abrir una
+  nueva cuesta el saludo TCP + TLS: desde Nicaragua, ~600 ms de los ~850 que tarda una petición.
+- **Respuestas comprimidas** con gzip: los miembros de un círculo bajan de ~7 KB a ~1.5 KB.
+- **Long polling.** La página no pregunta cada 5 s: deja un pedido abierto y el servidor contesta
+  apenas hay algo nuevo.
+
+Medido con 4 círculos y 11 personas: antes, 21 peticiones en fila, ~17.7 s. Ahora, las ubicaciones
+llegan en ~0.8 s al abrir y ~0.2 s en cada refresco.
 
 ## Qué le pide a Life360
 
@@ -38,8 +56,9 @@ Todo va a `https://api-cloudfront.life360.com` con la cabecera `authorization: B
 | `GET /v3/circles/{id}/member/alerts` | Batería baja | Cada 2 min |
 | `POST /v3/circles/{id}/messages` | Mandar mensajes y Quick Notes | Cuando tú mandas |
 
-Al mandar se usan los campos `type=message`, `message`, `text` y, para privados, `toUserId[]` y
-`receiverIds[]`. Se mandan nombres repetidos porque Life360 no documenta cuál lee.
+Al mandar se usan los campos `type=message`, `message` y `text` (el mismo texto en los dos, porque
+Life360 no documenta cuál lee). No se manda destinatario: Life360 ignora `toUserId[]` y guarda
+todo como "Me to All", así que cada mensaje le llega al círculo entero.
 
 ## Qué se le pasa a la página
 
@@ -91,7 +110,7 @@ visor_life360/
   resumen.py             respuestas de Life360 -> datos para la página
   sondeo.py              el bucle que pregunta cada 30 s
   espera.py              cuánto esperar tras un error
-  envio.py               mandar mensajes (con la comprobación de privados)
+  envio.py               mandar mensajes al chat del círculo
   servidor.py            servidor web local y su seguridad
   estado.py              lo último que se supo
   demo.py                Life360 falsa con datos inventados
