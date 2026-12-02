@@ -9,6 +9,7 @@ cat > "$destino/visor-life360.desktop" <<FIN
 Type=Application
 Name=Visor Life360
 Comment=Tu círculo de Life360 en un mapa (no oficial)
+Comment[en]=Your Life360 circle on a map (unofficial)
 Exec="$carpeta/iniciar.sh"
 Icon=$carpeta/visor_life360/web/icono.svg
 Terminal=false

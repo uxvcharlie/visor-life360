@@ -39,25 +39,18 @@ class PruebasEnvio(ConLifeFalsa):
         """Beto no está en Amigos: no se le puede escribir por ese círculo."""
         self.assertEqual(self.enviar("c-amigos", "hola", ["u-beto"])[0], 400)
 
-    def test_privado_bloqueado_sin_comprobar(self):
-        """En un círculo grande, los privados esperan a la comprobación."""
+    def test_privado_en_circulo_grande(self):
+        """En Familia le llegaría a todos: no se manda y se explica por qué."""
         codigo, respuesta = self.enviar("c-familia", "secreto", ["u-caro"])
         self.assertEqual(codigo, 409)
-        self.assertIn("círculo de 2", respuesta["error"])
+        self.assertIn("no tiene mensajes privados", respuesta["error"])
         self.assertEqual(self.falsa.enviados, [])
 
-    def test_comprobacion_en_circulo_de_dos(self):
-        """En un círculo de 2 se manda y se mira si Life360 guardó el destinatario."""
-        codigo, respuesta = self.enviar("c-amigos", "prueba", ["u-caro"])
-        self.assertEqual((codigo, respuesta.get("comprobacion")), (200, True))
-        self.assertTrue(envio.privados_comprobados())
-
-    def test_despues_de_comprobar(self):
-        """Comprobado una vez, ya se pueden mandar en círculos grandes."""
-        self.enviar("c-amigos", "prueba", ["u-caro"])
-        codigo, _ = self.enviar("c-familia", "secreto", ["u-dani"])
-        self.assertEqual(codigo, 200)
-        self.assertEqual(self.falsa.enviados[-1]["toUserId"], ["u-dani"])
+    def test_privado_en_circulo_de_dos(self):
+        """En Amigos solo está Caro además de ti: se manda al círculo y le llega solo a ella."""
+        codigo, respuesta = self.enviar("c-amigos", "solo para ti", ["u-caro"])
+        self.assertEqual((codigo, respuesta), (200, {"ok": True}))
+        self.assertEqual(self.falsa.enviados[-1]["text"], "solo para ti")
 
     def test_pide_actualizar(self):
         """Después de mandar, se trae el chat otra vez."""
@@ -69,21 +62,6 @@ class PruebasEnvio(ConLifeFalsa):
         codigo, respuesta = self.enviar("c-familia", "hola")
         self.assertEqual(codigo, 502)
         self.assertIn("500", respuesta["error"])
-
-
-class PruebasLife360IgnoraDestinatario(ConLifeFalsa):
-    """Si Life360 ignorara a quién va, los privados quedan bloqueados."""
-
-    respetar_destinatario = False
-
-    def test_quedan_bloqueados(self):
-        estado = Estado()
-        estado.circulos = sondeo.consultar(self.cliente, estado, con_extras=False)
-        codigo, respuesta = envio.enviar(self.cliente, estado, "c-amigos", "prueba", ["u-caro"])
-        self.assertEqual((codigo, respuesta.get("comprobacion")), (200, False))
-        self.assertFalse(envio.privados_comprobados())
-        codigo, _ = envio.enviar(self.cliente, estado, "c-familia", "secreto", ["u-caro"])
-        self.assertEqual(codigo, 409)
 
 
 if __name__ == "__main__":

@@ -75,7 +75,8 @@ class PruebasSondeo(ConLifeFalsa):
         """Un 401 explica cómo poner el token otra vez."""
         self.falsa.siguiente_error = (401, {})
         sondeo.una_vuelta(self.cliente, self.estado, 0, 0.0)
-        self.assertIn("visor.py token", self.estado.error)
+        self.assertEqual(self.estado.error_clave, "token_vencido")
+        self.assertIn("Cuenta de Life360", self.estado.error)
 
     def test_error_raro_no_congela(self):
         """Un error inesperado se muestra y se reintenta en 1 minuto."""

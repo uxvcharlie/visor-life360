@@ -35,11 +35,9 @@ class ConConfig(unittest.TestCase):
 class ConLifeFalsa(ConConfig):
     """Además, una Life360 falsa con datos inventados y un cliente que la usa."""
 
-    respetar_destinatario = True
-
     def setUp(self):
         super().setUp()
-        self.falsa = LifeFalsa(respetar_destinatario=self.respetar_destinatario)
+        self.falsa = LifeFalsa()
         self.base = self.falsa.iniciar()
         self.cliente = Cliente(base=self.base, leer_token=lambda: TOKEN, tiempo=5)
 

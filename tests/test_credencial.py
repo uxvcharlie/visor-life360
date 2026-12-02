@@ -76,7 +76,7 @@ class PruebasGuardar(ConConfig):
         """Sin token guardado, el error dice qué hacer."""
         with self.assertRaises(credencial.TokenInvalido) as error:
             credencial.leer()
-        self.assertIn("visor.py token", str(error.exception))
+        self.assertIsInstance(error.exception, credencial.SinToken)
 
     def test_leer_archivo_binario(self):
         """Si el archivo tiene basura (por ejemplo, una imagen), se avisa claro."""

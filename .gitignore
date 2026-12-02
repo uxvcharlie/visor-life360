@@ -9,9 +9,14 @@ token
 *.tmp
 circulos.json
 privados.json
+ultimo.json
 
 # Editores y sistema
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Empaquetado
+empaquetar/.cache/
+dist/

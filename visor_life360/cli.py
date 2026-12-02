@@ -152,7 +152,19 @@ ACCIONES = {
 }
 
 
+def sin_consola():
+    """En Windows, el paquete abre el visor con pythonw.exe (sin ventana negra): ahí no hay
+    stdout y lo que se imprime se perdería. Se manda a un log en la carpeta de configuración."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    rutas.crear_carpeta()
+    log = open(rutas.carpeta_config() / "visor.log", "a", encoding="utf-8", buffering=1)  # noqa: SIM115
+    sys.stdout = sys.stdout or log
+    sys.stderr = sys.stderr or log
+
+
 def main(argv=None):
+    sin_consola()
     # En la consola de Windows algunos caracteres no se pueden mostrar
     for flujo in (sys.stdout, sys.stderr):
         if hasattr(flujo, "reconfigure"):

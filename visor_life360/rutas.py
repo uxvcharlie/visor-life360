@@ -36,9 +36,9 @@ def archivo_circulos():
     return carpeta_config() / "circulos.json"
 
 
-def archivo_privados():
-    """Si ya se comprobó que los mensajes privados funcionan."""
-    return carpeta_config() / "privados.json"
+def archivo_ultimo():
+    """Lo último que se vio en el mapa, para mostrarlo al instante al abrir."""
+    return carpeta_config() / "ultimo.json"
 
 
 def crear_carpeta():

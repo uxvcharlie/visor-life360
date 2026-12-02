@@ -95,5 +95,24 @@ class PruebasComandos(ConConfig):
         self.assertNotEqual(cli.PUERTO, cli.PUERTO_DEMO)
 
 
+class PruebasSinConsola(ConConfig):
+    """En Windows el paquete usa pythonw.exe: no hay consola y lo impreso va a visor.log."""
+
+    def test_va_al_log(self):
+        import sys
+        from visor_life360 import cli, rutas
+        antes = sys.stdout, sys.stderr
+        try:
+            sys.stdout = sys.stderr = None
+            with self.assertRaises(SystemExit):
+                cli.main(["--version"])
+            sys.stdout.flush()
+            log = sys.stdout
+        finally:
+            sys.stdout, sys.stderr = antes
+        log.close()
+        self.assertIn("visor-life360", (rutas.carpeta_config() / "visor.log").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

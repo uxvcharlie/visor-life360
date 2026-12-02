@@ -126,13 +126,13 @@ class PruebasMensajes(unittest.TestCase):
 
     def test_autor(self):
         lista = resumen.mensajes(self.DATOS)
-        self.assertEqual([m["autor"] for m in lista[:2]], ["Ana", "Beto"])
+        self.assertEqual([m["autor"] for m in lista[:2]], ["Beto", "Ana"])
 
     def test_privado(self):
         """Los privados traen a quién iban."""
         lista = resumen.mensajes(self.DATOS)
-        self.assertEqual(lista[0]["para"], [])
-        self.assertEqual(lista[1]["para"], ["Ana"])
+        self.assertEqual(lista[0]["para"], ["Ana"])
+        self.assertEqual(lista[1]["para"], [])
 
     def test_titulo_y_foto(self):
         """Sin texto se usa el título; las fotos se marcan."""
@@ -143,13 +143,28 @@ class PruebasMensajes(unittest.TestCase):
     def test_mios(self):
         """Con tu id, se marcan los mensajes que mandaste tú."""
         lista = resumen.mensajes(self.DATOS, yo="u-1")
-        self.assertEqual([m["mio"] for m in lista], [True, False, False])
+        self.assertEqual([m["mio"] for m in lista], [False, True, False])
         self.assertFalse(any(m["mio"] for m in resumen.mensajes(self.DATOS)))
 
     def test_autor_id(self):
         """Cada mensaje trae el id de quien lo escribió (la página busca su foto)."""
         lista = resumen.mensajes(self.DATOS)
-        self.assertEqual([m["autor_id"] for m in lista], ["u-1", "u-2", "u-x"])
+        self.assertEqual([m["autor_id"] for m in lista], ["u-2", "u-1", "u-x"])
+
+    def test_orden_cronologico_desordenado(self):
+        """Si Life360 manda mensajes desordenados, se ordenan del más nuevo al más viejo antes de recortar."""
+        desordenados = {
+            "messages": [
+                {"id": "a", "userId": "u-1", "text": "hace dos días", "timestamp": 1700000200},
+                {"id": "b", "userId": "u-2", "text": "hace tres semanas", "timestamp": 1700000050},
+                {"id": "c", "userId": "u-1", "text": "sin fecha"},
+                {"id": "d", "userId": "u-1", "text": "hace una semana", "timestamp": 1700000100},
+                {"id": "e", "userId": "u-2", "text": "recién enviado", "timestamp": 1700000900},
+            ],
+            "names": self.DATOS["names"],
+        }
+        lista = resumen.mensajes(desordenados, cuantos=3)
+        self.assertEqual([m["id"] for m in lista], ["e", "a", "d"])
 
     def test_limite(self):
         self.assertEqual(len(resumen.mensajes(self.DATOS, cuantos=1)), 1)

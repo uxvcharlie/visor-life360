@@ -1,4 +1,5 @@
 import http.client
+import os
 import json
 import threading
 import time
@@ -44,7 +45,7 @@ class PruebasServidor(ConLifeFalsa):
         self.assertIn(b"Visor", datos)
 
     def test_archivos_de_la_pagina(self):
-        for ruta in ("/app.js", "/estilos.css", "/icono.svg"):
+        for ruta in ("/app.js", "/estilos.css", "/icono.svg", "/icono-animado.svg"):
             self.assertEqual(self.pedir("GET", ruta)[0], 200, ruta)
 
     def test_no_se_sale_de_la_carpeta(self):
@@ -59,6 +60,24 @@ class PruebasServidor(ConLifeFalsa):
         self.assertEqual(len(estado["circulos"]), 2)
         self.assertTrue(estado["demo"])
         self.assertIn("version", estado)
+
+    def test_estado_trae_la_version_de_la_pagina(self):
+        """Con ella, la página abierta sabe cuándo recargarse sola."""
+        estado = json.loads(self.pedir("GET", "/api/estado")[1])
+        self.assertTrue(estado["web"].isdigit())
+
+    def test_version_de_la_pagina_cambia_al_editar(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from visor_life360 import servidor
+        with tempfile.TemporaryDirectory() as carpeta:
+            archivo = Path(carpeta) / "app.js"
+            archivo.write_text("1")
+            with mock.patch.object(servidor, "WEB", Path(carpeta)):
+                antes = servidor.version_web()
+                os.utime(archivo, ns=(1, archivo.stat().st_mtime_ns + 10**9))
+                self.assertNotEqual(servidor.version_web(), antes)
 
     def test_estado_nunca_trae_el_token(self):
         """El token no aparece en nada de lo que recibe la página."""

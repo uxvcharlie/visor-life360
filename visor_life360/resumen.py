@@ -76,7 +76,7 @@ def mensajes(datos, cuantos=20, yo=None):
         return n.get("name") if isinstance(n, dict) else str(n)
 
     salida = []
-    for msg in (datos.get("messages") or [])[:cuantos]:
+    for msg in datos.get("messages") or []:
         salida.append({
             "id": msg.get("id"),
             "autor": nombre(msg.get("userId")),
@@ -87,7 +87,10 @@ def mensajes(datos, cuantos=20, yo=None):
             "ts": numero(msg.get("timestamp")),
             "foto": bool(msg.get("photo")),
         })
-    return salida
+    # Life360 no siempre devuelve el chat en orden cronológico: ordenamos del más nuevo al más viejo
+    # antes de recortar para no perder mensajes recientes escondidos al final de la respuesta.
+    salida.sort(key=lambda m: (m["ts"] is not None, m["ts"] or 0.0), reverse=True)
+    return salida[:cuantos]
 
 
 def info_circulo(c):

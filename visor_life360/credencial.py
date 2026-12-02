@@ -19,6 +19,10 @@ class TokenInvalido(ValueError):
     """El texto no tiene forma de token, o no hay token guardado."""
 
 
+class SinToken(TokenInvalido):
+    """Todavía no se guardó ningún token."""
+
+
 def limpiar(texto):
     """Devuelve el token limpio.
 
@@ -60,7 +64,7 @@ def leer():
     """Devuelve el token guardado o lanza TokenInvalido con un mensaje claro."""
     archivo = rutas.archivo_token()
     if not archivo.exists():
-        raise TokenInvalido("Todavía no hay token. Corre: python visor.py token")
+        raise SinToken("Todavía no hay token: conecta tu cuenta desde el mapa (Cuenta de Life360).")
     try:
         contenido = archivo.read_text(encoding="ascii")
     except (UnicodeDecodeError, ValueError):
@@ -69,7 +73,14 @@ def leer():
 
 
 def borrar():
-    """Borra el token guardado (por ejemplo, antes de prestar la compu)."""
+    """Borra el token guardado (por ejemplo, antes de prestar la compu).
+
+    También borra la última foto del mapa, que trae las ubicaciones.
+    """
+    try:
+        rutas.archivo_ultimo().unlink()
+    except FileNotFoundError:
+        pass
     try:
         rutas.archivo_token().unlink()
         return True

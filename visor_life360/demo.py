@@ -98,12 +98,10 @@ def mensajes_iniciales():
 class LifeFalsa:
     """Servidor con la forma de la API de Life360 y datos inventados.
 
-    respetar_destinatario=False imita una Life360 que ignora a quién va un
-    mensaje (sirve para probar la comprobación de privados).
+    Como la de verdad, ignora a quién va un mensaje: todos van al círculo.
     """
 
-    def __init__(self, respetar_destinatario=True):
-        self.respetar_destinatario = respetar_destinatario
+    def __init__(self):
         self.mensajes = mensajes_iniciales()
         self.enviados = []
         self.siguiente_error = None  # (status, cabeceras) para simular fallas
@@ -180,9 +178,8 @@ class LifeFalsa:
                 campos = urllib.parse.parse_qs(self.rfile.read(largo).decode("utf-8"))
                 if "type" not in campos:
                     return self.json(400, {"errorMessage": "Must provide a message type"})
-                para = campos.get("toUserId[]", []) if falsa.respetar_destinatario else []
                 mensaje = {"id": f"e{len(falsa.enviados) + 1}", "userId": "u-ana",
-                           "text": campos.get("text", [""])[0], "toUserId": para, "timestamp": ahora()}
+                           "text": campos.get("text", [""])[0], "toUserId": [], "timestamp": ahora()}
                 falsa.mensajes[partes[2]].append(mensaje)
                 falsa.enviados.append(mensaje)
                 self.json(200, {})

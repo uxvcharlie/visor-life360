@@ -11,7 +11,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, envio, sondeo
+from . import __version__, cuenta, envio, rutas, sondeo
 from .estado import Estado
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -22,8 +22,14 @@ TIPOS = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
 }
-LARGO_MAX_PETICION = 4096
+LARGO_MAX_PETICION = 8192  # un token puede tener hasta 4096 caracteres
 CABECERA_PROPIA = "x-visor-life360"
+
+
+def version_web():
+    """Cambia cada vez que se edita un archivo de la página. La página abierta la
+    compara con la que vio al cargar y, si es otra, se recarga sola."""
+    return str(max((f.stat().st_mtime_ns for f in WEB.iterdir() if f.is_file()), default=0))
 
 
 def crear_manejador(cliente, estado, puerto, apagar, extra=None):
@@ -70,10 +76,16 @@ def crear_manejador(cliente, estado, puerto, apagar, extra=None):
         def do_GET(self):
             if not self.host_propio():
                 return self.responder(403, {"error": "petición rechazada"})
-            ruta = urllib.parse.urlparse(self.path).path
+            partes = urllib.parse.urlparse(self.path)
+            ruta = partes.path
             if ruta == "/api/estado":
                 estado.ultima_vista = time.time()
-                adicional = {"privados": envio.privados_comprobados(), "version": __version__}
+                # Con ?rev=N la página espera aquí hasta que haya algo nuevo (o
+                # 25 s): ve cada cambio al instante sin preguntar a cada rato.
+                rev = urllib.parse.parse_qs(partes.query).get("rev", [""])[0]
+                if rev.isdigit():
+                    estado.esperar_cambio(int(rev))
+                adicional = {"version": __version__, "web": version_web(), "token": rutas.archivo_token().exists()}
                 adicional.update(extra or {})
                 return self.responder(200, estado.foto(adicional))
             archivo = (WEB / ("index.html" if ruta == "/" else ruta.lstrip("/"))).resolve()
@@ -104,6 +116,11 @@ def crear_manejador(cliente, estado, puerto, apagar, extra=None):
                 codigo, respuesta = envio.enviar(cliente, estado, pedido.get("circulo"),
                                                  pedido.get("texto"), pedido.get("para"))
                 return self.responder(codigo, respuesta)
+            demo = bool((extra or {}).get("demo"))
+            if self.path == "/api/token":
+                return self.responder(*cuenta.conectar(cliente, estado, pedido.get("token"), demo))
+            if self.path == "/api/olvidar":
+                return self.responder(*cuenta.olvidar(estado, demo))
             if self.path == "/api/apagar":
                 self.responder(202, {"ok": True})
                 threading.Thread(target=apagar, daemon=True).start()
@@ -129,6 +146,7 @@ def crear_servidor(cliente, puerto, extra=None):
 def servir(cliente, puerto, al_iniciar=None, extra=None):
     """Arranca el sondeo y el servidor web. Bloquea hasta que se apague."""
     servidor, estado, apagar = crear_servidor(cliente, puerto, extra)
+    estado.cargar()  # lo último que se vio, mientras llega lo nuevo
     threading.Thread(target=sondeo.bucle, args=(cliente, estado, apagar), daemon=True).start()
     if al_iniciar:
         al_iniciar(servidor)
