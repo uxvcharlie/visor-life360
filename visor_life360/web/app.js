@@ -117,8 +117,9 @@ function distanciaTexto(km) {
   return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
 }
 
-const enlace = (href, html, clase = "") =>
-  `<a class="boton ${clase}" href="${texto(href)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
+// Sin clase sale como botón; con clase, el enlace toma solo esa (segmento, enlace-accion…)
+const enlace = (href, html, clase = "boton") =>
+  `<a class="${clase}" href="${texto(href)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
 
 function avisar(msg, mal = false) {
   const t = $("aviso");
@@ -164,7 +165,7 @@ const AVISOS = {
 function movimiento(m) {
   if (!m.comparte || m.lat == null) return null;
   const kmh = m.velocidad != null && m.velocidad >= 0 ? Math.round(m.velocidad * 3.6) : null;
-  const vel = kmh ? ` · ${kmh} km/h` : "";
+  const vel = kmh ? t("mov.velocidad", { kmh }) : "";
   if (m.manejando) return { icono: "carro", texto: t("mov.manejando") + vel, mueve: true };
   const act = ACTIVIDADES[m.actividad];
   if (act) return { icono: act[0], texto: t(act[1]) + vel, mueve: act[1] !== "act.quieto" };
@@ -245,18 +246,19 @@ function alertasFilaHTML(m) {
   const lista = avisos(m);
   if (!lista.length) return "";
   return `<div class="alertas-fila">` +
-    lista.map((a) => `<span class="dato alerta">${icono("alerta")}<span>${texto(a)}</span></span>`).join("") +
+    lista.map((a) => `<span class="alerta">${icono("alerta")}<span>${texto(a)}</span></span>`).join("") +
     `</div>`;
 }
 
+// "15% de batería, cargando, con WiFi": una frase, no datos sueltos separados por puntos
 function datosHTML(m) {
-  const partes = [];
-  const bat = bateriaHTML(m);
-  if (bat) partes.push(bat);
-  const viejo = esVieja(m) ? " tiempo-viejo" : "";
-  partes.push(`<span class="dato${viejo}" title="${t("lista.ultima")}">${icono("reloj")}${haceCuanto(m.ts)}</span>`);
-  if (m.wifi) partes.push(`<span class="dato" title="${t("lista.conWifi")}">${icono("wifi")}WiFi</span>`);
-  return partes.join("");
+  const frase = [];
+  if (m.bateria != null) frase.push(t("lista.bateriaFrase", { pct: Math.round(m.bateria) }));
+  if (m.cargando) frase.push(t("lista.cargando"));
+  if (m.wifi) frase.push(t("lista.wifiFrase"));
+  if (!frase.length) return "";
+  const nivel = m.bateria == null ? "" : m.bateria <= 20 ? " baja" : m.bateria <= 50 ? " media" : "";
+  return `<span class="bateria${nivel}">${bateriaHTML(m, true).replace("dato bateria", "solo-barra")}${texto(frase.join(", "))}</span>`;
 }
 
 // Lo principal en una línea (qué hace o dónde está); si además se sabe el lugar, va debajo, apagado
@@ -276,14 +278,16 @@ function tarjeta(m) {
   const estado = esVieja(m) ? " viejo" : mv?.mueve ? " mueve" : "";
   li.className = "persona" + estado + (avisos(m).length ? " atencion" : "") + (m.id === activo ? " activo" : "");
   li.dataset.id = m.id;
-  const lado = esYo ? `<span class="tu">${t("tu")}</span>` : km != null ? `<span class="distancia" title="${t("lista.distancia")}">${distanciaTexto(km)}</span>` : "";
-  const boton = esYo ? "<span></span>" :
+  const arriba = esYo ? `<span class="tu">${t("tu")}</span>` : km != null ? `<span class="distancia" title="${t("lista.distancia")}">${distanciaTexto(km)}</span>` : "";
+  const hora = m.ts ? `<span class="hora${esVieja(m) ? " vieja" : ""}" title="${t("lista.ultima")}">${haceCuanto(m.ts)}</span>` : "";
+  const boton = esYo ? "" :
     `<button type="button" class="boton-icono accion" data-escribir aria-label="${texto(t("lista.mensajeA", { nombre: primerNombre(m.nombre) }))}">${icono("chat")}</button>`;
   li.innerHTML =
     `<div class="avatar-caja">${avatarHTML(m)}</div>` +
     // El nombre es un botón que cubre toda la tarjeta: así se llega con Tab y se abre con Enter
-    `<div class="persona-cuerpo"><div class="persona-arriba"><button type="button" class="nombre abrir">${texto(m.nombre)}</button>${lado}</div>` +
-    `${dondeHTML(m)}${alertasFilaHTML(m)}<div class="datos">${datosHTML(m)}</div></div>${boton}`;
+    `<div class="persona-cuerpo"><button type="button" class="nombre abrir">${texto(m.nombre)}</button>` +
+    `${dondeHTML(m)}${alertasFilaHTML(m)}<div class="datos">${datosHTML(m)}</div></div>` +
+    `<div class="lado">${arriba}${hora}${boton}</div>`;
   li.onclick = (e) => {
     if (!e.target.closest("[data-escribir]")) return enfocar(m);
     escribirA(m.id);
@@ -321,18 +325,27 @@ function esqueletos() {
 
 // --- Ficha (al tocar el ícono, como la tarjeta de la app) -----------------
 
-function estadistica(etiqueta, valor, clase = "", extra = "") {
-  return `<div class="estad"><small>${etiqueta}</small><div class="estad-valor"><b class="${clase}">${valor}</b>${extra}</div></div>`;
+// "A 1.0 km de ti. Batería al 54%. Visto hace 2 min." (lo que estaba en tres casillas)
+function resumenFicha(m) {
+  const km = kmDeTi(m);
+  const frases = [];
+  if (m.id !== datos.yo && km != null) frases.push(texto(t("ficha.aKm", { km: distanciaTexto(km) })));
+  if (m.bateria != null) {
+    const pct = Math.round(m.bateria);
+    const bat = t("ficha.bateriaFrase", { pct }) + (m.cargando ? t("ficha.cargando") : "") + ".";
+    frases.push(pct <= 20 ? `<span class="rojo">${texto(bat)}</span>` : texto(bat));
+  }
+  if (m.ts) {
+    const visto = texto(t("ficha.vistoFrase", { hace: haceCuanto(m.ts) }));
+    frases.push(esVieja(m) ? `<span class="viejo">${visto}</span>` : visto);
+  }
+  return frases.length ? `<p class="ficha-resumen">${frases.join(" ")}</p>` : "";
 }
 
 function fichaHTML(m) {
   const mv = movimiento(m);
-  const km = kmDeTi(m);
-  const esYo = m.id === datos.yo;
   const sub = mv ? `<p class="${mv.mueve ? "mov" : ""}">${icono(mv.icono)}${texto(mv.texto)}</p>` : `<p>${icono("pin")}${texto(lineaLugar(m))}</p>`;
   const admin = m.admin ? `<span class="etiqueta-admin">Admin</span>` : "";
-  const pct = m.bateria != null ? Math.round(m.bateria) : null;
-  const barra = pct == null ? "" : bateriaHTML(m, true).replace("dato bateria", "bateria");
 
   const alertas = avisos(m).map((a) => `<div class="ficha-alerta">${icono("alerta")}<span>${texto(a)}</span></div>`).join("");
   const ubicacionCaja = `<div class="ficha-ubicacion-caja"><div class="ficha-lugar">${icono("pin")}<div><strong>${texto(lineaLugar(m))}</strong>` +
@@ -349,15 +362,13 @@ function fichaHTML(m) {
   const mas = `<details class="ficha-mas"${fichaMasAbierta ? " open" : ""}><summary>${t("ficha.mas")}${icono("abajo")}</summary>` +
     `<ul class="ficha-lista">${masFilas.join("")}</ul></details>`;
 
-  const { mosaicos, principal } = botonesFicha(m);
+  const { ruta, contacto, principal } = botonesFicha(m);
   return `<div class="ficha">` +
     `<div class="ficha-cabeza${esVieja(m) ? " viejo" : mv?.mueve ? " mueve" : ""}">${avatarHTML(m)}<div><h2>${texto(m.nombre)}${admin}</h2>${sub}</div></div>` +
-    `<div class="ficha-stats">${estadistica(t("ficha.distancia"), esYo ? t("tu") : km != null ? distanciaTexto(km) : "—") +
-      estadistica(t("ficha.bateria"), pct != null ? `${pct}%` : "—", pct != null && pct <= 20 ? "rojo" : "", barra) +
-      estadistica(t("ficha.visto"), haceCorto(m.ts), esVieja(m) ? "rojo" : "")}</div>` +
-    `<div class="ficha-cuerpo">` +
+    `<div class="ficha-cuerpo">` + resumenFicha(m) +
     alertas + ubicacionCaja + distanciasHTML(m) +
-    `<div class="ficha-acciones">${mosaicos.join("")}</div>${principal}${mas}</div></div>`;
+    `<div class="ficha-acciones"><div class="ruta"><span>${t("ficha.comoLlegar")}</span><div class="segmentos">${ruta.join("")}</div></div>` +
+    (contacto.length ? `<div class="contacto">${contacto.join("")}</div>` : "") + `</div>${principal}${mas}</div></div>`;
 }
 
 // Distancia de esta persona a cada una de las demás (la más cerca, primero)
@@ -396,20 +407,20 @@ function enlacesRuta(m) {
   ];
 }
 
-// Mosaicos (abren otras apps) y, aparte, el botón principal: lo que se hace dentro del visor
+// Por para qué sirven: cómo llegar (Waze o Maps, pegados), contactar (solo si hay teléfono) y,
+// aparte, el botón principal: lo único que se hace dentro del visor
 function botonesFicha(m) {
   const [waze, maps] = enlacesRuta(m);
-  const mosaicos = [
-    enlace(waze, `${icono("navegar")}Waze`, "mosaico"),
-    enlace(maps, `${icono("mapa")}Maps`, "mosaico"),
-  ];
+  const ruta = [enlace(waze, "Waze", "segmento"), enlace(maps, "Maps", "segmento")];
+  const contacto = [];
   const digitos = (m.telefono || "").replace(/\D/g, "");
   if (digitos) {
-    mosaicos.push(enlace(`tel:+${digitos}`, `${icono("telefono")}${t("ficha.llamar")}`, "mosaico"), enlace(`https://wa.me/${digitos}`, `${icono("chat")}WhatsApp`, "mosaico"));
+    contacto.push(enlace(`tel:+${digitos}`, `${icono("telefono")}${t("ficha.llamar")}`, "enlace-accion"),
+      enlace(`https://wa.me/${digitos}`, `${icono("chat")}WhatsApp`, "enlace-accion"));
   }
   const principal = m.id === datos.yo ? "" :
     `<button type="button" class="boton primario" data-escribir-id="${texto(m.id)}">${icono("enviar")}${t("ficha.mandar")}</button>`;
-  return { mosaicos, principal };
+  return { ruta, contacto, principal };
 }
 
 // "toggle" no sube por el árbol: se escucha en la captura
@@ -497,7 +508,7 @@ function mostrarDistancias(m) {
     }).addTo(capaDistancias);
     L.tooltip({ permanent: true, direction: "center", className: "etiqueta-distancia", interactive: false })
       .setLatLng([(m.lat + o.lat) / 2, (m.lon + o.lon) / 2])
-      .setContent(`${texto(o.id === datos.yo ? t("tu") : primerNombre(o.nombre))} · ${distanciaTexto(distanciaKm(m, o))}`)
+      .setContent(`${texto(o.id === datos.yo ? t("tu") : primerNombre(o.nombre))} <b>${distanciaTexto(distanciaKm(m, o))}</b>`)
       .addTo(capaDistancias);
   }
 }
@@ -654,15 +665,18 @@ function pintarLugares(circulo) {
 
 function pintarInfoCirculo(circulo) {
   const i = circulo?.info || {};
-  const partes = [];
-  // Con un solo círculo no hay selector: el nombre va al inicio de esta línea
-  if (circulo && datos.circulos.length < 2) partes.push(`<span><b>${texto(circulo.nombre)}</b></span>`);
-  if (circulo) partes.push(`<span>${t("info.personas", { n: circulo.miembros.length })}</span>`);
-  if (circulo?.lugares?.length) partes.push(`<span>${t("info.lugares", { n: circulo.lugares.length })}</span>`);
-  if (i.creado) partes.push(`<span>${t("info.desde", { fecha: mesAnio(i.creado) })}</span>`);
-  if (i.premium) partes.push(`<span>Premium</span>`);
-  if (i.sin_leer) partes.push(`<span class="nuevo">${t("info.sinLeer", { n: i.sin_leer })}</span>`);
-  $("infoCirculo").innerHTML = partes.join("");
+  let frase = "";
+  if (circulo) {
+    // "4 personas y 2 lugares, desde dic 2024." Con un solo círculo no hay selector: el nombre va delante
+    const personas = t("info.personas", { n: circulo.miembros.length });
+    frase = circulo.lugares?.length ? t("info.yLugares", { personas, lugares: t("info.lugares", { n: circulo.lugares.length }) }) : personas;
+    if (i.creado) frase += `, ${t("info.desde", { fecha: mesAnio(i.creado) })}`;
+    frase = texto(frase + ".") + (i.premium ? ` ${texto(t("info.premium"))}` : "");
+    if (datos.circulos.length < 2) frase = `<b>${texto(circulo.nombre)}</b>: ${frase}`;
+  }
+  $("infoCirculo").innerHTML = frase;
+  $("sinLeer").textContent = i.sin_leer || "";
+  $("sinLeer").title = i.sin_leer ? t("info.sinLeer", { n: i.sin_leer }) : "";
   // La muestra del selector toma el color del círculo
   $("selectorCirculo").style.setProperty("--color", i.color || COLOR.marca);
 }
@@ -922,10 +936,6 @@ function pintarSelectorCirculos() {
   }
   const antes = circuloSel;
   circuloSel = sel.value || datos.circulos[0]?.id;
-  if ($("lcdCanal")) {
-    const idx = Math.max(0, datos.circulos.findIndex((c) => c.id === circuloSel));
-    $("lcdCanal").textContent = `CH ${String(idx + 1).padStart(2, "0")}`;
-  }
   if (circuloSel !== antes) guardarVista(); // el guardado ya no existe: se anota el que quedó
 }
 
@@ -1023,8 +1033,7 @@ function pintarBotonAvisos() {
   const b = $("avisos");
   b.setAttribute("aria-pressed", String(encendido));
   b.title = t(encendido ? "avisos.apagar" : "avisos.activar");
-  b.setAttribute("aria-label", b.title);
-  b.querySelector("use").setAttribute("href", encendido ? "#i-campana" : "#i-campana-no");
+  b.innerHTML = `${icono(encendido ? "campana" : "campana-no")}${texto(t(encendido ? "avisos.estadoOn" : "avisos.estadoOff"))}`;
   b.classList.toggle("encendido", encendido);
 }
 
@@ -1257,14 +1266,6 @@ function cambiarCirculo(id) {
 
 $("circulo").onchange = () => cambiarCirculo($("circulo").value);
 
-function moverCanal(delta) {
-  const lista = datos?.circulos || [];
-  if (lista.length < 2) return;
-  const idx = Math.max(0, lista.findIndex((c) => c.id === circuloSel));
-  cambiarCirculo(lista[(idx + delta + lista.length) % lista.length].id);
-}
-$("chPrev")?.addEventListener("click", () => moverCanal(-1));
-$("chNext")?.addEventListener("click", () => moverCanal(1));
 
 $("recargar").onclick = async () => {
   const boton = $("recargar");

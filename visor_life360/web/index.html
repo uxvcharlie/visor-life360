@@ -49,44 +49,24 @@
 
 <aside>
   <header class="cabecera">
-    <span class="remache tl" aria-hidden="true"></span>
-    <span class="remache tr" aria-hidden="true"></span>
     <div class="marca">
-      <div class="marco-logo"><img id="logoApp" src="/icono.svg" alt="" width="34" height="34"></div>
+      <img class="logo" id="logoApp" src="/icono.svg" alt="" width="36" height="36">
       <div class="marca-texto">
         <h1>Visor <span class="acento">Life360</span><span class="insignia-demo" id="demo" hidden>Demo</span></h1>
-        <p class="marca-sub">127.0.0.1 · LOCAL</p>
-      </div>
-      <div class="bandeja-teclas bandeja-sup">
-        <button class="boton-icono" id="avisos" type="button" aria-pressed="false" data-t-title="avisos.activar" data-t-aria="avisos.activar">
-          <span class="led" aria-hidden="true"></span>
-          <svg class="icono" aria-hidden="true"><use href="#i-campana-no"/></svg>
-        </button>
-        <button class="boton-icono" id="recargar" type="button" data-t-title="recargar.titulo" data-t-aria="recargar.aria">
-          <span class="led" aria-hidden="true"></span>
-          <svg class="icono" aria-hidden="true"><use href="#i-recargar"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Display hundido LCD: selector de canal + estado de conexión + telemetría -->
-    <div class="pozo lcd">
-      <div class="selector selector-circulo" id="selectorCirculo" hidden>
-        <span class="lcd-ch" id="lcdCanal" aria-hidden="true">CH 01</span>
-        <select id="circulo" data-t-aria="circulo"></select>
-        <div class="canal-pasos" id="canalPasos">
-          <button type="button" class="btn-paso" id="chPrev" data-t-aria="canal.anterior"><svg class="icono" aria-hidden="true"><use href="#i-izq"/></svg></button>
-          <button type="button" class="btn-paso" id="chNext" data-t-aria="canal.siguiente"><svg class="icono" aria-hidden="true"><use href="#i-der"/></svg></button>
-        </div>
-      </div>
-      <div class="lcd-pie">
         <p class="estado" role="status">
           <span class="punto" id="punto"></span>
           <span id="textoEstado" data-t="estado.conectando">Conectando…</span>
         </p>
-        <div class="info-circulo" id="infoCirculo"></div>
       </div>
+      <!-- Ya se actualiza solo cada 30 s: esto es para pedirlo ahora mismo -->
+      <button type="button" class="boton-texto" id="recargar" data-t-title="recargar.titulo" data-t="recargar.aria">Actualizar</button>
     </div>
+    <label class="selector selector-circulo" id="selectorCirculo" hidden>
+      <span class="solo-lector" data-t="circulo">Círculo</span>
+      <select id="circulo"></select>
+      <svg class="icono" aria-hidden="true"><use href="#i-abajo"/></svg>
+    </label>
+    <p class="info-circulo" id="infoCirculo"></p>
   </header>
 
   <div class="error" id="error" role="alert" hidden>
@@ -95,24 +75,21 @@
     <button type="button" class="boton primario" id="arreglarToken" data-t="token.conectar" hidden>Conectar</button>
   </div>
 
-  <div class="zona-pestanas">
-    <nav class="pestanas" role="tablist" data-t-aria="vistas" data-vista="personas">
-      <span class="switch-tapa" aria-hidden="true"></span>
-      <button type="button" role="tab" id="tabPersonas" aria-controls="lista" aria-selected="true">
-        <svg class="icono" aria-hidden="true"><use href="#i-gente"/></svg><span data-t="tab.personas">Personas</span><span class="contador" id="contador"></span>
-      </button>
-      <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false" tabindex="-1">
-        <svg class="icono" aria-hidden="true"><use href="#i-chat"/></svg><span data-t="tab.chat">Chat</span><span class="punto-nuevo" id="nuevoChat" hidden><span class="solo-lector" data-t="tab.nuevos">, mensajes nuevos</span></span>
-      </button>
-    </nav>
-  </div>
+  <nav class="pestanas" role="tablist" data-t-aria="vistas" data-vista="personas">
+    <button type="button" role="tab" id="tabPersonas" aria-controls="lista" aria-selected="true">
+      <span data-t="tab.personas">Personas</span><span class="contador" id="contador"></span>
+    </button>
+    <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false" tabindex="-1">
+      <span data-t="tab.chat">Chat</span><span class="contador sin-leer" id="sinLeer"></span><span class="punto-nuevo" id="nuevoChat" hidden><span class="solo-lector" data-t="tab.nuevos">, mensajes nuevos</span></span>
+    </button>
+  </nav>
   <ul id="lista" class="lista" role="tabpanel" aria-labelledby="tabPersonas"></ul>
 
   <section id="chat" class="chat" role="tabpanel" aria-labelledby="tabChat" hidden>
     <div class="chat-cabecera">
       <div class="chat-titulo"><span data-t="chat.de">Chat de</span> <b id="nombreChat"></b></div>
       <!-- Sin selector: Life360 no tiene privados, todo le llega al círculo entero -->
-      <p class="para"><span class="selector-etiqueta" data-t="para">Para</span><b id="destino"></b></p>
+      <p class="para"><span data-t="para">Para</span> <b id="destino"></b></p>
     </div>
     <div id="mensajes" class="mensajes"></div>
     <div id="notas" class="redactar">
@@ -130,11 +107,12 @@
   </section>
 
   <footer class="pie">
-    <span data-t="pie">Proyecto no oficial · sin relación con Life360</span> · <span id="version"></span>
-    <span class="pie-botones">
-      <button type="button" class="enlace-pie" id="abrirToken"><svg class="icono" aria-hidden="true"><use href="#i-llave"/></svg><span data-t="token.enlace">Cuenta de Life360</span></button>
-      <button type="button" class="enlace-pie" id="idioma" data-t-aria="idioma.cambiar" data-t="idioma.otro">English</button>
-    </span>
+    <div class="pie-botones">
+      <button type="button" class="boton-texto" id="avisos" aria-pressed="false" data-t-title="avisos.activar"></button>
+      <button type="button" class="boton-texto" id="abrirToken" data-t="token.enlace">Cuenta de Life360</button>
+      <button type="button" class="boton-texto" id="idioma" data-t-aria="idioma.cambiar" data-t="idioma.otro">English</button>
+    </div>
+    <p class="pie-nota"><span data-t="pie">Proyecto no oficial, sin relación con Life360.</span> <span id="version"></span></p>
   </footer>
 </aside>
 
