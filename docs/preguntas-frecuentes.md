@@ -25,8 +25,9 @@ tiene un teléfono verificado. Con el token no tienes que escribir tu contraseñ
 
 ## Entré a un círculo nuevo y no aparece
 
-La lista de círculos se guarda para no pedirla siempre (Life360 limita mucho esa consulta).
-Pídela otra vez:
+La lista de círculos se guarda para no pedirla siempre (Life360 limita mucho esa consulta) y se
+vuelve a pedir sola cada 30 minutos. Para verlo ya, toca **Actualizar** (la flecha circular junto
+al nombre del círculo). También se puede desde la terminal:
 
 ```bash
 python visor.py circulos
@@ -51,6 +52,22 @@ llega o sale de un lugar guardado, cuando a alguien le baja la batería del 20 %
 el chat. Solo avisa si no estás mirando la pestaña, y la pestaña tiene que seguir abierta (puede
 estar minimizada). Si el navegador los bloqueó, permítelos desde el ícono a la izquierda de la
 dirección.
+
+## ¿Cómo cambio el mapa o los colores?
+
+Con el botón de capas, arriba a la derecha del mapa. Hay tres mapas (*Noche*, *De día* y *Satélite*) y
+seis paletas. Se recuerda en ese navegador.
+
+## El satélite se ve borroso de cerca
+
+Las fotos llegan hasta cierto acercamiento. En el campo se estira la más cercana que haya en vez de
+dejar cuadros vacíos. Las fotos no son en vivo: pueden tener meses o años.
+
+## ¿Cómo lo actualizo o lo quito?
+
+Para actualizar, baja la versión nueva y reemplaza la carpeta. El token se guarda aparte, así que no se
+pierde. Para quitarlo, corre `python visor.py olvidar` (o usa **Cuenta de Life360 → Olvidar mi token**),
+borra la carpeta y los accesos directos.
 
 ## ¿Cómo cambio el idioma?
 

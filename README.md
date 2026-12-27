@@ -2,67 +2,63 @@
 
 <img src="docs/brand/banner/banner-readme.svg" alt="Visor Life360" width="900">
 
-**Mira tu círculo de Life360 en la computadora, sin tener el teléfono conectado.**
+**Tu círculo de Life360 en la computadora, sin tener el teléfono a mano.**
 
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![Linux y Windows](https://img.shields.io/badge/Linux%20%7C%20Windows-listo-4f3852)](#-instalación)
-[![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-82a87d)](#-qué-necesitas)
-[![153 pruebas](https://img.shields.io/badge/pruebas-153-d4ae63)](#-pruebas)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-8e3b50)](LICENSE)
+[![Pruebas](https://github.com/uxvcharlie/visor-life360/actions/workflows/pruebas.yml/badge.svg)](https://github.com/uxvcharlie/visor-life360/actions/workflows/pruebas.yml)
+[![Versión](https://img.shields.io/github/v/release/uxvcharlie/visor-life360?label=versi%C3%B3n&color=8e3b50)](https://github.com/uxvcharlie/visor-life360/releases/latest)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-4f3852)](LICENSE)
 
-<img src="docs/img/demo.jpg" alt="El visor con datos inventados: panel flotante con la lista de personas y el mapa con un marcador por persona" width="900">
+<img src="docs/img/demo.jpg" alt="El visor: a la izquierda la lista de personas, a la derecha el mapa de noche y el menú para elegir mapa y colores" width="900">
 
-<sub>Captura del <a href="#-modo-demo">modo demo</a>. Todos los nombres, lugares y números son inventados.</sub>
+<sub>Capturas del <a href="#pruébalo-sin-cuenta">modo demo</a>: las personas, los lugares y los números son inventados.</sub>
 
 </div>
 
 > [!IMPORTANT]
-> Proyecto **no oficial**, sin relación con Life360. Usa la API interna de Life360, que no está
-> documentada y puede cambiar o dejar de funcionar sin aviso. Úsalo solo con **tu propia cuenta**.
+> Proyecto **no oficial**, sin relación con Life360. Usa su API interna, que no está documentada: puede
+> cambiar, limitar tus consultas o cerrar tu sesión sin aviso. Úsalo solo con **tu propia cuenta**.
 
-## ✨ Qué hace
+## Qué hace
 
-- 🗺️ **Mapa** oscuro con todas las personas de tu círculo, su foto y qué tan precisa es su ubicación.
-- 🚗 **Movimiento:** si van manejando (con km/h), caminando, en bici o desde cuándo están en un lugar.
-- 🔋 **Su teléfono:** batería, si está cargando, WiFi y avisos (ubicación apagada, batería baja…).
-- 📇 **Ficha** al tocar su foto en el mapa (como en la app): batería, precisión, teléfono, correo
-  y botones para **Waze**, **Google Maps**, llamar y WhatsApp.
-- 📏 **Distancias:** cuánto está cada quien de ti (en la lista), de cada uno de los demás (en la ficha)
-  y líneas en el mapa con los km.
-- 🏠 **Lugares guardados** del círculo (Casa, Escuela…) dibujados en el mapa.
-- 💬 **Chat y Quick Notes** (❤️ ¡Te quiero!, 👋 ¡Hola!, 🚗 Voy en camino…) en su propia pestaña, para mandar desde la compu.
-- ✉️ **Mensaje a alguien**: abre el chat del círculo donde están solo ustedes dos (Life360 no tiene privados).
-- 🚘 **Tiempo de viaje:** cuánto tardas en carro desde tu celular hasta esa persona, en su ficha.
-- 🔔 **Avisos del navegador** cuando alguien llega o sale de un lugar guardado, se queda sin batería
-  o escribe en el chat (los activas con la campana).
-- 🌐 **Español e inglés:** elige el idioma en el pie del panel (sale el de tu navegador).
-- 🔑 **Conectas tu cuenta desde el mapa**, paso a paso, sin abrir ninguna terminal.
-- 🔄 Se **actualiza solo** cada 30 segundos y se **cierra solo** cuando no lo usas.
+- **Mapa** con cada persona de tu círculo: dónde está, si maneja (con km/h), camina o va en bici, y su batería.
+- **Ficha** al tocar a alguien: dirección, distancia a ti y a los demás, cuánto tardas en carro, y botones
+  para Waze, Google Maps, llamar y WhatsApp.
+- **Chat del círculo** y Quick Notes, para escribir desde el teclado.
+- **Avisos del navegador** cuando alguien llega o sale de un lugar guardado, se queda sin batería o escribe.
+- **Tres mapas** (noche, de día y satélite) y **seis paletas de colores**.
+- En **español e inglés**. Se actualiza cada 30 segundos y se cierra solo a los 15 minutos sin uso.
 
-## 🧰 Qué necesitas
+<table>
+<tr>
+<td width="50%"><img src="docs/img/satelite.jpg" alt="Mapa satelital con la ficha de una persona abierta"></td>
+<td width="50%"><img src="docs/img/ficha.jpg" alt="Paleta clara con el mapa de día y la ficha de una persona"></td>
+</tr>
+<tr>
+<td align="center"><sub>Satélite, paleta Océano</sub></td>
+<td align="center"><sub>De día, paleta Clara</sub></td>
+</tr>
+</table>
 
-- Una **cuenta de Life360** y un navegador (Chrome, Edge, Firefox…).
-- **Windows 10/11** (no hace falta instalar Python: viene en el paquete) o **Linux** (con `python3`,
-  que ya traen casi todas las distribuciones). macOS: próximamente.
+## Instalación
 
-## 📦 Instalación
+Necesitas una cuenta de Life360 con la que puedas entrar en [life360.com/login](https://life360.com/login).
 
-### Windows
+### Windows 10 y 11
 
-1. Baja `Visor-Life360-<versión>-Windows.zip` de la página de *Releases*.
-2. Descomprímelo donde quieras (por ejemplo, en Documentos). No lo abras desde dentro del .zip.
-3. Doble clic en **`Abrir Visor Life360.bat`**. Si Windows dice *"Windows protegió tu PC"*:
+1. Baja el `.zip` de Windows de la [última versión](https://github.com/uxvcharlie/visor-life360/releases/latest).
+   Ya trae Python: no hay que instalar nada más.
+2. Descomprímelo donde quieras. No lo abras desde dentro del `.zip`.
+3. Doble clic en **`Abrir Visor Life360.bat`**. Si sale *"Windows protegió tu PC"*:
    **Más información → Ejecutar de todas formas**.
-4. *(Opcional)* **`Crear acceso directo.bat`** pone **Visor Life360** en el Escritorio y en el menú Inicio.
+
+`Crear acceso directo.bat` lo pone en el Escritorio y en el menú Inicio.
 
 ### Linux
 
-1. Baja `Visor-Life360-<versión>-Linux.tar.gz` de *Releases* y descomprímelo.
-2. `./instalar/acceso-directo-linux.sh` lo agrega al menú de aplicaciones como **Visor Life360**.
-   También puedes abrirlo con `./iniciar.sh`.
+1. Baja el `.tar.gz` de la [última versión](https://github.com/uxvcharlie/visor-life360/releases/latest) y descomprímelo.
+2. Ábrelo con `./iniciar.sh`, o agrégalo al menú de aplicaciones con `./instalar/acceso-directo-linux.sh`.
 
-Si no tienes `python3`: `sudo apt install python3` (Debian/Ubuntu), `sudo dnf install python3`
-(Fedora) o `sudo pacman -S python` (Arch).
+Usa el `python3` del sistema (3.9 o más nuevo) y ninguna otra dependencia.
 
 ### Desde el código
 
@@ -72,141 +68,96 @@ cd visor-life360
 python3 visor.py
 ```
 
-## 🔑 Conectar tu cuenta (solo una vez)
+En macOS no está probado.
 
-La primera vez que lo abres, el mapa te muestra **"Conecta tu cuenta de Life360"** con los pasos:
+## Conectar tu cuenta
 
-1. Abrir [life360.com/login](https://life360.com/login) e iniciar sesión.
-2. Presionar **F12** e ir a las cookies de `https://life360.com` (el visor te dice dónde según tu navegador).
-3. Copiar el valor de `LIFE360_AUTH_TOKEN` y **pegarlo en el mapa**.
-
-El visor lo prueba con Life360 antes de guardarlo: si lo copiaste mal, te lo dice y no se guarda.
-Cuando venza (puede durar semanas), el mapa te lo vuelve a pedir. Para cambiar de cuenta o borrarlo
-de la compu: **Cuenta de Life360**, en el pie del panel.
-
-Más detalle en [docs/sacar-el-token.md](docs/sacar-el-token.md).
+La primera vez, el mapa te guía: entras en la web de Life360, copias el valor de la cookie
+`LIFE360_AUTH_TOKEN` y lo pegas en el visor. Lo prueba con Life360 antes de guardarlo. Los pasos, con más
+detalle, están en [docs/sacar-el-token.md](docs/sacar-el-token.md).
 
 > [!WARNING]
-> El token funciona como tu contraseña. No lo mandes a nadie ni lo pongas en capturas.
+> El token funciona como tu contraseña. No se lo mandes a nadie ni lo pongas en capturas.
 
-## 🗺️ Abrirlo
+Dura semanas. Cuando venza, el mapa te lo vuelve a pedir. Para cambiarlo o borrarlo: **Cuenta de Life360**,
+en el pie del panel.
 
-Desde el acceso directo (Windows), el menú de aplicaciones (Linux) o `python3 visor.py`. Se abre
-solo en tu navegador, en <http://127.0.0.1:8360>. Si no lo usas por 15 minutos, se cierra solo.
+## Pruébalo sin cuenta
 
-## 🧪 Modo demo
+El modo demo abre el visor con personas inventadas:
 
-¿Quieres verlo antes de poner tu token? Ábrelo con datos inventados, sin cuenta:
-
-- Windows: doble clic en `demo.bat`
+- Windows: **`Probar con datos inventados.bat`** (o `demo.bat`, si bajaste el código).
 - Linux: `./iniciar.sh --demo`
 
-## 📇 La ficha de cada persona
+## Mapas y colores
 
-Toca la foto de cualquiera en el mapa (como en la app), o su tarjeta en la lista:
+El botón de capas, arriba a la derecha, cambia el mapa y la paleta. El visor recuerda lo que elijas.
 
-<img src="docs/img/ficha.jpg" alt="Ficha de una persona con distancia, batería, teléfono y botones de Waze y Google Maps" width="760">
+<img src="docs/img/paletas.jpg" alt="Las seis paletas: Ciruela, Océano, Selva, Atardecer, Neón y Clara" width="900">
 
-- Arriba: distancia a ti, batería, hace cuánto se actualizó y qué tan precisa es la ubicación.
-- **Distancia a los demás:** cuánto está de cada persona del círculo. En el mapa aparecen líneas
-  punteadas desde ella hasta cada uno, con los km.
-- **Waze** y **Google Maps** abren la ruta hasta esa persona, saliendo desde donde está tu celular.
-- **Llamar** y **WhatsApp** usan el número que tiene en Life360.
-- **✉ Mensaje** te deja escribirle solo a esa persona.
+## Mensajes
 
-## 💬 Mensajes y Quick Notes
+Lo que escribes en **Chat** le llega a **todo el círculo**, y antes de enviar el visor te dice a quiénes.
+Life360 no tiene mensajes privados. Al tocar **Mandarle un mensaje** en la ficha de alguien, se abre el
+círculo donde están solo ustedes dos; si no existe, hay que crearlo en la app.
 
-<img src="docs/img/chat.jpg" alt="Pestaña Chat con burbujas y la confirmación antes de enviar una Quick Note" width="760">
+## Privacidad
 
-- Abre la pestaña **Chat** (tiene un puntito cuando llegó algo nuevo).
-- Los botones (❤️ ¡Te quiero!, 👋 ¡Hola!…) y lo que escribas van al **chat del círculo elegido**:
-  les llega a **todos** los de ese círculo. Antes de enviar te dice a quién le va a llegar.
-- **Life360 no tiene mensajes privados.** Para escribirle solo a alguien, toca **✉ Mensaje** en su
-  tarjeta: el visor abre el chat del círculo donde están solo ustedes dos. Si no tienen uno, créenlo
-  en la app.
+- El visor corre en tu computadora y solo escucha en `127.0.0.1`: nadie más en tu red puede abrirlo.
+- El token se guarda solo en tu equipo y nunca llega a la página. En Linux, solo tu usuario puede leerlo.
+- No hay analíticas ni servidores propios. El visor se conecta a **Life360**, y tu navegador a
+  **OpenStreetMap** o **Esri** (el mapa), **cdnjs** (Leaflet) y **OSRM** (tiempo en carro).
+- OSRM recibe tu ubicación y la de la persona cuando abres su ficha, sin nombres.
 
-## ⌨️ Comandos
+Qué se guarda, qué recibe cada servicio y qué no puede evitar el visor:
+[docs/seguridad-y-privacidad.md](docs/seguridad-y-privacidad.md).
 
-En Windows usa `py visor.py …`; en Linux, `./iniciar.sh …` o `python3 visor.py …`.
+## Comandos
+
+En Windows, desde el código, usa `py visor.py`; en Linux, `python3 visor.py` o `./iniciar.sh`.
 
 | Comando | Qué hace |
 |---|---|
-| `visor.py` | Abre el mapa |
-| `visor.py token` | Guarda tu token |
-| `visor.py --demo` | Abre el modo demo |
-| `visor.py circulos` | Vuelve a pedir tus círculos (si entraste a uno nuevo) |
-| `visor.py olvidar` | Borra tu token de esta compu |
+| `visor.py` | Abre el mapa en <http://127.0.0.1:8360> |
+| `visor.py --demo` | Abre el modo demo en el puerto 8361 |
+| `visor.py token` | Guarda el token desde la terminal |
+| `visor.py circulos` | Vuelve a pedir la lista de círculos |
+| `visor.py olvidar` | Borra el token y lo guardado en esta compu |
 | `visor.py parar` | Cierra el visor |
-| `--puerto 8370` | Usa otro puerto (si el 8360 está ocupado) |
+| `--puerto 8370` | Usa otro puerto |
 | `--no-abrir` | No abre el navegador |
 
-## 🩺 Problemas comunes
+## Si algo falla
 
 | Lo que ves | Qué hacer |
 |---|---|
-| *Todavía no hay token* | Haz el [Paso 1](#-paso-1-tu-token-solo-una-vez). |
-| *El token venció o no es válido* | Saca el token otra vez y guárdalo (Paso 1). Life360 lo vence cada cierto tiempo. |
-| *Eso no parece un token* | Copiaste otra cosa (o el nombre en vez del valor). Copia solo el **valor**. |
-| *Life360 respondió 429* | Life360 pide calma. El visor espera solo y reintenta. |
-| *Sin conexión con Life360* | Revisa tu internet. Reintenta solo en unos segundos. |
-| *No se pudo usar el puerto* | Ábrelo con otro puerto: `visor.py --puerto 8370`. |
-| `python` no se reconoce (Windows) | Reinstala Python marcando **"Add python.exe to PATH"**. |
+| *El token venció o no es válido* | [Saca el token otra vez](docs/sacar-el-token.md) y pégalo en el mapa. |
+| *Eso no parece un token* | Copia solo el **valor** de la cookie, no otra cosa. |
+| *Life360 respondió 429* | Life360 pide calma. El visor espera y reintenta solo. |
+| *El puerto … lo está usando otro programa* | Ábrelo con otro: `visor.py --puerto 8370`. |
 
-Más respuestas en [docs/preguntas-frecuentes.md](docs/preguntas-frecuentes.md).
+Hay más respuestas en las [preguntas frecuentes](docs/preguntas-frecuentes.md).
 
-## 🔐 Seguridad y privacidad
+## Para desarrollar
 
-- Tu token se guarda **solo en tu compu** (`%APPDATA%\visor-life360` en Windows, `~/.config/visor-life360` en Linux).
-  En Linux, con permisos para que solo tú lo leas.
-- El visor solo escucha en `127.0.0.1`: **nadie más en tu red** lo puede abrir.
-- El token **nunca llega al navegador**. Solo el visor habla con Life360.
-- Otras páginas web **no pueden** mandar mensajes a tu nombre ni leer las ubicaciones (está probado).
-- No se muestran datos que Life360 guarda pero que no hacen falta (PIN, datos médicos).
-- Las únicas conexiones a internet son a **Life360** y a los mapas de **OpenStreetMap**.
-
-Detalles en [docs/seguridad-y-privacidad.md](docs/seguridad-y-privacidad.md).
-
-## 🛠️ Cómo funciona
-
-```mermaid
-flowchart LR
-    N["Tu navegador<br>(el mapa)"] -- "cada 5 s" --> V["visor.py<br>127.0.0.1:8360"]
-    V -- "cada 30 s, con tu token" --> L["Life360<br>(API no oficial)"]
-    N -- "teselas del mapa" --> O["OpenStreetMap"]
-```
-
-Más detalle (rutas de la API, qué se pide y cada cuánto) en [docs/como-funciona.md](docs/como-funciona.md).
-
-## 📦 Armar los paquetes
-
-```bash
-python3 empaquetar/construir.py   # deja en dist/ el .zip de Windows y el .tar.gz de Linux
-```
-
-El de Windows lleva el Python *embeddable* oficial de python.org (3.12.10). El script lo baja y
-comprueba su hash SHA-256, que se verificó contra la firma GPG de python.org.
-
-## ✅ Pruebas
-
-Las pruebas usan una Life360 falsa con datos inventados: no hace falta cuenta ni internet.
+Python sin dependencias y una página sin frameworks. Las pruebas usan una Life360 falsa, así que no
+necesitan cuenta ni internet:
 
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
 
-## 🎨 Identidad visual
+- [CONTRIBUIR.md](CONTRIBUIR.md): estilo, pruebas y cómo armar los paquetes.
+- [docs/como-funciona.md](docs/como-funciona.md): las partes del visor y qué le pide a Life360.
+- [docs/brand/README.md](docs/brand/README.md): logo, colores e íconos.
+- [CHANGELOG.md](CHANGELOG.md): qué cambió en cada versión.
 
-El isotipo **Constelación**, los logos, la paleta oficial (tinta, vino, ciruela y marfil), el banner
-y los PNG del ícono viven en [docs/brand/README.md](docs/brand/README.md).
-
-## 🤝 Contribuir
-
-¿Encontraste un error o tienes una idea? Mira [CONTRIBUIR.md](CONTRIBUIR.md).
-
-## 📄 Licencia
+## Licencia y créditos
 
 [MIT](LICENSE). Las rutas de la API se basan en el trabajo de
-[ha-life360](https://github.com/pnbruckner/ha-life360). Mapa: [Leaflet](https://leafletjs.com/) y
-[© OpenStreetMap](https://www.openstreetmap.org/copyright). Íconos: [Lucide](https://lucide.dev)
-(licencias en [TERCEROS.md](TERCEROS.md)).
-Life360 es una marca de Life360, Inc.; este proyecto no está afiliado ni respaldado por ellos.
+[ha-life360](https://github.com/pnbruckner/ha-life360). Mapas de
+[OpenStreetMap](https://www.openstreetmap.org/copyright) y [Esri](https://www.esri.com), con
+[Leaflet](https://leafletjs.com/). Íconos de [Lucide](https://lucide.dev). Las licencias están en
+[TERCEROS.md](TERCEROS.md).
+
+Life360 es una marca de Life360, Inc. Este proyecto no está afiliado ni respaldado por ellos.

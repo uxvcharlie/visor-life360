@@ -1,6 +1,46 @@
 # Cambios
 
-## Sin publicar
+## 1.3.0 (2026-12-26)
+
+### Mapas y colores
+- **Vista satelital** (fotos de Esri con calles y nombres encima) y mapa **de día**, además del de noche.
+- El mapa **de noche** recupera sus colores: parques verdes, agua azul y avenidas naranjas.
+- **Seis paletas:** Ciruela, Océano, Selva, Atardecer, Neón y Clara. Se eligen con el botón de capas y se
+  recuerdan. Todas cumplen 4.5:1 de contraste (`tests/test_paletas.py`).
+- Quien no tiene foto lleva su propio color, siempre el mismo.
+
+### Seguridad y privacidad
+- **Nombres con comillas:** el nombre de alguien del círculo podía meter código en la página. Ahora las
+  comillas también se escapan.
+- **Olvidar la cuenta** mientras llegaba una respuesta de Life360 volvía a guardar las ubicaciones. Lo que
+  llega tarde se descarta, y `visor.py olvidar` también limpia el visor que esté abierto.
+- `visor.py token` ya no deja a la vista los círculos de la cuenta anterior.
+- Si el círculo desaparece mientras confirmas un mensaje, se cancela: antes se iba al primero de la lista.
+
+### Otros arreglos
+- Mandar un mensaje ya no vuelve a pedir la lista de círculos, la consulta que Life360 más limita.
+- Si un círculo falla (por ejemplo, porque te sacaron), los demás se siguen viendo.
+- Los paquetes ya no pueden llevarse archivos `.zip`, `.tmp` o `.log` que hayan quedado en la carpeta.
+
+### Arreglos con datos reales (2026-12-18)
+- **Batería baja falsa:** salía "batería baja" a gente con 75–95 %. `/member/alerts` es la
+  preferencia de avisos de Life360, no el estado; ya no se pide (4 peticiones menos cada 2 min) y el
+  aviso sale con el porcentaje real (20 % o menos, sin cargar).
+- El aviso de Android **Power Save Mode** salía en inglés crudo: ahora se traduce como el de iPhone.
+- **Nombre de círculo largo** sacaba de la pantalla el botón de actualizar: la cabecera ya no se
+  ensancha y el nombre se corta con "…". La g, p, y del nombre ya no salen cortadas.
+- **Punto de color del círculo invisible:** Life360 manda el color sin `#`; el servidor lo arregla
+  y descarta lo que no sea un hexadecimal.
+- **Gotas encimadas** al ver el país entero (sobre todo en el celular): se separan en elipse hacia
+  el lado donde está cada persona, y la ficha sale sobre la gota que se ve.
+- **Círculos nuevos no aparecían:** la lista de círculos se guardaba en disco una vez y no se
+  volvía a pedir nunca. Ahora se pide cada 30 min y al tocar Actualizar; si Life360 la limita
+  (429/403), se sigue con la guardada.
+- **Esconder el panel** (escritorio): botón junto a Actualizar para ver el mapa entero; el de la
+  esquina lo vuelve a sacar. Se recuerda en el navegador.
+- Interfaz de escritorio **15 % más chica** (`--escala: .85` en `estilos.css`): panel, ficha,
+  gotas y botones del mapa. El celular queda igual.
+- Los nombres de los lugares guardados se ocultan con zoom lejano (se enciman) y vuelven al acercar.
 
 ### Identidad visual Constelación e interfaz física
 - **Isotipo oficial Constelación** y kit de marca completo en `docs/brand/` (logos horizontales y

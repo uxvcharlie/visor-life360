@@ -12,7 +12,8 @@ tomaron para cuidarla.
   pierde el anterior.
 - Antes de guardarlo se revisa que tenga forma de token. Si pegas otra cosa (por ejemplo, una imagen
   que tenías copiada), no se guarda y el anterior sigue igual.
-- Se pide con `getpass`: no se ve en pantalla mientras lo pegas y nunca se imprime.
+- El campo del mapa oculta lo que pegas. Con `visor.py token`, la terminal tampoco lo muestra ni lo
+  imprime; por esa vía solo se revisa la forma, y Life360 lo prueba en la siguiente consulta.
 - **Nunca llega al navegador.** La página no lo conoce.
 - Se pega en el mapa y viaja solo a `127.0.0.1` (tu propia compu). El servidor lo prueba con Life360
   antes de guardarlo y **nunca lo devuelve**: la página no lo puede volver a leer.
@@ -42,9 +43,9 @@ tomaron para cuidarla.
 
 ## Mensajes
 
-- Antes de mandar se valida el círculo, el largo (1 a 200 caracteres) y que el destinatario sea de
-  ese círculo (y no tú).
-- La página siempre te muestra a quién le va a llegar y pide confirmar.
+- Antes de mandar se valida que el círculo exista y el largo (1 a 200 caracteres).
+- La página siempre te muestra a quién le va a llegar y pide confirmar. Si ese círculo desaparece
+  mientras confirmas, el mensaje se cancela.
 - **No hay privados:** Life360 ignora el destinatario y todo lo del chat le llega al círculo entero.
   Por eso el visor no ofrece "solo para…": para escribirle a una persona abre el círculo donde
   están solo ustedes dos. El servidor rechaza (409) un destinatario que no sea toda la gente del
@@ -58,13 +59,18 @@ Tampoco se intenta sacar la IP de nadie.
 
 ## Conexiones a internet
 
-Solo dos:
+El visor (Python) solo habla con `api-cloudfront.life360.com`, con tu token. Lo demás lo pide tu
+navegador, y nunca lleva el token:
 
-1. `api-cloudfront.life360.com`, con tu token.
-2. `tile.openstreetmap.org`, para el mapa (lo pide tu navegador; OpenStreetMap ve qué zona del mapa
-   estás mirando, como en cualquier página con mapa).
+| Servicio | Para qué | Qué recibe | Cuándo |
+|---|---|---|---|
+| `tile.openstreetmap.org` | Mapas *Noche* y *De día* | La zona del mapa que miras | Con esos mapas |
+| `server.arcgisonline.com` (Esri) | Mapa *Satélite* | La zona del mapa que miras | Solo si eliges *Satélite* |
+| `cdnjs.cloudflare.com` | Leaflet, la librería del mapa | Nada tuyo | Al abrir la página |
+| `router.project-osrm.org` | Tiempo en carro | Tu ubicación y la de esa persona | Al abrir su ficha |
+| Servidores de fotos de Life360 | Fotos de perfil | Nada más que la petición | Si alguien tiene foto |
 
-La página también descarga Leaflet desde `cdnjs.cloudflare.com`. No hay analíticas ni rastreo.
+Como en cualquier página web, todos ven tu dirección IP. No hay analíticas ni rastreo.
 
 Al abrir la ficha de alguien, el navegador le pide a `router.project-osrm.org` (OSRM, servidor
 público y gratuito) cuánto se tarda en carro: le llegan tu ubicación y la de esa persona, nada más
@@ -75,6 +81,14 @@ Los **avisos** los muestra tu navegador desde la pestaña abierta; no pasan por 
 Solo si tocas **Waze** o **Maps** en la ficha de alguien, se abre esa página con la ruta: le llegan
 la ubicación de esa persona (el destino) y la tuya según Life360 (el punto de salida).
 
+## Lo que el visor no puede evitar
+
+- **Otros usuarios de la misma compu.** `127.0.0.1` es de toda la máquina: mientras el visor está
+  abierto, otra persona con su propia sesión en esa compu, o un programa que corras, puede pedirle las
+  ubicaciones o mandar mensajes. Si compartes la compu, ciérralo al terminar (`visor.py parar`).
+- **Quien pueda leer tus archivos** (un administrador o un programa malicioso) puede leer el token. No
+  está cifrado.
+
 ## ¿Encontraste un problema de seguridad?
 
-Abre un *issue* sin poner datos reales, o escríbele al autor del repositorio.
+Repórtalo en privado, como explica [SECURITY.md](../SECURITY.md).

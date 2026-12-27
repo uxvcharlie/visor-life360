@@ -31,7 +31,7 @@ sequenceDiagram
   llega lo nuevo. Si tiene más de un día (o una fecha en el futuro, porque cambió el reloj), no se
   muestra.
 - **Todo a la vez.** Los miembros de todos los círculos se piden en paralelo (5 a la vez). Apenas
-  llegan, el mapa se pinta; el chat, los lugares y las alertas llegan después, también en paralelo.
+  llegan, el mapa se pinta; el chat, los lugares y los datos del círculo llegan después, también en paralelo.
 - **Conexión reutilizada.** Cada hilo deja abierta su conexión con Life360 (keep-alive). Abrir una
   nueva cuesta el saludo TCP + TLS: desde Nicaragua, ~600 ms de los ~850 que tarda una petición.
 - **Respuestas comprimidas** con gzip: los miembros de un círculo bajan de ~7 KB a ~1.5 KB.
@@ -48,12 +48,11 @@ Todo va a `https://api-cloudfront.life360.com` con la cabecera `authorization: B
 | Ruta | Para qué | Cada cuánto |
 |---|---|---|
 | `GET /v3/users/me` | Saber cuál de los miembros eres tú | Una vez |
-| `GET /v4/circles` | Lista de tus círculos | Una vez (se guarda en disco) |
+| `GET /v4/circles` | Lista de tus círculos | Cada 30 min (se guarda en disco) y al tocar **Actualizar** |
 | `GET /v3/circles/{id}/members` | Ubicación, batería, movimiento, avisos | Cada 30 s |
 | `GET /v3/circles/{id}/messages` | Chat y Quick Notes | Cada 2 min |
 | `GET /v3/circles/{id}` | Color, fecha, Premium | Cada 2 min |
 | `GET /v3/circles/{id}/places` | Lugares guardados | Cada 2 min |
-| `GET /v3/circles/{id}/member/alerts` | Batería baja | Cada 2 min |
 | `POST /v3/circles/{id}/messages` | Mandar mensajes y Quick Notes | Cuando tú mandas |
 
 Al mandar se usan los campos `type=message`, `message` y `text` (el mismo texto en los dos, porque
@@ -114,6 +113,8 @@ visor_life360/
   servidor.py            servidor web local y su seguridad
   estado.py              lo último que se supo
   demo.py                Life360 falsa con datos inventados
-  web/                   la página (HTML, CSS, JS)
+  cuenta.py              conectar y olvidar la cuenta desde el mapa
+  web/                   la página (HTML, CSS, JS); apariencia.js elige mapa y paleta
+empaquetar/construir.py  arma los paquetes de Windows y Linux
 tests/                   pruebas (usan demo.py)
 ```

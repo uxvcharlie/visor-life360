@@ -6,7 +6,7 @@
 
 - **Nunca uses datos reales** en issues, capturas, pruebas ni ejemplos: ni nombres, ni ubicaciones,
   ni teléfonos, ni tokens. Usa el modo demo (`python visor.py --demo`).
-- Si encontraste un problema de seguridad, no pongas cómo explotarlo en un issue público.
+- Si encontraste un problema de seguridad, repórtalo en privado: mira [SECURITY.md](SECURITY.md).
 
 ## Preparar
 
@@ -35,9 +35,20 @@ Si agregas algo nuevo, agrega su prueba.
 - La página no usa frameworks: HTML, CSS y JavaScript simples, más Leaflet para el mapa.
 - Todo texto que venga de Life360 se escapa antes de meterlo en el HTML (`texto()` en `app.js`).
 
+- Una paleta nueva va en `estilos.css` y en la lista de `apariencia.js`, con su nombre en `i18n.js`.
+  `tests/test_paletas.py` revisa que los textos tengan contraste de 4.5:1 o más.
+
+## Armar los paquetes
+
+```bash
+python3 empaquetar/construir.py   # deja en dist/ el .zip de Windows y el .tar.gz de Linux
+```
+
+El de Windows lleva el Python *embeddable* oficial (3.12.10). El script lo baja y comprueba su SHA-256,
+que se verificó contra la firma GPG de python.org. No pisa paquetes que ya existen: sube la versión en
+`visor_life360/__init__.py` antes de armarlos.
+
 ## Ideas pendientes
 
 - Probar y empaquetar para macOS.
-- Avisos de escritorio cuando alguien llega o sale de un lugar.
 - Historial del día (si la API lo permite).
-- Página en inglés.
