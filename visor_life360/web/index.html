@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>Visor Life360</title>
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <!-- Abre ya la conexión con el servidor de teselas: el mapa pinta antes -->
 <link rel="preconnect" href="https://tile.openstreetmap.org">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preload" href="/fuentes/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilos.css">
+<script src="/apariencia.js"></script>
 </head>
 <body>
 <!-- Íconos: Lucide (https://lucide.dev), licencia ISC. Ver TERCEROS.md -->
@@ -17,6 +19,7 @@
   <symbol id="i-recargar" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="i-regla" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
   <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
   <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
   <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
@@ -43,31 +46,45 @@
   <symbol id="i-campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
   <symbol id="i-campana-no" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></symbol>
   <symbol id="i-llave" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+  <symbol id="i-capas" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
 
-<aside>
+<aside id="panel">
   <header class="cabecera">
-    <div class="marca">
-      <img class="logo" id="logoApp" src="/icono.svg" alt="" width="36" height="36">
-      <div class="marca-texto">
-        <h1>Visor <span class="acento">Life360</span><span class="insignia-demo" id="demo" hidden>Demo</span></h1>
-        <p class="estado" role="status">
-          <span class="punto" id="punto"></span>
-          <span id="textoEstado" data-t="estado.conectando">Conectando…</span>
-        </p>
+    <div class="barra-arriba">
+      <img class="logo" id="logoApp" src="/icono.svg" alt="" width="40" height="40">
+      <h1 class="solo-lector">Visor Life360</h1>
+      <!-- El círculo, como en la app: una pastilla que despliega la lista de círculos -->
+      <div class="circulos">
+        <button type="button" class="pastilla-circulo" id="botonCirculo" aria-haspopup="true" aria-expanded="false" aria-controls="menuCirculos" data-t-title="circulo.cambiar">
+          <span class="punto-circulo" aria-hidden="true"></span>
+          <span id="nombreCirculo"></span>
+          <svg class="icono chevron" aria-hidden="true"><use href="#i-abajo"/></svg>
+        </button>
+        <ul class="menu-circulos" id="menuCirculos" role="menu" hidden></ul>
       </div>
       <!-- Ya se actualiza solo cada 30 s: esto es para pedirlo ahora mismo -->
-      <button type="button" class="boton-texto" id="recargar" data-t-title="recargar.titulo" data-t="recargar.aria">Actualizar</button>
+      <button type="button" class="boton-redondo" id="recargar" data-t-title="recargar.titulo" data-t-aria="recargar.aria">
+        <svg class="icono" aria-hidden="true"><use href="#i-recargar"/></svg>
+      </button>
+      <!-- Esconde el panel para ver el mapa entero; el botón de la esquina lo vuelve a sacar -->
+      <button type="button" class="boton-redondo plegar" id="plegar" aria-expanded="true" aria-controls="panel" data-t-title="panel.ocultar" data-t-aria="panel.ocultar">
+        <svg class="icono" aria-hidden="true"><use href="#i-panel"/></svg>
+      </button>
     </div>
-    <label class="selector selector-circulo" id="selectorCirculo" hidden>
-      <span class="solo-lector" data-t="circulo">Círculo</span>
-      <select id="circulo"></select>
-      <svg class="icono" aria-hidden="true"><use href="#i-abajo"/></svg>
-    </label>
-    <p class="info-circulo" id="infoCirculo"></p>
+    <p class="estado" role="status">
+      <span class="punto" id="punto"></span>
+      <span id="textoEstado" data-t="estado.conectando">Conectando…</span>
+      <span class="insignia-demo" id="demo" hidden>Demo</span>
+    </p>
   </header>
+
+  <div class="titulo-circulo">
+    <h2 id="tituloCirculo"></h2>
+    <p class="info-circulo" id="infoCirculo"></p>
+  </div>
 
   <div class="error" id="error" role="alert" hidden>
     <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
@@ -77,9 +94,11 @@
 
   <nav class="pestanas" role="tablist" data-t-aria="vistas" data-vista="personas">
     <button type="button" role="tab" id="tabPersonas" aria-controls="lista" aria-selected="true">
+      <svg class="icono" aria-hidden="true"><use href="#i-gente"/></svg>
       <span data-t="tab.personas">Personas</span><span class="contador" id="contador"></span>
     </button>
     <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false" tabindex="-1">
+      <svg class="icono" aria-hidden="true"><use href="#i-chat"/></svg>
       <span data-t="tab.chat">Chat</span><span class="contador sin-leer" id="sinLeer"></span><span class="punto-nuevo" id="nuevoChat" hidden><span class="solo-lector" data-t="tab.nuevos">, mensajes nuevos</span></span>
     </button>
   </nav>
@@ -115,6 +134,9 @@
     <p class="pie-nota"><span data-t="pie">Proyecto no oficial, sin relación con Life360.</span> <span id="version"></span></p>
   </footer>
 </aside>
+<button type="button" class="boton-redondo mostrar-panel" id="mostrarPanel" aria-expanded="false" aria-controls="panel" data-t-title="panel.mostrar" data-t-aria="panel.mostrar" hidden>
+  <svg class="icono" aria-hidden="true"><use href="#i-panel"/></svg>
+</button>
 
 <main id="mapa" data-t-aria="mapa"></main>
 

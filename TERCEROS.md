@@ -32,3 +32,20 @@ Licencia BSD de 2 cláusulas.
 
 Mapa © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), con datos bajo la
 licencia ODbL. El visor muestra el crédito en la esquina del mapa.
+
+## Esri (mapa satelital)
+
+Fotos de *World Imagery* y nombres de los mapas de referencia de [Esri](https://www.esri.com) y sus
+proveedores (Maxar, Earthstar Geographics y la comunidad de usuarios de GIS). Se cargan desde los
+servidores de Esri, bajo sus [condiciones de uso](https://www.esri.com/en-us/legal/terms/full-master-agreement),
+solo si eliges *Satélite*. El visor muestra el crédito en la esquina del mapa.
+
+## Fuentes (Fraunces, Dela Gothic One, Bricolage Grotesque)
+
+Las tres fuentes de `visor_life360/web/fuentes/` usan la SIL Open Font License 1.1. El texto
+completo de cada licencia está junto a su archivo. Van recortadas al alfabeto latino y, en
+Fraunces y Bricolage, con los ejes fijos en los valores que usa el visor.
+
+- [Fraunces](https://github.com/undercasetype/Fraunces): © 2018 The Fraunces Project Authors.
+- [Dela Gothic One](https://github.com/syakuzen/DelaGothic): © 2020 The Dela Gothic Project Authors.
+- [Bricolage Grotesque](https://github.com/ateliertriay/bricolage): © 2022 The Bricolage Grotesque Project Authors.

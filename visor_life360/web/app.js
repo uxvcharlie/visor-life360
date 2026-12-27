@@ -9,7 +9,7 @@ const VIEJO_MIN = 30;
 const PROPIAS = { "content-type": "application/json", "x-visor-life360": "1" };
 // Quick Notes: van al chat del círculo, en el idioma de la página (i18n.js)
 const NOTAS = t("notas");
-const OPCIONES_FICHA = { maxWidth: 340, minWidth: 330, className: "popup-ficha", autoPanPadding: [24, 24] };
+const OPCIONES_FICHA = { maxWidth: 380, minWidth: 300, className: "popup-ficha", autoPanPadding: [24, 24] };
 // Si el sistema pide "reducir movimiento" (se consulta en cada uso, por si cambia)
 const MOVIMIENTO_REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -18,38 +18,73 @@ traducirPagina(); // los textos fijos de index.html, en el idioma elegido (i18n.
 
 // --- Mapa -----------------------------------------------------------------
 
-// Colores de estilos.css: el mapa usa los mismos, así cambian juntos
+// Colores de estilos.css: el mapa usa los mismos, así cambian juntos (también al cambiar de paleta)
 const token = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
-const COLOR = { tinta: token("--tinta"), marca: token("--marca"), marcaClara: token("--marca-clara"), dorado: token("--dorado") };
+const COLOR = {};
+function leerColores() {
+  Object.assign(COLOR, {
+    tinta: token("--tinta"), marcaClara: token("--marca-clara"), dorado: token("--dorado"), viejo: token("--gris-viejo"),
+  });
+}
+leerColores();
 
 const mapa = L.map("mapa", { zoomControl: false, worldCopyJump: true }).setView([20, 0], 2);
-// Leaflet trae los textos en inglés
-L.control.zoom({ position: "topright", zoomInTitle: t("mapa.acercar"), zoomOutTitle: t("mapa.alejar") }).addTo(mapa);
 
 // Ancho que tapa el panel flotante por la izquierda (0 en ventanas angostas, donde va abajo).
 // Sirve para centrar a las personas en la parte del mapa que sí se ve.
 function tapaPanel() {
   const panel = document.querySelector("aside");
+  if (document.body.classList.contains("panel-oculto")) return 0;
   return getComputedStyle(panel).position === "fixed" ? panel.getBoundingClientRect().right : 0;
+}
+// En ventanas angostas el panel es una hoja encima del mapa, como en la app: con la página
+// arriba del todo, tapa desde donde empieza hasta el borde de abajo (0 en escritorio)
+function tapaAbajo() {
+  const panel = document.querySelector("aside");
+  return getComputedStyle(panel).position === "fixed" ? 0 : Math.max(0, window.innerHeight - panel.offsetTop);
 }
 const margenFicha = () => L.point(tapaPanel() + 16, 24);
 mapa.on("popupopen", (e) =>
   e.popup.getElement()?.querySelector(".leaflet-popup-close-button")?.setAttribute("aria-label", t("ficha.cerrar")));
 
-// OpenStreetMap: gratis, sin clave y con detalle hasta el zoom 19 (calles con sentido, tiendas,
-// iglesias, paradas…). El modo oscuro en índigo es un filtro CSS (estilos.css).
-// El zoom se corta en 19, el último que OSM dibuja: más cerca, la imagen solo se estiraría.
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxNativeZoom: 19,
-  maxZoom: 20,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-}).addTo(mapa);
+// Dos mapas, los dos gratis y sin clave:
+// - OpenStreetMap, con detalle hasta el zoom 19 (calles con sentido, tiendas, iglesias, paradas…).
+//   "Noche" es el mismo mapa con un filtro CSS (estilos.css); "De día", tal cual.
+// - Satélite: fotos de Esri y, encima, calles y nombres. En el campo no siempre hay foto de muy
+//   cerca: desde el zoom 18 se estira la última en vez de dejar cuadros vacíos.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const capaEsri = (servicio, extra) => L.tileLayer(`${ESRI}${servicio}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 20, ...extra });
+const FONDOS = {
+  calles: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxNativeZoom: 19, maxZoom: 20, attribution: OSM }),
+  satelite: L.layerGroup([
+    capaEsri("World_Imagery", {
+      maxNativeZoom: 18, zIndex: 1,
+      attribution: 'Fotos &copy; <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics, GIS User Community',
+    }),
+    capaEsri("Reference/World_Transportation", { maxNativeZoom: 19, zIndex: 2, opacity: 0.8 }),
+    capaEsri("Reference/World_Boundaries_and_Places", { maxNativeZoom: 19, zIndex: 3 }),
+  ]),
+};
+function ponerFondo() {
+  const cual = Apariencia.mapa === "satelite" ? "satelite" : "calles";
+  for (const [nombre, capa] of Object.entries(FONDOS)) {
+    if (nombre === cual) capa.addTo(mapa);
+    else capa.remove();
+  }
+}
+ponerFondo();
 
 const capas = new Map(); // id de la persona -> {marca, radio, punto, m}
 const capaLugares = L.layerGroup().addTo(mapa);
 // Los nombres de los lugares van debajo de los marcadores (600): una gota nunca queda tapada
 mapa.createPane("lugares").style.zIndex = 550;
 const capaDistancias = L.layerGroup().addTo(mapa);
+// Desde este zoom se ven los nombres de los lugares guardados (más lejos se enciman)
+const ZOOM_NOMBRES_LUGARES = 12;
+const marcarLejos = () => mapa.getContainer().classList.toggle("mapa-lejos", mapa.getZoom() < ZOOM_NOMBRES_LUGARES);
+mapa.on("zoomend", marcarLejos);
+marcarLejos();
 const capaAnclas = L.layerGroup().addTo(mapa); // guías finas cuando dos pines coinciden en el mismo punto
 
 // --- Estado de la página --------------------------------------------------
@@ -71,11 +106,12 @@ let bajarChat = false;         // baja al final tras enviar un mensaje nuevo
 
 // --- Utilidades -----------------------------------------------------------
 
-// Escapa texto para meterlo en HTML (nombres, mensajes: nunca se confía en ellos)
+// Escapa texto para meterlo en HTML (nombres, mensajes: nunca se confía en ellos). También las
+// comillas: innerHTML las deja igual y un nombre con comillas se saldría de un atributo.
 function texto(s) {
   const d = document.createElement("div");
   d.textContent = s ?? "";
-  return d.innerHTML;
+  return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 // Un ícono del sprite de index.html; toma el color del texto (currentColor)
@@ -117,7 +153,7 @@ function distanciaTexto(km) {
   return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
 }
 
-// Sin clase sale como botón; con clase, el enlace toma solo esa (segmento, enlace-accion…)
+// Sin clase sale como botón; con clase, el enlace toma solo esa (pastilla…)
 const enlace = (href, html, clase = "boton") =>
   `<a class="${clase}" href="${texto(href)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
 
@@ -158,7 +194,8 @@ const AVISOS = {
   "Location Services Off": "aviso.ubicacionApagada",
   "Location Permissions Off": "aviso.sinPermiso",
   "Background Location Off": "aviso.segundoPlano",
-  "Low Power Mode": "aviso.ahorro",
+  "Low Power Mode": "aviso.ahorro",   // iPhone
+  "Power Save Mode": "aviso.ahorro",  // Android
   "Logged Out": "aviso.cerroSesion",
 };
 
@@ -183,7 +220,8 @@ function avisos(m) {
   const lista = [];
   if (m.desconectado) lista.push(t("aviso.desconectado"));
   if (m.aviso) lista.push(AVISOS[m.aviso] ? t(AVISOS[m.aviso]) : m.aviso);
-  if (circuloActual()?.bateria_baja?.includes(m.id)) lista.push(t("aviso.bateriaBaja"));
+  // Con el porcentaje real: el "lowBattery" de Life360 es la preferencia de avisos, no el estado
+  if (m.bateria != null && m.bateria <= 20 && !m.cargando) lista.push(t("aviso.bateriaBaja"));
   return lista;
 }
 
@@ -217,23 +255,18 @@ function kmDeTi(m) {
 
 // --- Piezas que se repiten ------------------------------------------------
 
+// Sin foto, cada persona tiene su color (siempre el mismo: sale de su id). Son 8, en estilos.css
+const tonoDe = (id) => [...String(id)].reduce((n, c) => (n * 33 + c.charCodeAt(0)) >>> 0, 7) % 8;
+
 function avatarHTML(m, clase = "") {
   const div = document.createElement("div");
   div.className = `avatar ${clase}` + (esVieja(m) ? " viejo" : "");
   if (m.avatar) div.style.backgroundImage = `url("${m.avatar}")`;
-  else div.textContent = iniciales(m.nombre);
+  else {
+    div.textContent = iniciales(m.nombre);
+    div.classList.add(`tono-${tonoDe(m.id)}`);
+  }
   return div.outerHTML;
-}
-
-// Medidor segmentado de 5 barras según la carga: verde, dorado (≤ 50 %) o rojo (≤ 20 %)
-function bateriaHTML(m, sinNumero = false) {
-  if (m.bateria == null) return "";
-  const pct = Math.max(0, Math.min(100, Math.round(m.bateria)));
-  const nivel = pct <= 20 ? " baja" : pct <= 50 ? " media" : "";
-  const encendidas = pct === 0 ? 0 : Math.max(1, Math.round(pct / 20));
-  const barras = Array.from({ length: 5 }, (_, i) => `<i${i < encendidas ? ' class="on"' : ""}></i>`).join("");
-  return `<span class="dato bateria${nivel}" title="${t("lista.bateria", { pct })}"><span class="barra">${barras}</span>` +
-    `${sinNumero ? "" : pct + "%"}${m.cargando && !sinNumero ? icono("rayo") : ""}</span>`;
 }
 
 // --- Tarjetas de la lista -------------------------------------------------
@@ -250,44 +283,52 @@ function alertasFilaHTML(m) {
     `</div>`;
 }
 
-// "15% de batería, cargando, con WiFi": una frase, no datos sueltos separados por puntos
-function datosHTML(m) {
-  const frase = [];
-  if (m.bateria != null) frase.push(t("lista.bateriaFrase", { pct: Math.round(m.bateria) }));
-  if (m.cargando) frase.push(t("lista.cargando"));
-  if (m.wifi) frase.push(t("lista.wifiFrase"));
-  if (!frase.length) return "";
-  const nivel = m.bateria == null ? "" : m.bateria <= 20 ? " baja" : m.bateria <= 50 ? " media" : "";
-  return `<span class="bateria${nivel}">${bateriaHTML(m, true).replace("dato bateria", "solo-barra")}${texto(frase.join(", "))}</span>`;
+// La batería en una pastillita sobre la foto, como en la app: "54%", en rojo si queda poca
+function pilaHTML(m) {
+  if (m.bateria == null) return "";
+  const pct = Math.max(0, Math.min(100, Math.round(m.bateria)));
+  return `<span class="pila${pct <= 20 ? " baja" : ""}" title="${texto(t("lista.bateria", { pct }))}">` +
+    `${m.cargando ? icono("rayo") : ""}${pct}%</span>`;
 }
 
-// Lo principal en una línea (qué hace o dónde está); si además se sabe el lugar, va debajo, apagado
-function dondeHTML(m) {
+// "Desde las 4:59 p. m." si fue hoy; si no, "Desde hace 2 d"
+function desdeTexto(ts) {
+  const d = new Date(ts * 1000);
+  if (Date.now() - d < 12 * 3600 * 1000 && d.getDate() === new Date().getDate()) {
+    const hora = d.toLocaleTimeString(IDIOMA, { hour: "numeric", minute: "2-digit" });
+    return t("lista.desdeHora", { hora, h: d.getHours() % 12 || 12 });
+  }
+  return t("lista.desdeHace", { hace: haceCuanto(ts), corto: haceCorto(ts) });
+}
+
+// Las dos líneas grises de la app: dónde está (o qué hace) y desde cuándo
+function lineasLista(m) {
+  const actualizado = m.ts ? t("lista.actualizado", { hace: haceCuanto(m.ts) }) : "";
+  if (!tieneUbicacion(m)) return { arriba: lineaLugar(m), abajo: actualizado };
   const mv = movimiento(m);
-  const enLugar = mv && !mv.mueve && mv.icono === "casa"; // "En Casa desde hace 2 h" ya dice dónde
-  if (!mv) return `<div class="donde">${icono("pin")}<span>${texto(lineaLugar(m))}</span></div>`;
-  const principal = `<div class="donde${mv.mueve ? " mov" : ""}">${icono(mv.icono)}<span>${texto(mv.texto)}</span></div>`;
-  return enLugar ? principal : principal + `<div class="aqui">${texto(lineaLugar(m))}</div>`;
+  if (mv?.mueve) return { arriba: mv.texto, abajo: actualizado, mueve: true, icono: mv.icono };
+  if (m.lugar) return { arriba: t("lista.en", { lugar: m.lugar }), abajo: m.desde ? desdeTexto(m.desde) : actualizado };
+  return { arriba: lineaLugar(m), abajo: actualizado };
 }
 
 function tarjeta(m) {
   const li = document.createElement("li");
-  const mv = movimiento(m);
   const esYo = m.id === datos.yo;
-  const km = kmDeTi(m);
-  const estado = esVieja(m) ? " viejo" : mv?.mueve ? " mueve" : "";
-  li.className = "persona" + estado + (avisos(m).length ? " atencion" : "") + (m.id === activo ? " activo" : "");
+  const l = lineasLista(m);
+  const vieja = esVieja(m);
+  li.className = "persona" + (vieja ? " viejo" : l.mueve ? " mueve" : "") + (avisos(m).length ? " atencion" : "") + (m.id === activo ? " activo" : "");
   li.dataset.id = m.id;
-  const arriba = esYo ? `<span class="tu">${t("tu")}</span>` : km != null ? `<span class="distancia" title="${t("lista.distancia")}">${distanciaTexto(km)}</span>` : "";
-  const hora = m.ts ? `<span class="hora${esVieja(m) ? " vieja" : ""}" title="${t("lista.ultima")}">${haceCuanto(m.ts)}</span>` : "";
   const boton = esYo ? "" :
-    `<button type="button" class="boton-icono accion" data-escribir aria-label="${texto(t("lista.mensajeA", { nombre: primerNombre(m.nombre) }))}">${icono("chat")}</button>`;
+    `<button type="button" class="boton-redondo accion" data-escribir aria-label="${texto(t("lista.mensajeA", { nombre: primerNombre(m.nombre) }))}">${icono("chat")}</button>`;
   li.innerHTML =
-    `<div class="avatar-caja">${avatarHTML(m)}</div>` +
+    `<div class="avatar-caja">${avatarHTML(m)}${pilaHTML(m)}</div>` +
     // El nombre es un botón que cubre toda la tarjeta: así se llega con Tab y se abre con Enter
-    `<div class="persona-cuerpo"><button type="button" class="nombre abrir">${texto(m.nombre)}</button>` +
-    `${dondeHTML(m)}${alertasFilaHTML(m)}<div class="datos">${datosHTML(m)}</div></div>` +
-    `<div class="lado">${arriba}${hora}${boton}</div>`;
+    `<div class="persona-cuerpo"><div class="fila-nombre"><button type="button" class="nombre abrir">${texto(m.nombre)}</button>` +
+    `${esYo ? `<span class="tu">${t("tu")}</span>` : ""}</div>` +
+    `<p class="linea-arriba${l.mueve ? " mov" : ""}">${l.mueve ? icono(l.icono) : ""}<span>${texto(l.arriba)}</span></p>` +
+    (l.abajo ? `<p class="linea-abajo${vieja ? " vieja" : ""}">${texto(l.abajo)}</p>` : "") +
+    `${alertasFilaHTML(m)}</div>` +
+    `<div class="lado">${boton}</div>`;
   li.onclick = (e) => {
     if (!e.target.closest("[data-escribir]")) return enfocar(m);
     escribirA(m.id);
@@ -325,31 +366,17 @@ function esqueletos() {
 
 // --- Ficha (al tocar el ícono, como la tarjeta de la app) -----------------
 
-// "A 1.0 km de ti. Batería al 54%. Visto hace 2 min." (lo que estaba en tres casillas)
-function resumenFicha(m) {
-  const km = kmDeTi(m);
-  const frases = [];
-  if (m.id !== datos.yo && km != null) frases.push(texto(t("ficha.aKm", { km: distanciaTexto(km) })));
-  if (m.bateria != null) {
-    const pct = Math.round(m.bateria);
-    const bat = t("ficha.bateriaFrase", { pct }) + (m.cargando ? t("ficha.cargando") : "") + ".";
-    frases.push(pct <= 20 ? `<span class="rojo">${texto(bat)}</span>` : texto(bat));
-  }
-  if (m.ts) {
-    const visto = texto(t("ficha.vistoFrase", { hace: haceCuanto(m.ts) }));
-    frases.push(esVieja(m) ? `<span class="viejo">${visto}</span>` : visto);
-  }
-  return frases.length ? `<p class="ficha-resumen">${frases.join(" ")}</p>` : "";
-}
-
 function fichaHTML(m) {
-  const mv = movimiento(m);
-  const sub = mv ? `<p class="${mv.mueve ? "mov" : ""}">${icono(mv.icono)}${texto(mv.texto)}</p>` : `<p>${icono("pin")}${texto(lineaLugar(m))}</p>`;
+  const l = lineasLista(m);
   const admin = m.admin ? `<span class="etiqueta-admin">Admin</span>` : "";
+  const bateria = m.bateria == null ? "" :
+    `<span class="pastilla-bateria${m.bateria <= 20 ? " baja" : ""}">${m.cargando ? icono("rayo") : ""}${Math.round(m.bateria)}%</span>`;
 
   const alertas = avisos(m).map((a) => `<div class="ficha-alerta">${icono("alerta")}<span>${texto(a)}</span></div>`).join("");
-  const ubicacionCaja = `<div class="ficha-ubicacion-caja"><div class="ficha-lugar">${icono("pin")}<div><strong>${texto(lineaLugar(m))}</strong>` +
-    (m.lugar && m.direccion ? `<span>${texto(m.direccion)}</span>` : "") + `</div></div>${viajeHTML(m)}</div>`;
+  // La dirección solo si aporta: con "En Casa" arriba, abajo va la calle
+  const direccion = (m.lugar || l.mueve) && m.direccion && m.direccion !== l.arriba ? m.direccion : "";
+  const ubicacionCaja = direccion || viajeHTML(m)
+    ? `<div class="ficha-ubicacion-caja">${direccion ? `<div class="ficha-lugar">${icono("pin")}<span>${texto(direccion)}</span></div>` : ""}${viajeHTML(m)}</div>` : "";
 
   const masFilas = [];
   const fila = (nombreIcono, html) => masFilas.push(`<li>${icono(nombreIcono)}<span>${html}</span></li>`);
@@ -362,13 +389,17 @@ function fichaHTML(m) {
   const mas = `<details class="ficha-mas"${fichaMasAbierta ? " open" : ""}><summary>${t("ficha.mas")}${icono("abajo")}</summary>` +
     `<ul class="ficha-lista">${masFilas.join("")}</ul></details>`;
 
-  const { ruta, contacto, principal } = botonesFicha(m);
-  return `<div class="ficha">` +
-    `<div class="ficha-cabeza${esVieja(m) ? " viejo" : mv?.mueve ? " mueve" : ""}">${avatarHTML(m)}<div><h2>${texto(m.nombre)}${admin}</h2>${sub}</div></div>` +
-    `<div class="ficha-cuerpo">` + resumenFicha(m) +
+  const { acciones, principal } = botonesFicha(m);
+  const vieja = esVieja(m);
+  return `<div class="ficha${vieja ? " viejo" : l.mueve ? " mueve" : ""}">` +
+    `<div class="ficha-cabeza"><h2>${texto(m.nombre)}${admin}</h2>${bateria}</div>` +
+    `<div class="ficha-cuerpo">` +
+    `<div class="ficha-donde"><p class="ficha-arriba${l.mueve ? " mov" : ""}">${l.mueve ? icono(l.icono) : ""}${texto(l.arriba)}<i class="punto-vivo"></i></p>` +
+    (l.abajo ? `<p class="ficha-abajo${vieja ? " vieja" : ""}">${texto(l.abajo)}</p>` : "") +
+    // Si la segunda línea dice desde cuándo está ahí, falta cuándo se actualizó
+    (m.ts && !l.abajo.startsWith(t("lista.actualizado", { hace: "" }).trim()) ? `<p class="ficha-abajo${vieja ? " vieja" : ""}">${texto(t("lista.actualizado", { hace: haceCuanto(m.ts) }))}</p>` : "") + `</div>` +
     alertas + ubicacionCaja + distanciasHTML(m) +
-    `<div class="ficha-acciones"><div class="ruta"><span>${t("ficha.comoLlegar")}</span><div class="segmentos">${ruta.join("")}</div></div>` +
-    (contacto.length ? `<div class="contacto">${contacto.join("")}</div>` : "") + `</div>${principal}${mas}</div></div>`;
+    `<div class="acciones">${acciones.join("")}</div>${principal}${mas}</div></div>`;
 }
 
 // Distancia de esta persona a cada una de las demás (la más cerca, primero)
@@ -407,20 +438,23 @@ function enlacesRuta(m) {
   ];
 }
 
-// Por para qué sirven: cómo llegar (Waze o Maps, pegados), contactar (solo si hay teléfono) y,
-// aparte, el botón principal: lo único que se hace dentro del visor
+// Una fila de pastillas, como la barra de la app: la distancia (abre la ruta en Maps), Waze,
+// y llamar o WhatsApp si hay teléfono. Aparte, el botón principal: lo único que se hace dentro del visor
 function botonesFicha(m) {
   const [waze, maps] = enlacesRuta(m);
-  const ruta = [enlace(waze, "Waze", "segmento"), enlace(maps, "Maps", "segmento")];
-  const contacto = [];
+  const km = kmDeTi(m);
+  const acciones = [
+    enlace(maps, `${icono("navegar")}${km != null ? distanciaTexto(km) : "Maps"}`, "pastilla"),
+    enlace(waze, `${icono("carro")}Waze`, "pastilla"),
+  ];
   const digitos = (m.telefono || "").replace(/\D/g, "");
   if (digitos) {
-    contacto.push(enlace(`tel:+${digitos}`, `${icono("telefono")}${t("ficha.llamar")}`, "enlace-accion"),
-      enlace(`https://wa.me/${digitos}`, `${icono("chat")}WhatsApp`, "enlace-accion"));
+    acciones.push(enlace(`tel:+${digitos}`, `${icono("telefono")}${t("ficha.llamar")}`, "pastilla"),
+      enlace(`https://wa.me/${digitos}`, `${icono("chat")}WhatsApp`, "pastilla"));
   }
   const principal = m.id === datos.yo ? "" :
     `<button type="button" class="boton primario" data-escribir-id="${texto(m.id)}">${icono("enviar")}${t("ficha.mandar")}</button>`;
-  return { ruta, contacto, principal };
+  return { acciones, principal };
 }
 
 // "toggle" no sube por el árbol: se escucha en la captura
@@ -523,35 +557,53 @@ function marcaHTML(m) {
   return `<div class="marcador-interior"><div class="pin">${avatarHTML(m)}${insignia}</div><span class="pin-nombre">${nombre}</span></div>`;
 }
 
-// Si varias personas caen exactamente en el mismo punto (< 18 px en pantalla),
-// las separa lo justo y dibuja una línea fina hacia su coordenada GPS real.
+// Si varias gotas se enciman en pantalla (de lejos, gente de la misma ciudad cae casi en
+// el mismo punto), las reparte en círculo alrededor del centro del grupo, cada una hacia
+// el lado donde de verdad está, y dibuja una línea fina hasta su coordenada GPS real.
+const SEPARACION = 58; // px entre centros, de lado: el ancho de una gota con su nombre
+const ALTO = 1.35;     // en vertical hace falta más: la gota y, debajo, el nombre
 function separarMarcadoresJuntos() {
   capaAnclas.clearLayers();
-  const entradas = [...capas.values()].filter((c) => c.m && tieneUbicacion(c.m));
-  const visitados = new Set();
-  for (const base of entradas) {
-    if (visitados.has(base.m.id)) continue;
-    const pBase = mapa.latLngToLayerPoint([base.m.lat, base.m.lon]);
-    const grupo = entradas.filter((otro) =>
-      !visitados.has(otro.m.id) && pBase.distanceTo(mapa.latLngToLayerPoint([otro.m.lat, otro.m.lon])) < 18);
-    grupo.forEach((c) => visitados.add(c.m.id));
-    grupo.forEach((c, idx) => {
+  // Todo se calcula con la altura encogida por ALTO: así el círculo de abajo sale elipse en pantalla
+  const entradas = [...capas.values()].filter((c) => c.m && tieneUbicacion(c.m)).map((c) => {
+    const real = mapa.latLngToLayerPoint([c.m.lat, c.m.lon]);
+    return { c, real, p: L.point(real.x, real.y / ALTO) };
+  });
+  // Grupos por cercanía en cadena: si A toca a B y B toca a C, van los tres juntos
+  const grupos = [];
+  for (const e of entradas) {
+    const tocados = grupos.filter((g) => g.some((o) => o.p.distanceTo(e.p) < SEPARACION));
+    const unido = [e, ...tocados.flat()];
+    for (const g of tocados) grupos.splice(grupos.indexOf(g), 1);
+    grupos.push(unido);
+  }
+  for (const grupo of grupos) {
+    const n = grupo.length;
+    const centro = grupo.reduce((s, e) => s.add(e.p), L.point(0, 0)).divideBy(n);
+    // Radio justo para que dos vecinas en el círculo queden a SEPARACION
+    const radio = n < 2 ? 0 : SEPARACION / (2 * Math.sin(Math.PI / n));
+    // Cada una conserva su lado (por ángulo desde el centro); si coinciden, en orden
+    const angulo = (e, i) => (e.p.distanceTo(centro) < 1 ? (2 * Math.PI * i) / n - Math.PI / 2
+      : Math.atan2(e.p.y - centro.y, e.p.x - centro.x));
+    const ordenados = grupo.map((e, i) => ({ e, a: angulo(e, i) })).sort((x, y) => x.a - y.a);
+    ordenados.forEach(({ e }, i) => {
       let dx = 0, dy = 0;
-      if (grupo.length === 2) {
-        dx = idx === 0 ? -18 : 18;
-        dy = -6;
-      } else if (grupo.length >= 3) {
-        const angulo = (2 * Math.PI * idx) / grupo.length - Math.PI / 2;
-        dx = Math.round(Math.cos(angulo) * 22);
-        dy = Math.round(Math.sin(angulo) * 22);
+      if (n > 1) {
+        const a = ordenados[0].a + (2 * Math.PI * i) / n;
+        dx = Math.round(centro.x + Math.cos(a) * radio - e.p.x);
+        dy = Math.round((centro.y + Math.sin(a) * radio - e.p.y) * ALTO);
       }
-      const el = c.marca.getElement();
+      const el = e.c.marca.getElement();
       el?.style.setProperty("--dx", `${dx}px`);
       el?.style.setProperty("--dy", `${dy}px`);
+      // La ficha sale sobre la gota que se ve, no sobre el punto GPS (7 = offset de Leaflet)
+      const ficha = e.c.marca.getPopup();
+      if (ficha && (ficha.options.offset?.x !== dx || ficha.options.offset?.y !== 7 + dy)) {
+        ficha.options.offset = L.point(dx, 7 + dy);
+        if (ficha.isOpen()) ficha.update();
+      }
       if (dx !== 0 || dy !== 0) {
-        const pReal = mapa.latLngToLayerPoint([c.m.lat, c.m.lon]);
-        const pVisual = mapa.layerPointToLatLng(pReal.add([dx, dy]));
-        L.polyline([[c.m.lat, c.m.lon], pVisual], {
+        L.polyline([[e.c.m.lat, e.c.m.lon], mapa.layerPointToLatLng(e.real.add([dx, dy]))], {
           color: COLOR.marcaClara, weight: 1.5, opacity: 0.75, dashArray: "2 3", interactive: false,
         }).addTo(capaAnclas);
       }
@@ -565,14 +617,19 @@ function clasesMarca(m) {
 }
 
 function colorEstado(m) {
-  return movimiento(m)?.mueve ? COLOR.dorado : esVieja(m) ? "#8d8392" : COLOR.marcaClara;
+  return movimiento(m)?.mueve ? COLOR.dorado : esVieja(m) ? COLOR.viejo : COLOR.marcaClara;
 }
 
-// Caja de 96 × 78 px; la punta inferior de .pin::after (48, 48) cae exactamente en [lat, lon]
-const ICONO = { iconSize: [96, 78], iconAnchor: [48, 48], popupAnchor: [0, -52] };
+// Caja de 96 × 78 px; la punta inferior de .pin::after (48, 48) cae exactamente en [lat, lon].
+// En escritorio la gota se achica (--escala en estilos.css) desde esa punta: la ficha sale
+// 4 px sobre la gota ya achicada.
+function escalaGotas() {
+  return matchMedia("(min-width: 801px)").matches ? parseFloat(token("--escala")) || 1 : 1;
+}
+const icono96 = () => ({ iconSize: [96, 78], iconAnchor: [48, 48], popupAnchor: [0, -Math.round(48 * escalaGotas() + 4)] });
 
 function pintarMarcador(m) {
-  const divIcono = L.divIcon({ className: clasesMarca(m), html: marcaHTML(m), ...ICONO });
+  const divIcono = L.divIcon({ className: clasesMarca(m), html: marcaHTML(m), ...icono96() });
   const col = colorEstado(m);
   let capa = capas.get(m.id);
   if (!capa) {
@@ -598,7 +655,7 @@ function pintarMarcador(m) {
   } else {
     capa.marca.setLatLng([m.lat, m.lon]).setIcon(divIcono);
     capa.radio.setLatLng([m.lat, m.lon]).setRadius(m.precision || 0).setStyle({ color: col, fillColor: col });
-    capa.punto.setLatLng([m.lat, m.lon]).setStyle({ fillColor: col });
+    capa.punto.setLatLng([m.lat, m.lon]).setStyle({ color: COLOR.tinta, fillColor: col });
   }
   capa.m = m;
   // Con iniciales, el lector de pantalla leería "BR" en vez del nombre (el title no cuenta)
@@ -626,9 +683,14 @@ function enfocar(m) {
   mapa.once("moveend", abrir);
   setTimeout(abrir, 1000); // por si el mapa ya estaba ahí y no se mueve
   const zoom = Math.max(mapa.getZoom(), 16);
+  // En el celular la hoja baja para que se vea el mapa (como al tocar a alguien en la app)
+  if (tapaAbajo()) window.scrollTo({ top: 0, behavior: MOVIMIENTO_REDUCIDO.matches ? "instant" : "smooth" });
   // El centro se corre a la izquierda la mitad de lo que tapa el panel (la persona queda
-  // en el medio de lo que se ve) y un cuarto del alto hacia arriba (la ficha cabe encima)
-  const corrimiento = [tapaPanel() / 2, mapa.getSize().y * 0.25];
+  // en el medio de lo que se ve) y hacia arriba, para que la ficha quepa encima de la persona.
+  // En el celular cuenta solo lo que deja ver la hoja.
+  const alto = mapa.getSize().y;
+  const tapa = tapaAbajo();
+  const corrimiento = [tapaPanel() / 2, (alto - tapa) * (tapa ? 0.93 : 0.75) - alto / 2];
   const punto = mapa.unproject(mapa.project([m.lat, m.lon], zoom).subtract(corrimiento), zoom);
   // El vuelo lo anima Leaflet desde JS: la regla de CSS de "reducir movimiento" no lo alcanza
   if (MOVIMIENTO_REDUCIDO.matches) mapa.setView(punto, zoom, { animate: false });
@@ -672,13 +734,13 @@ function pintarInfoCirculo(circulo) {
     frase = circulo.lugares?.length ? t("info.yLugares", { personas, lugares: t("info.lugares", { n: circulo.lugares.length }) }) : personas;
     if (i.creado) frase += `, ${t("info.desde", { fecha: mesAnio(i.creado) })}`;
     frase = texto(frase + ".") + (i.premium ? ` ${texto(t("info.premium"))}` : "");
-    if (datos.circulos.length < 2) frase = `<b>${texto(circulo.nombre)}</b>: ${frase}`;
   }
   $("infoCirculo").innerHTML = frase;
+  $("tituloCirculo").textContent = circulo?.nombre || "";
   $("sinLeer").textContent = i.sin_leer || "";
   $("sinLeer").title = i.sin_leer ? t("info.sinLeer", { n: i.sin_leer }) : "";
-  // La muestra del selector toma el color del círculo
-  $("selectorCirculo").style.setProperty("--color", i.color || COLOR.marca);
+  // El punto de la pastilla toma el color del círculo
+  $("botonCirculo").style.setProperty("--color", i.color || COLOR.marca);
 }
 
 // --- Chat -----------------------------------------------------------------
@@ -880,15 +942,17 @@ $("textoLibre").addEventListener("input", () => {
 });
 
 async function enviarMensaje(nota) {
+  const circulo = circuloActual();
+  if (!circulo) return errorDeEnvio(t("chat.noResponde"));
+  const aQuien = paraQuien(circulo);
   enviando = true;
   errorDeEnvio("");
   pintar();
-  const aQuien = paraQuien(circuloActual());
   try {
     const r = await fetch("/api/mensaje", {
       method: "POST",
       headers: PROPIAS,
-      body: JSON.stringify({ circulo: circuloSel, texto: nota }),
+      body: JSON.stringify({ circulo: circulo.id, texto: nota }),
     });
     const res = await r.json().catch(() => ({}));
     if (!r.ok) errorDeEnvio(textoError(res) || t("chat.noSePudo", { status: r.status }));
@@ -927,17 +991,67 @@ $("notas").onclick = (e) => {
 
 // --- Pintar todo ----------------------------------------------------------
 
-function pintarSelectorCirculos() {
-  const sel = $("circulo");
-  $("selectorCirculo").hidden = datos.circulos.length < 2;
-  if (sel.options.length !== datos.circulos.length) {
-    sel.innerHTML = datos.circulos.map((c) => `<option value="${texto(c.id)}">${texto(c.nombre)}</option>`).join("");
-    if (circuloSel) sel.value = circuloSel;
-  }
-  const antes = circuloSel;
-  circuloSel = sel.value || datos.circulos[0]?.id;
-  if (circuloSel !== antes) guardarVista(); // el guardado ya no existe: se anota el que quedó
+// Fotos de hasta 3 personas, montadas una sobre otra, y "+n" si hay más
+function fotosCirculo(c) {
+  const fotos = c.miembros.slice(0, 3).map((m) => avatarHTML(m, "mini")).join("");
+  const resto = c.miembros.length - 3;
+  return `<span class="fotos-circulo">${fotos}${resto > 0 ? `<span class="avatar mini mas">+${resto}</span>` : ""}</span>`;
 }
+
+let claveMenu = "";
+function pintarSelectorCirculos() {
+  const antes = circuloSel;
+  if (!datos.circulos.some((c) => c.id === circuloSel)) circuloSel = datos.circulos[0]?.id || null;
+  if (circuloSel !== antes) {
+    pendiente = null; // el mensaje por confirmar era para el otro círculo: no se manda a este
+    guardarVista();   // el guardado ya no existe: se anota el que quedó
+  }
+  const unico = datos.circulos.length < 2;
+  const boton = $("botonCirculo");
+  boton.disabled = unico;
+  boton.classList.toggle("unico", unico);
+  $("nombreCirculo").textContent = circuloActual()?.nombre || "";
+  // Se rehace solo si cambió algo: si no, el menú abierto perdería el foco en cada sondeo
+  const clave = JSON.stringify([circuloSel, datos.circulos.map((c) => [c.id, c.nombre, c.miembros.map((m) => [m.id, m.avatar])])]);
+  if (clave === claveMenu) return;
+  claveMenu = clave;
+  $("menuCirculos").innerHTML = datos.circulos.map((c) => {
+    const elegido = c.id === circuloSel;
+    return `<li role="none"><button type="button" role="menuitemradio" aria-checked="${elegido}" data-circulo="${texto(c.id)}">` +
+      `${fotosCirculo(c)}<span class="menu-nombre">${texto(c.nombre)}<small>${texto(t("circulo.personas", { n: c.miembros.length }))}</small></span>` +
+      `${elegido ? icono("check") : ""}</button></li>`;
+  }).join("");
+}
+
+function abrirMenuCirculos(abrir) {
+  const menu = $("menuCirculos");
+  if (abrir === !menu.hidden) return;
+  menu.hidden = !abrir;
+  $("botonCirculo").setAttribute("aria-expanded", String(abrir));
+  if (abrir) (menu.querySelector('[aria-checked="true"]') || menu.querySelector("button"))?.focus();
+}
+
+$("botonCirculo").onclick = () => abrirMenuCirculos($("menuCirculos").hidden);
+$("menuCirculos").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-circulo]");
+  if (!b) return;
+  abrirMenuCirculos(false);
+  $("botonCirculo").focus();
+  if (b.dataset.circulo !== circuloSel) cambiarCirculo(b.dataset.circulo);
+});
+// Escape cierra; las flechas recorren la lista (patrón de menú de WAI-ARIA)
+$("menuCirculos").addEventListener("keydown", (e) => {
+  const items = [...$("menuCirculos").querySelectorAll("button")];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === "Escape") { abrirMenuCirculos(false); $("botonCirculo").focus(); }
+  else if (e.key === "ArrowDown") items[(i + 1) % items.length].focus();
+  else if (e.key === "ArrowUp") items[(i - 1 + items.length) % items.length].focus();
+  else return;
+  e.preventDefault();
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".circulos")) abrirMenuCirculos(false);
+});
 
 function pintar() {
   if (!datos) return;
@@ -986,7 +1100,7 @@ function pintar() {
   if (!yaEncuadre && vistos.size) {
     const puntos = miembros.filter((m) => vistos.has(m.id)).map((m) => [m.lat, m.lon]);
     // A la izquierda se suma lo que tapa el panel, para que nadie quede debajo
-    mapa.fitBounds(puntos, { paddingTopLeft: [tapaPanel() + 60, 90], paddingBottomRight: [60, 60], maxZoom: 15 });
+    mapa.fitBounds(puntos, { paddingTopLeft: [tapaPanel() + 60, 90], paddingBottomRight: [60, 60 + tapaAbajo()], maxZoom: 15 });
     yaEncuadre = true;
   }
 }
@@ -1255,7 +1369,6 @@ async function sondear() {
 
 function cambiarCirculo(id) {
   circuloSel = id;
-  $("circulo").value = id;
   yaEncuadre = false;
   pendiente = null;
   ultimoMensajeVisto = null;
@@ -1264,8 +1377,78 @@ function cambiarCirculo(id) {
   pintar();
 }
 
-$("circulo").onchange = () => cambiarCirculo($("circulo").value);
+// --- Mapa y colores -----------------------------------------------------------
+// El botón de capas, arriba a la derecha: qué mapa y qué paleta. Se recuerda (apariencia.js).
 
+function ponerControlVista() {
+  const control = L.control({ position: "topright" });
+  control.onAdd = () => {
+    const caja = L.DomUtil.create("div", "control-vista");
+    const opciones = (grupo, valores, elegido) => valores.map((v) =>
+      `<label class="opcion-vista"><input type="radio" name="${grupo}" value="${v}"${v === elegido ? " checked" : ""}>` +
+      `<span class="muestra muestra-${v}" aria-hidden="true"></span><span>${texto(t(`${grupo}.${v}`))}</span></label>`).join("");
+    caja.innerHTML =
+      `<button type="button" class="boton-redondo" id="botonVista" aria-expanded="false" aria-controls="menuVista" ` +
+      `title="${texto(t("vista.boton"))}" aria-label="${texto(t("vista.boton"))}">${icono("capas")}</button>` +
+      `<div class="menu-vista" id="menuVista" hidden>` +
+      `<fieldset><legend>${texto(t("vista.mapa"))}</legend><div class="opciones-vista">${opciones("mapa", MAPAS, Apariencia.mapa)}</div></fieldset>` +
+      `<fieldset><legend>${texto(t("vista.colores"))}</legend><div class="opciones-vista">${opciones("paleta", PALETAS, Apariencia.paleta)}</div></fieldset></div>`;
+    // Sin esto, tocar el menú también movería o acercaría el mapa
+    L.DomEvent.disableClickPropagation(caja);
+    L.DomEvent.disableScrollPropagation(caja);
+    const boton = caja.querySelector("button");
+    const menu = caja.querySelector(".menu-vista");
+    const abrir = (si) => {
+      menu.hidden = !si;
+      boton.setAttribute("aria-expanded", String(si));
+    };
+    boton.onclick = () => abrir(menu.hidden);
+    caja.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || menu.hidden) return;
+      e.stopPropagation();
+      abrir(false);
+      boton.focus();
+    });
+    document.addEventListener("pointerdown", (e) => { if (!caja.contains(e.target)) abrir(false); });
+    menu.onchange = (e) => {
+      if (e.target.name === "mapa") Apariencia.elegirMapa(e.target.value);
+      else Apariencia.elegirPaleta(e.target.value);
+      // Con la paleta clara, el mapa también cambia si nunca elegiste uno
+      menu.querySelector(`[name="mapa"][value="${Apariencia.mapa}"]`).checked = true;
+      aplicarApariencia();
+    };
+    return caja;
+  };
+  control.addTo(mapa);
+}
+
+// Lo que Leaflet ya dibujó no se entera del CSS: se vuelve a pintar con los colores nuevos
+function aplicarApariencia() {
+  leerColores();
+  ponerFondo();
+  claveLugares = "";
+  if (!datos?.circulos.length) return;
+  pintar();
+  const abierta = [...capas.values()].find((c) => c.marca.isPopupOpen());
+  if (abierta) mostrarDistancias(abierta.m);
+}
+
+// --- Esconder el panel (escritorio) -----------------------------------------
+// Para ver el mapa entero. Se recuerda en el navegador.
+const CLAVE_PANEL = "visor-life360-panel-oculto";
+function esconderPanel(oculto, enfocar = true) {
+  document.body.classList.toggle("panel-oculto", oculto);
+  $("mostrarPanel").hidden = !oculto;
+  $("plegar").setAttribute("aria-expanded", String(!oculto));
+  $("mostrarPanel").setAttribute("aria-expanded", String(!oculto));
+  try { localStorage.setItem(CLAVE_PANEL, oculto ? "1" : "0"); } catch { /* sin almacenamiento */ }
+  // Las fichas ya no tienen que esquivar el panel (o vuelven a hacerlo)
+  for (const capa of capas.values()) capa.marca.getPopup().options.autoPanPaddingTopLeft = margenFicha();
+  if (enfocar) $(oculto ? "mostrarPanel" : "plegar").focus();
+}
+$("plegar").onclick = () => esconderPanel(true);
+$("mostrarPanel").onclick = () => esconderPanel(false);
+try { if (localStorage.getItem(CLAVE_PANEL) === "1") esconderPanel(true, false); } catch { /* sin almacenamiento */ }
 
 $("recargar").onclick = async () => {
   const boton = $("recargar");
@@ -1276,6 +1459,9 @@ $("recargar").onclick = async () => {
   await fetch("/api/recargar", { method: "POST", headers: PROPIAS, body: "{}" }).catch(() => {});
 };
 
+ponerControlVista(); // va arriba del de acercar y alejar
+// Leaflet trae los textos en inglés
+L.control.zoom({ position: "topright", zoomInTitle: t("mapa.acercar"), zoomOutTitle: t("mapa.alejar") }).addTo(mapa);
 if (vistaGuardada().vista === "chat") mostrarPestana("chat");
 pintarBotonAvisos();
 sondear();
