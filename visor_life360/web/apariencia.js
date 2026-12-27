@@ -5,7 +5,7 @@
 "use strict";
 
 const PALETAS = ["ciruela", "oceano", "selva", "atardecer", "neon", "clara"];
-const MAPAS = ["noche", "colores", "satelite"];
+const MAPAS = ["colores", "noche", "satelite"];
 const CLAVE_PALETA = "visor-life360-paleta";
 const CLAVE_MAPA = "visor-life360-mapa";
 
@@ -20,9 +20,9 @@ const Apariencia = (() => {
     try { localStorage.setItem(clave, valor); } catch { /* sin almacenamiento */ }
   };
   let paleta = leer(CLAVE_PALETA, PALETAS) || "ciruela";
-  let mapa = leer(CLAVE_MAPA, MAPAS); // null = no ha elegido: depende de la paleta
+  let mapa = leer(CLAVE_MAPA, MAPAS); // null = no ha elegido: el de día, como en la app
 
-  const mapaActual = () => mapa || (paleta === "clara" ? "colores" : "noche");
+  const mapaActual = () => mapa || "colores";
   function aplicar() {
     document.documentElement.dataset.paleta = paleta;
     document.documentElement.dataset.mapa = mapaActual();

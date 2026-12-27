@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.3.1 (2026-12-26)
+
+- **Mapas nuevos de día y de noche**, parecidos al de la app: suelo claro, calles blancas, carreteras
+  amarillas y parques verdes. El de noche era el de día con los colores invertidos y salía naranja y
+  rosa; ahora tiene sus propios colores, en azul pizarra.
+- El mapa **de día** es el que sale si no has elegido otro, con cualquier paleta.
+- Los nombres se ven nítidos a cualquier zoom y ya no sale cada parada de bus.
+- Vienen de OpenFreeMap, sin clave. Si no cargan, el visor usa el mapa normal de OpenStreetMap.
+- El navegador comprueba que las librerías del mapa sean exactamente las esperadas (`integrity`).
+
 ## 1.3.0 (2026-12-26)
 
 ### Mapas y colores

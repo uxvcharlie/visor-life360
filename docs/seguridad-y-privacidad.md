@@ -63,9 +63,10 @@ navegador, y nunca lleva el token:
 
 | Servicio | Para qué | Qué recibe | Cuándo |
 |---|---|---|---|
-| `tile.openstreetmap.org` | Mapas *Noche* y *De día* | La zona del mapa que miras | Con esos mapas |
+| `tiles.openfreemap.org` | Mapas *De día* y *Noche* | La zona del mapa que miras | Con esos mapas |
+| `tile.openstreetmap.org` | Mapa de respaldo | La zona del mapa que miras | Solo si el de OpenFreeMap no carga |
 | `server.arcgisonline.com` (Esri) | Mapa *Satélite* | La zona del mapa que miras | Solo si eliges *Satélite* |
-| `cdnjs.cloudflare.com` | Leaflet, la librería del mapa | Nada tuyo | Al abrir la página |
+| `cdn.jsdelivr.net` | Leaflet y MapLibre, las librerías del mapa | Nada tuyo | Al abrir la página |
 | `router.project-osrm.org` | Tiempo en carro | Tu ubicación y la de esa persona | Al abrir su ficha |
 | Servidores de fotos de Life360 | Fotos de perfil | Nada más que la petición | Si alguien tiene foto |
 

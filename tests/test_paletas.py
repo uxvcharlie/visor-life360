@@ -81,5 +81,26 @@ class Paletas(unittest.TestCase):
                 self.assertGreaterEqual(contraste("#ffffff", tono), 4.5)
 
 
+class ProbarMapas(unittest.TestCase):
+    MAPAS = (WEB / "mapas.js").read_text(encoding="utf-8")
+
+    def test_nombres_legibles(self):
+        """Los nombres de calles y lugares se leen sobre el suelo y los parques, de día y de noche."""
+        for cual in ("colores", "noche"):
+            c = dict(re.findall(r'(\w+): "(#\w{6})"', re.search(rf"\n  {cual}: \{{(.*?)\n  \}}", self.MAPAS, re.S)[1]))
+            for texto in ("texto", "textoSuave"):
+                for fondo in ("suelo", "calle", "parque"):
+                    with self.subTest(mapa=cual, texto=texto, fondo=fondo):
+                        self.assertGreaterEqual(contraste(c[texto], c[fondo]), 4)
+
+    def test_librerias_con_integrity(self):
+        """Nada de otro servidor se ejecuta sin comprobar que es el archivo revisado."""
+        for etiqueta in re.findall(r'<(?:script|link rel="stylesheet")[^>]*https://[^>]*>', (WEB / "index.html").read_text(encoding="utf-8")):
+            with self.subTest(etiqueta=etiqueta[:80]):
+                self.assertIn('integrity="sha384-', etiqueta)
+        rutas = re.findall(r'\["([^"]+\.js)", "(sha384-[^"]+)"\]', self.MAPAS)
+        self.assertEqual(len(rutas), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

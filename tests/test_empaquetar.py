@@ -15,7 +15,7 @@ class Contenido(unittest.TestCase):
         self.dentro = [d for _, d in construir.archivos_del_programa()]
 
     def test_lleva_la_pagina_completa(self):
-        for nombre in ("index.html", "app.js", "apariencia.js", "i18n.js", "estilos.css", "fuentes/fraunces.woff2"):
+        for nombre in ("index.html", "app.js", "apariencia.js", "mapas.js", "i18n.js", "estilos.css", "fuentes/fraunces.woff2"):
             self.assertIn(f"visor_life360/web/{nombre}", self.dentro)
 
     def test_no_lleva_sobras(self):

@@ -22,13 +22,16 @@ traducirPagina(); // los textos fijos de index.html, en el idioma elegido (i18n.
 const token = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 const COLOR = {};
 function leerColores() {
+  // Sobre el mapa de día, las líneas van con el tono fuerte y borde blanco; en los otros, al revés
+  const dia = Apariencia.mapa === "colores";
   Object.assign(COLOR, {
-    tinta: token("--tinta"), marcaClara: token("--marca-clara"), dorado: token("--dorado"), viejo: token("--gris-viejo"),
+    borde: dia ? "#ffffff" : token("--tinta"), marcaClara: token(dia ? "--marca" : "--marca-clara"),
+    dorado: dia ? "#b47a08" : token("--dorado"), viejo: token("--gris-viejo"),
   });
 }
 leerColores();
 
-const mapa = L.map("mapa", { zoomControl: false, worldCopyJump: true }).setView([20, 0], 2);
+const mapa = L.map("mapa", { zoomControl: false, worldCopyJump: true, minZoom: 1, maxZoom: 20 }).setView([20, 0], 2);
 
 // Ancho que tapa el panel flotante por la izquierda (0 en ventanas angostas, donde va abajo).
 // Sirve para centrar a las personas en la parte del mapa que sí se ve.
@@ -47,33 +50,7 @@ const margenFicha = () => L.point(tapaPanel() + 16, 24);
 mapa.on("popupopen", (e) =>
   e.popup.getElement()?.querySelector(".leaflet-popup-close-button")?.setAttribute("aria-label", t("ficha.cerrar")));
 
-// Dos mapas, los dos gratis y sin clave:
-// - OpenStreetMap, con detalle hasta el zoom 19 (calles con sentido, tiendas, iglesias, paradas…).
-//   "Noche" es el mismo mapa con un filtro CSS (estilos.css); "De día", tal cual.
-// - Satélite: fotos de Esri y, encima, calles y nombres. En el campo no siempre hay foto de muy
-//   cerca: desde el zoom 18 se estira la última en vez de dejar cuadros vacíos.
-const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
-const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const capaEsri = (servicio, extra) => L.tileLayer(`${ESRI}${servicio}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 20, ...extra });
-const FONDOS = {
-  calles: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxNativeZoom: 19, maxZoom: 20, attribution: OSM }),
-  satelite: L.layerGroup([
-    capaEsri("World_Imagery", {
-      maxNativeZoom: 18, zIndex: 1,
-      attribution: 'Fotos &copy; <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics, GIS User Community',
-    }),
-    capaEsri("Reference/World_Transportation", { maxNativeZoom: 19, zIndex: 2, opacity: 0.8 }),
-    capaEsri("Reference/World_Boundaries_and_Places", { maxNativeZoom: 19, zIndex: 3 }),
-  ]),
-};
-function ponerFondo() {
-  const cual = Apariencia.mapa === "satelite" ? "satelite" : "calles";
-  for (const [nombre, capa] of Object.entries(FONDOS)) {
-    if (nombre === cual) capa.addTo(mapa);
-    else capa.remove();
-  }
-}
-ponerFondo();
+ponerFondo(mapa, Apariencia.mapa); // mapas.js
 
 const capas = new Map(); // id de la persona -> {marca, radio, punto, m}
 const capaLugares = L.layerGroup().addTo(mapa);
@@ -536,7 +513,7 @@ function mostrarDistancias(m) {
     if (o.id === m.id || !tieneUbicacion(o)) continue;
     const tramo = [[m.lat, m.lon], [o.lat, o.lon]];
     // Borde oscuro debajo para que la línea se lea sobre cualquier parte del mapa
-    L.polyline(tramo, { color: COLOR.tinta, weight: 6, opacity: 0.55, interactive: false }).addTo(capaDistancias);
+    L.polyline(tramo, { color: COLOR.borde, weight: 6, opacity: 0.75, interactive: false }).addTo(capaDistancias);
     L.polyline(tramo, {
       color: COLOR.marcaClara, weight: 2.5, opacity: 1, dashArray: "6 7", lineCap: "round", interactive: false,
     }).addTo(capaDistancias);
@@ -638,7 +615,7 @@ function pintarMarcador(m) {
         radius: m.precision || 0, color: col, weight: 1, opacity: 0.45, fillColor: col, fillOpacity: 0.09, interactive: false,
       }).addTo(mapa),
       punto: L.circleMarker([m.lat, m.lon], {
-        radius: 3, weight: 1.5, color: COLOR.tinta, fillColor: col, fillOpacity: 1, interactive: false,
+        radius: 3, weight: 1.5, color: COLOR.borde, fillColor: col, fillOpacity: 1, interactive: false,
       }).addTo(mapa),
       marca: L.marker([m.lat, m.lon], { icon: divIcono, title: m.nombre, riseOnHover: true }).addTo(mapa),
     };
@@ -655,7 +632,7 @@ function pintarMarcador(m) {
   } else {
     capa.marca.setLatLng([m.lat, m.lon]).setIcon(divIcono);
     capa.radio.setLatLng([m.lat, m.lon]).setRadius(m.precision || 0).setStyle({ color: col, fillColor: col });
-    capa.punto.setLatLng([m.lat, m.lon]).setStyle({ color: COLOR.tinta, fillColor: col });
+    capa.punto.setLatLng([m.lat, m.lon]).setStyle({ color: COLOR.borde, fillColor: col });
   }
   capa.m = m;
   // Con iniciales, el lector de pantalla leería "BR" en vez del nombre (el title no cuenta)
@@ -1416,8 +1393,6 @@ function ponerControlVista() {
     menu.onchange = (e) => {
       if (e.target.name === "mapa") Apariencia.elegirMapa(e.target.value);
       else Apariencia.elegirPaleta(e.target.value);
-      // Con la paleta clara, el mapa también cambia si nunca elegiste uno
-      menu.querySelector(`[name="mapa"][value="${Apariencia.mapa}"]`).checked = true;
       aplicarApariencia();
     };
     return caja;
@@ -1428,7 +1403,7 @@ function ponerControlVista() {
 // Lo que Leaflet ya dibujó no se entera del CSS: se vuelve a pintar con los colores nuevos
 function aplicarApariencia() {
   leerColores();
-  ponerFondo();
+  ponerFondo(mapa, Apariencia.mapa);
   claveLugares = "";
   if (!datos?.circulos.length) return;
   pintar();

@@ -114,7 +114,8 @@ visor_life360/
   estado.py              lo último que se supo
   demo.py                Life360 falsa con datos inventados
   cuenta.py              conectar y olvidar la cuenta desde el mapa
-  web/                   la página (HTML, CSS, JS); apariencia.js elige mapa y paleta
+  web/                   la página (HTML, CSS, JS); apariencia.js elige mapa y paleta,
+                         mapas.js dibuja el mapa
 empaquetar/construir.py  arma los paquetes de Windows y Linux
 tests/                   pruebas (usan demo.py)
 ```

@@ -8,7 +8,7 @@
 [![Versión](https://img.shields.io/github/v/release/uxvcharlie/visor-life360?label=versi%C3%B3n&color=8e3b50)](https://github.com/uxvcharlie/visor-life360/releases/latest)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-4f3852)](LICENSE)
 
-<img src="docs/img/demo.jpg" alt="El visor: a la izquierda la lista de personas, a la derecha el mapa de noche y el menú para elegir mapa y colores" width="900">
+<img src="docs/img/demo.jpg" alt="El visor: a la izquierda la lista de personas, a la derecha el mapa de día y el menú para elegir mapa y colores" width="900">
 
 <sub>Capturas del <a href="#pruébalo-sin-cuenta">modo demo</a>: las personas, los lugares y los números son inventados.</sub>
 
@@ -107,7 +107,7 @@ círculo donde están solo ustedes dos; si no existe, hay que crearlo en la app.
 - El token se guarda solo en tu equipo. Lo pegas una vez y la página no lo puede volver a leer. En Linux,
   solo tu usuario puede abrir el archivo.
 - No hay analíticas ni servidores propios. El visor se conecta a **Life360**, y tu navegador a
-  **OpenStreetMap** o **Esri** (el mapa), **cdnjs** (Leaflet) y **OSRM** (tiempo en carro).
+  **OpenFreeMap** o **Esri** (el mapa), **jsDelivr** (las librerías del mapa) y **OSRM** (tiempo en carro).
 - OSRM recibe tu ubicación y la de la persona cuando abres su ficha, sin nombres.
 
 Qué se guarda, qué recibe cada servicio y qué no puede evitar el visor:
@@ -157,8 +157,9 @@ python3 -m unittest discover -s tests -t .
 
 [MIT](LICENSE). Las rutas de la API se basan en el trabajo de
 [ha-life360](https://github.com/pnbruckner/ha-life360). Mapas de
-[OpenStreetMap](https://www.openstreetmap.org/copyright) y [Esri](https://www.esri.com), con
-[Leaflet](https://leafletjs.com/). Íconos de [Lucide](https://lucide.dev). Las licencias están en
+[OpenFreeMap](https://openfreemap.org) (datos de
+[OpenStreetMap](https://www.openstreetmap.org/copyright)) y [Esri](https://www.esri.com), con
+[Leaflet](https://leafletjs.com/) y [MapLibre](https://maplibre.org/). Íconos de [Lucide](https://lucide.dev). Las licencias están en
 [TERCEROS.md](TERCEROS.md).
 
 Life360 es una marca de Life360, Inc. Este proyecto no está afiliado ni respaldado por ellos.

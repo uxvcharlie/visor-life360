@@ -32,10 +32,11 @@ Si agregas algo nuevo, agrega su prueba.
 - Código, comentarios y mensajes en **español claro**, como le hablarías a alguien que empieza.
 - Solo biblioteca estándar de Python: nada de `pip install`.
 - Que funcione en **Windows y Linux** (rutas con `pathlib`, nada de comandos de un solo sistema).
-- La página no usa frameworks: HTML, CSS y JavaScript simples, más Leaflet para el mapa.
+- La página no usa frameworks: HTML, CSS y JavaScript simples, más Leaflet y MapLibre para el mapa.
 - Todo texto que venga de Life360 se escapa antes de meterlo en el HTML (`texto()` en `app.js`).
 
 - Una paleta nueva va en `estilos.css` y en la lista de `apariencia.js`, con su nombre en `i18n.js`.
+- Los colores de los mapas de día y de noche están en `COLORES_MAPA`, en `mapas.js`.
   `tests/test_paletas.py` revisa que los textos tengan contraste de 4.5:1 o más.
 
 ## Armar los paquetes
