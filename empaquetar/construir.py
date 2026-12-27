@@ -38,18 +38,19 @@ PY_SHA256 = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
 PY_PTH = "python312._pth"
 
 # Lo que va en los dos paquetes
+SOBRAS = {".pyc", ".zip", ".tmp", ".log"}
 PROGRAMA = ["visor.py", "visor_life360", "LICENSE", "TERCEROS.md", "README.md", "docs"]
 
 
 def archivos_del_programa():
-    """(ruta en el disco, ruta dentro del paquete), sin cachés de Python."""
+    """(ruta en el disco, ruta dentro del paquete), sin cachés de Python ni sobras."""
     for nombre in PROGRAMA:
         origen = RAIZ / nombre
         if origen.is_file():
             yield origen, nombre
             continue
         for f in sorted(origen.rglob("*")):
-            if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":
+            if f.is_file() and "__pycache__" not in f.parts and f.suffix not in SOBRAS:
                 yield f, f.relative_to(RAIZ).as_posix()
 
 

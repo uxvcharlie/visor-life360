@@ -75,6 +75,23 @@ class PruebasConectar(ConLifeFalsa):
         self.assertEqual((self.estado.circulos, self.estado.error_clave), ([], "sin_token"))
 
 
+    def test_olvidar_con_una_consulta_a_medias(self):
+        """Si olvidas mientras Life360 contesta, esa respuesta no vuelve a guardar nada."""
+        credencial.guardar(TOKEN)
+        original = self.real.miembros
+
+        def miembros_lentos(cid):
+            if rutas.archivo_token().exists():
+                cuenta.olvidar(self.estado)
+            return original(cid) if rutas.archivo_token().exists() else {}
+
+        self.real.miembros = miembros_lentos
+        sondeo.una_vuelta(self.real, self.estado, 0, 0.0)
+        for archivo in (rutas.archivo_token(), rutas.archivo_circulos(), rutas.archivo_ultimo()):
+            self.assertFalse(archivo.exists(), archivo)
+        self.assertEqual((self.estado.circulos, self.estado.yo, self.estado.error_clave), ([], None, "sin_token"))
+
+
 class PruebasClaves(ConLifeFalsa):
     """Cada error lleva una clave: la página lo muestra en su idioma."""
 

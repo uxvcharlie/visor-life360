@@ -41,6 +41,15 @@ def archivo_ultimo():
     return carpeta_config() / "ultimo.json"
 
 
+def borrar(*archivos):
+    """Borra los que existan."""
+    for archivo in archivos:
+        try:
+            archivo.unlink()
+        except FileNotFoundError:
+            pass
+
+
 def crear_carpeta():
     """Crea la carpeta de configuración; en Linux, solo tú puedes entrar."""
     carpeta = carpeta_config()

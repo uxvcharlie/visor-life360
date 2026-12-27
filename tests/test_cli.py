@@ -47,6 +47,29 @@ class PruebasComandos(ConConfig):
         self.assertEqual(codigo, 0)
         self.assertFalse(rutas.archivo_token().exists())
 
+    def test_olvidar_borra_tambien_los_circulos_y_la_foto(self):
+        credencial.guardar(EJEMPLO)
+        for archivo in (rutas.archivo_circulos(), rutas.archivo_ultimo()):
+            archivo.write_text("[]", encoding="utf-8")
+        correr("olvidar")
+        self.assertFalse(rutas.archivo_circulos().exists())
+        self.assertFalse(rutas.archivo_ultimo().exists())
+
+    def test_token_nuevo_no_hereda_datos_de_otra_cuenta(self):
+        rutas.crear_carpeta()
+        for archivo in (rutas.archivo_circulos(), rutas.archivo_ultimo()):
+            archivo.write_text("[]", encoding="utf-8")
+        with mock.patch("getpass.getpass", return_value=EJEMPLO):
+            correr("token")
+        self.assertFalse(rutas.archivo_circulos().exists())
+        self.assertFalse(rutas.archivo_ultimo().exists())
+
+    def test_olvidar_avisa_al_visor_abierto(self):
+        """Si no, el mapa abierto seguiría con las ubicaciones en memoria."""
+        with mock.patch.object(cli, "llamar", return_value={"ok": True}) as llamar:
+            correr("olvidar")
+        llamar.assert_called_with(1, "/api/olvidar", "POST")
+
     def test_circulos(self):
         rutas.crear_carpeta()
         rutas.archivo_circulos().write_text("[]", encoding="utf-8")

@@ -1,15 +1,7 @@
 """Conectar y olvidar la cuenta de Life360 desde la página, sin terminal."""
 
-from . import credencial, rutas
+from . import credencial
 from .api import Cliente, ErrorLife360
-
-
-def _borrar(*archivos):
-    for archivo in archivos:
-        try:
-            archivo.unlink()
-        except FileNotFoundError:
-            pass
 
 
 def conectar(cliente, estado, texto, demo=False):
@@ -34,14 +26,18 @@ def conectar(cliente, estado, texto, demo=False):
     finally:
         prueba.cerrar()
     nuevo = yo.get("id")
-    if nuevo and nuevo != estado.yo and estado.yo is not None:
-        # Es otra cuenta: los círculos y la foto guardada son de la anterior
-        _borrar(rutas.archivo_circulos(), rutas.archivo_ultimo())
-        estado.publicar(circulos=[], actualizado=None, guardado=False)
+    if nuevo and nuevo != estado.yo:
+        estado.nueva_sesion()  # otra cuenta: los círculos y la foto guardada son de la anterior
     credencial.guardar(limpio)
     estado.yo = nuevo
     estado.forzar.set()
     return 200, {"ok": True, "nombre": yo.get("firstName") or ""}
+
+
+def cambio_por_terminal(estado):
+    """`visor.py token` guardó otro token con el visor abierto: puede ser de otra cuenta."""
+    estado.nueva_sesion()
+    estado.forzar.set()
 
 
 def olvidar(estado, demo=False):
@@ -49,7 +45,5 @@ def olvidar(estado, demo=False):
     if demo:
         return 400, {"error": "En el modo demo no hace falta token.", "clave": "token_demo"}
     credencial.borrar()
-    _borrar(rutas.archivo_circulos())
-    estado.publicar(circulos=[], actualizado=None, guardado=False, yo=None,
-                    error="Todavía no conectas tu cuenta de Life360.", error_clave="sin_token", error_datos=None)
+    estado.nueva_sesion(error="Todavía no conectas tu cuenta de Life360.", error_clave="sin_token", error_datos=None)
     return 200, {"ok": True}

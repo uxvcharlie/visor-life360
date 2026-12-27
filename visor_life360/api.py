@@ -184,10 +184,6 @@ class Cliente:
         """Los lugares guardados del círculo (Casa, Escuela...)."""
         return self.pedir(f"/v3/circles/{cid}/places").get("places", [])
 
-    def alertas(self, cid):
-        """Alertas por miembro (por ahora, batería baja)."""
-        return self.pedir(f"/v3/circles/{cid}/member/alerts").get("alerts", [])
-
     # --- Escribir ---------------------------------------------------------
 
     def enviar_mensaje(self, cid, texto):

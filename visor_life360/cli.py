@@ -28,9 +28,9 @@ def url(puerto):
     return f"http://127.0.0.1:{puerto}"
 
 
-def llamar(puerto, ruta, metodo="GET"):
+def llamar(puerto, ruta, metodo="GET", cuerpo=None):
     """Habla con un visor que ya esté abierto. Devuelve None si no hay ninguno."""
-    datos = b"{}" if metodo == "POST" else None
+    datos = json.dumps(cuerpo or {}).encode("utf-8") if metodo == "POST" else None
     cabeceras = {"content-type": "application/json", "x-visor-life360": "1"}
     req = urllib.request.Request(url(puerto) + ruta, data=datos, method=metodo, headers=cabeceras)
     try:
@@ -50,16 +50,15 @@ def cmd_token(args):
         print(f"\n[X] {e}\n    El token anterior no se tocó.")
         return 1
     print(f"[OK] Token guardado ({largo} caracteres) en {rutas.archivo_token()}")
-    if llamar(args.puerto, "/api/recargar", "POST") is not None:
+    # Puede ser de otra cuenta: lo guardado de la anterior ya no sirve
+    rutas.borrar(rutas.archivo_circulos(), rutas.archivo_ultimo())
+    if llamar(args.puerto, "/api/recargar", "POST", {"cuenta": True}) is not None:
         print("     El visor abierto ya lo está usando.")
     return 0
 
 
 def cmd_circulos(args):
-    try:
-        rutas.archivo_circulos().unlink()
-    except FileNotFoundError:
-        pass
+    rutas.borrar(rutas.archivo_circulos())
     print("[OK] La lista de círculos se va a pedir otra vez.")
     llamar(args.puerto, "/api/recargar", "POST")
     return 0
@@ -70,6 +69,7 @@ def cmd_olvidar(args):
         print(f"[OK] Token borrado de {rutas.archivo_token()}")
     else:
         print("No había token guardado.")
+    llamar(args.puerto, "/api/olvidar", "POST")  # si hay un visor abierto, que lo suelte también
     return 0
 
 
@@ -107,8 +107,7 @@ def cmd_abrir(args):
     else:
         cliente, extra = Cliente(), None
         if not rutas.archivo_token().exists():
-            print("Todavía no hay token: el mapa te lo va a avisar.")
-            print("Guíate con docs/sacar-el-token.md y después corre: python visor.py token")
+            print("Todavía no hay token: el mapa te dice paso a paso cómo conectar tu cuenta.")
 
     def al_iniciar(_servidor):
         print(f"Visor abierto en {url(args.puerto)}")

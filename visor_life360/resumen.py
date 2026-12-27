@@ -93,11 +93,25 @@ def mensajes(datos, cuantos=20, yo=None):
     return salida[:cuantos]
 
 
+def color_css(valor):
+    """El color del círculo listo para CSS: Life360 lo manda sin # ("da22d5").
+
+    Solo pasa un hexadecimal de 3, 4, 6 u 8 cifras; cualquier otra cosa da None
+    (va a un estilo de la página, no se mete texto que no sea un color).
+    """
+    if not isinstance(valor, str):
+        return None
+    hexa = valor.strip().removeprefix("#")
+    if len(hexa) in (3, 4, 6, 8) and all(ch in "0123456789abcdefABCDEF" for ch in hexa):
+        return "#" + hexa
+    return None
+
+
 def info_circulo(c):
     """Color, fecha de creación, cuántos son y si el círculo tiene Premium."""
     rasgos = c.get("features") or {}
     return {
-        "color": c.get("color"),
+        "color": color_css(c.get("color")),
         "creado": numero(c.get("createdAt")),
         "miembros": numero(c.get("memberCount")),
         "sin_leer": numero(c.get("unreadMessages")),
@@ -114,7 +128,3 @@ def lugar(p):
         "radio": numero(p.get("radius")),
     }
 
-
-def con_bateria_baja(alertas):
-    """Ids de los miembros a los que Life360 les marca batería baja."""
-    return [a.get("memberId") for a in alertas if a.get("lowBattery")]

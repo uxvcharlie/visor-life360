@@ -75,12 +75,9 @@ def leer():
 def borrar():
     """Borra el token guardado (por ejemplo, antes de prestar la compu).
 
-    También borra la última foto del mapa, que trae las ubicaciones.
+    También borra la última foto del mapa, que trae las ubicaciones, y la lista de círculos.
     """
-    try:
-        rutas.archivo_ultimo().unlink()
-    except FileNotFoundError:
-        pass
+    rutas.borrar(rutas.archivo_ultimo(), rutas.archivo_circulos())
     try:
         rutas.archivo_token().unlink()
         return True

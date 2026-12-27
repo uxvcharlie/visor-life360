@@ -17,6 +17,7 @@ ultimo.json
 .DS_Store
 Thumbs.db
 
-# Empaquetado
+# Empaquetado y copias sueltas
+*.zip
 empaquetar/.cache/
 dist/

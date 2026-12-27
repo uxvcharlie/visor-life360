@@ -21,6 +21,8 @@ TIPOS = {
     ".css": "text/css; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain; charset=utf-8",
 }
 LARGO_MAX_PETICION = 8192  # un token puede tener hasta 4096 caracteres
 CABECERA_PROPIA = "x-visor-life360"
@@ -110,6 +112,9 @@ def crear_manejador(cliente, estado, puerto, apagar, extra=None):
                 return self.responder(400, {"error": "JSON inválido"})
             estado.ultima_vista = time.time()
             if self.path == "/api/recargar":
+                if pedido.get("cuenta") is True:
+                    cuenta.cambio_por_terminal(estado)
+                estado.pedir_circulos = True
                 estado.forzar.set()
                 return self.responder(202, {"ok": True})
             if self.path == "/api/mensaje":

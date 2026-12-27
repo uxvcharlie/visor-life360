@@ -163,9 +163,6 @@ class LifeFalsa:
                     return self.json(200, {"messages": lista, "names": nombres})
                 if resto == "places":
                     return self.json(200, {"places": LUGARES})
-                if resto == "member/alerts":
-                    return self.json(200, {"alerts": [{"memberId": p, "lowBattery": int(gente[p]["location"]["battery"]) <= 20}
-                                                      for p in c["personas"]]})
                 self.json(404, {"errorMessage": "Not Found"})
 
             def do_POST(self):

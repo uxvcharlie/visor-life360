@@ -27,7 +27,12 @@ class Estado:
         self.proxima = 0.0           # cuándo toca la siguiente consulta
         self.ultima_vista = time.time()
         self.forzar = threading.Event()  # "Actualizar" en la página
+        self.pedir_circulos = False  # y que de paso vuelva a pedir la lista de círculos
         self.yo = None               # tu id de Life360
+        # Sube al olvidar o cambiar de cuenta. Lo que se pidió con la sesión anterior y llega
+        # tarde se descarta: si no, reaparecerían las ubicaciones que se acaban de borrar.
+        self.sesion = 0
+        self.disco = threading.Lock()  # guardar la foto y borrarla no pueden pasar a la vez
         self.guardado = False        # True = lo que se ve es la foto de disco, aún sin refrescar
 
     def foto(self, extra=None):
@@ -47,13 +52,26 @@ class Estado:
         datos.update(extra or {})
         return datos
 
-    def publicar(self, **campos):
-        """Cambia campos y despierta a las páginas que esperan un cambio."""
+    def publicar(self, de_sesion=None, **campos):
+        """Cambia campos y despierta a las páginas que esperan un cambio.
+
+        Con `de_sesion`, no hace nada si esa sesión ya terminó.
+        """
         with self.cambio:
+            if de_sesion is not None and de_sesion != self.sesion:
+                return
             for clave, valor in campos.items():
                 setattr(self, clave, valor)
             self.rev += 1
             self.cambio.notify_all()
+
+    def nueva_sesion(self, **campos):
+        """Se olvidó o cambió la cuenta: suelta lo de la anterior y borra lo guardado en disco."""
+        with self.disco:
+            with self.cambio:
+                self.sesion += 1
+            rutas.borrar(rutas.archivo_circulos(), rutas.archivo_ultimo())
+        self.publicar(**{"circulos": [], "actualizado": None, "guardado": False, "yo": None, **campos})
 
     def esperar_cambio(self, rev, tope=ESPERA_MAX):
         """Bloquea hasta que haya algo más nuevo que `rev` (o pase `tope`)."""
@@ -67,8 +85,13 @@ class Estado:
 
     # --- Foto en disco: al abrir, se ve lo último al instante -------------
 
-    def guardar(self):
+    def guardar(self, de_sesion=None):
         """Escribe la última foto buena (solo tú puedes leerla, como el token)."""
+        with self.disco:
+            if de_sesion is None or de_sesion == self.sesion:
+                self._escribir_foto()
+
+    def _escribir_foto(self):
         with self.lock:
             foto = {"circulos": self.circulos, "actualizado": self.actualizado, "yo": self.yo}
         rutas.crear_carpeta()
