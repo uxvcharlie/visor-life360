@@ -126,6 +126,18 @@ class PruebasSondeo(ConLifeFalsa):
         self.cliente.miembros = miembros
         familia, amigos = sondeo.consultar(self.cliente, self.estado, con_extras=False)
         self.assertEqual((len(familia["miembros"]), amigos["miembros"]), (4, []))
+        self.assertEqual((familia["de_antes"], amigos["de_antes"]), (False, True))
+
+    def test_respeta_el_retry_after_de_la_lista(self):
+        self._guardar_viejos(hace=sondeo.CIRCULOS_CADA + 60)
+
+        def limitada():
+            raise ErrorLife360(429, "Too Many Requests", retry_after=3600)
+
+        self.cliente.circulos = limitada
+        sondeo.cargar_circulos(self.cliente)
+        toca = rutas.archivo_circulos().stat().st_mtime + sondeo.CIRCULOS_CADA
+        self.assertAlmostEqual(toca, time.time() + 3600, delta=5)
 
     def test_lista_limitada_usa_la_guardada(self):
         """Si Life360 limita /v4/circles (429), sigue con la guardada, sin error."""

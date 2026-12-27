@@ -14,8 +14,7 @@ tomaron para cuidarla.
   que tenías copiada), no se guarda y el anterior sigue igual.
 - El campo del mapa oculta lo que pegas. Con `visor.py token`, la terminal tampoco lo muestra ni lo
   imprime; por esa vía solo se revisa la forma, y Life360 lo prueba en la siguiente consulta.
-- **Nunca llega al navegador.** La página no lo conoce.
-- Se pega en el mapa y viaja solo a `127.0.0.1` (tu propia compu). El servidor lo prueba con Life360
+- La página solo lo ve cuando lo pegas. Viaja solo a `127.0.0.1` (tu propia compu). El servidor lo prueba con Life360
   antes de guardarlo y **nunca lo devuelve**: la página no lo puede volver a leer.
 - `POST /api/token` y `POST /api/olvidar` tienen las mismas protecciones que mandar mensajes
   (ver abajo): otra página web no puede cambiar ni borrar tu token.

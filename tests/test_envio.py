@@ -52,6 +52,13 @@ class PruebasEnvio(ConLifeFalsa):
         self.assertEqual((codigo, respuesta), (200, {"ok": True}))
         self.assertEqual(self.falsa.enviados[-1]["text"], "solo para ti")
 
+    def test_no_si_no_se_sabe_quien_esta(self):
+        """Con la lista de miembros de antes, "solo ustedes dos" podría ser mentira."""
+        self.estado.circulo("c-amigos")["de_antes"] = True
+        codigo, res = envio.enviar(self.cliente, self.estado, "c-amigos", "hola")
+        self.assertEqual((codigo, res["clave"]), (409, "miembros_de_antes"))
+        self.assertEqual(self.falsa.enviados, [])
+
     def test_pide_actualizar(self):
         """Después de mandar, se trae el chat otra vez."""
         self.enviar("c-familia", "hola")

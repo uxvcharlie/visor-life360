@@ -819,7 +819,10 @@ function pintarPara(circulo) {
 }
 
 function pintarNotas(circulo) {
-  if (!circulo || !datos) return;
+  if (!circulo || !datos) {
+    $("confirmacion").innerHTML = ""; // sin círculo no hay a quién mandarle lo que se confirmaba
+    return;
+  }
   pintarPara(circulo);
   const apagado = datos.envio === false ? " apagado" : "";
   $("botonesNotas").innerHTML = `<div class="chips${apagado}">` +

@@ -19,7 +19,9 @@
 
 ### Otros arreglos
 - Mandar un mensaje ya no vuelve a pedir la lista de círculos, la consulta que Life360 más limita.
-- Si un círculo falla (por ejemplo, porque te sacaron), los demás se siguen viendo.
+- Si un círculo falla (por ejemplo, porque te sacaron), los demás se siguen viendo. En ese no se puede
+  escribir hasta saber quién está.
+- Con Python 3.9, el visor no reintentaba si la conexión se quedaba callada.
 - Los paquetes ya no pueden llevarse archivos `.zip`, `.tmp` o `.log` que hayan quedado en la carpeta.
 
 ### Arreglos con datos reales (2026-12-18)

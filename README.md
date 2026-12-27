@@ -104,7 +104,8 @@ círculo donde están solo ustedes dos; si no existe, hay que crearlo en la app.
 ## Privacidad
 
 - El visor corre en tu computadora y solo escucha en `127.0.0.1`: nadie más en tu red puede abrirlo.
-- El token se guarda solo en tu equipo y nunca llega a la página. En Linux, solo tu usuario puede leerlo.
+- El token se guarda solo en tu equipo. Lo pegas una vez y la página no lo puede volver a leer. En Linux,
+  solo tu usuario puede abrir el archivo.
 - No hay analíticas ni servidores propios. El visor se conecta a **Life360**, y tu navegador a
   **OpenStreetMap** o **Esri** (el mapa), **cdnjs** (Leaflet) y **OSRM** (tiempo en carro).
 - OSRM recibe tu ubicación y la de la persona cuando abres su ficha, sin nombres.

@@ -7,6 +7,7 @@ de probar con cuidado. Life360 la puede cambiar en cualquier momento.
 import gzip
 import http.client
 import json
+import socket
 import threading
 import urllib.parse
 
@@ -60,8 +61,9 @@ def leer_motivo(cuerpo):
 
 # La conexión guardada se cortó sin respuesta (Life360 cierra las que quedan quietas),
 # o no contesta porque murió por el camino (se cayó el WiFi, cambió la red)
+# socket.timeout es TimeoutError desde Python 3.10; en 3.9 es otra excepción
 CORTADA = (http.client.RemoteDisconnected, http.client.CannotSendRequest,
-           ConnectionResetError, BrokenPipeError, ConnectionAbortedError, TimeoutError)
+           ConnectionResetError, BrokenPipeError, ConnectionAbortedError, TimeoutError, socket.timeout)
 
 
 class Cliente:

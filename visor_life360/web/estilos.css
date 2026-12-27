@@ -516,7 +516,7 @@ aside {
 .control-vista > .boton-redondo { background: var(--hoja); box-shadow: var(--sombra-flotante); }
 .control-vista > .boton-redondo[aria-expanded="true"] { background: var(--marca); color: #fff; }
 .menu-vista {
-  position: absolute; top: 0; right: 56px; width: 292px; padding: 14px;
+  position: absolute; top: 0; right: 56px; width: min(292px, calc(100vw - 84px)); padding: 14px;
   display: grid; gap: 14px;
   border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--texto); box-shadow: var(--sombra-panel);
   animation: aparecer-abajo 160ms var(--ease-out);

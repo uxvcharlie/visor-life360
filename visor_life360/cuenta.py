@@ -26,9 +26,11 @@ def conectar(cliente, estado, texto, demo=False):
     finally:
         prueba.cerrar()
     nuevo = yo.get("id")
+    # Primero el token y después la sesión: al revés, una consulta que empiece justo en medio
+    # usaría el token anterior y sus ubicaciones pasarían por las de la cuenta nueva
+    credencial.guardar(limpio)
     if nuevo and nuevo != estado.yo:
         estado.nueva_sesion()  # otra cuenta: los círculos y la foto guardada son de la anterior
-    credencial.guardar(limpio)
     estado.yo = nuevo
     estado.forzar.set()
     return 200, {"ok": True, "nombre": yo.get("firstName") or ""}

@@ -22,6 +22,10 @@ def validar(estado, cid, texto, para):
     if not isinstance(texto, str) or not texto.strip() or len(texto) > LARGO_MAX:
         return 400, {"error": f"El mensaje debe tener entre 1 y {LARGO_MAX} caracteres",
                      "clave": "texto_largo", "datos": {"max": LARGO_MAX}}
+    if circulo.get("de_antes"):
+        # Pudo entrar alguien más: la página diría "solo ustedes dos" sin que sea verdad
+        return 409, {"error": "Ahora no se sabe quién está en este círculo. Intenta en un momento.",
+                     "clave": "miembros_de_antes"}
     otros = {m["id"] for m in circulo["miembros"]} - {estado.yo}
     if not isinstance(para, list) or not set(para) <= otros:
         return 400, {"error": "Destinatario inválido", "clave": "destinatario_invalido"}

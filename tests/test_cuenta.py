@@ -75,6 +75,29 @@ class PruebasConectar(ConLifeFalsa):
         self.assertEqual((self.estado.circulos, self.estado.error_clave), ([], "sin_token"))
 
 
+    def test_el_token_nuevo_se_guarda_antes_de_empezar_la_sesion(self):
+        """Al revés, una consulta en medio usaría el token viejo como si fuera de la cuenta nueva."""
+        credencial.guardar("v" * 40)
+        self.estado.yo = "u-otra-cuenta"
+        vistos = []
+        original = self.estado.nueva_sesion
+        self.estado.nueva_sesion = lambda **c: (vistos.append(credencial.leer()), original(**c))
+        cuenta.conectar(self.real, self.estado, TOKEN)
+        self.assertEqual(vistos, [TOKEN])
+
+    def test_cambiar_a_media_vuelta_pide_otra(self):
+        """La vuelta que se descarta pudo gastar el "actualiza ya" de la cuenta nueva."""
+        original = self.cliente.miembros
+
+        def miembros(cid):
+            self.estado.sesion += 1
+            return original(cid)
+
+        self.cliente.miembros = miembros
+        sondeo.una_vuelta(self.cliente, self.estado, 0, 0.0)
+        self.assertTrue(self.estado.forzar.is_set())
+        self.assertEqual(self.estado.circulos, [])
+
     def test_olvidar_con_una_consulta_a_medias(self):
         """Si olvidas mientras Life360 contesta, esa respuesta no vuelve a guardar nada."""
         credencial.guardar(TOKEN)

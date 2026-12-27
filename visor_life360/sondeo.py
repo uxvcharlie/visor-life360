@@ -6,6 +6,7 @@ Cada vuelta va en dos fases, con las peticiones en paralelo:
 """
 
 import json
+import os
 import time
 from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
@@ -46,7 +47,9 @@ def cargar_circulos(cliente, refrescar=False):
             raise
         print(f"[circulos] sigo con la lista guardada: {e}", flush=True)
         if e.status != -1:  # sin conexión no hay límite que cuidar: se pide apenas vuelva
-            archivo.touch()
+            # Si Life360 pide esperar más que CIRCULOS_CADA, la fecha queda en el futuro
+            fecha = time.time() + max(0, (e.retry_after or 0) - CIRCULOS_CADA)
+            os.utime(archivo, (fecha, fecha))
         return guardados
     circulos = [{"id": c["id"], "nombre": c.get("name") or "Círculo"} for c in nuevos]
     rutas.crear_carpeta()
@@ -64,20 +67,20 @@ def pasos_extras(cliente, cid, yo=None):
 
 
 def juntar_miembros(circulos, futuros, anteriores):
-    """Los miembros de cada círculo. Si uno solo falla (por ejemplo, un 404 porque te sacaron),
+    """(miembros, ¿son de antes?) de cada círculo. Si uno solo falla (por ejemplo, un 404 porque te sacaron),
     se queda con lo último que se supo de él y los demás siguen. Los errores que son de todos
     (token, conexión, límites) o que falle hasta el último sí se pasan hacia arriba."""
     salida, fallo, buenos = [], None, 0
     for c, futuro in zip(circulos, futuros):
         try:
-            salida.append([resumen.miembro(m) for m in futuro.result()])
+            salida.append(([resumen.miembro(m) for m in futuro.result()], False))
             buenos += 1
         except ErrorLife360 as e:
             if e.status in (-1, 0, 401, 403, 429):
                 raise
             print(f"[miembros] un círculo falló: {e}", flush=True)
             fallo = e
-            salida.append(anteriores.get(c["id"], {}).get("miembros", []))
+            salida.append((anteriores.get(c["id"], {}).get("miembros", []), True))
     if fallo and not buenos:
         raise fallo
     return salida
@@ -117,12 +120,13 @@ def consultar(cliente, estado, con_extras, pool=None, al_tener_ubicaciones=None,
             estado.publicar(de_sesion=sesion, yo=pedir_yo.result().get("id"))
         anteriores = {c["id"]: c for c in estado.circulos}
         salida = []
-        for c, gente in zip(circulos, juntar_miembros(circulos, miembros, anteriores)):
+        for c, (gente, de_antes) in zip(circulos, juntar_miembros(circulos, miembros, anteriores)):
             previo = anteriores.get(c["id"], {})
             salida.append({
                 "id": c["id"],
                 "nombre": c["nombre"],
                 "miembros": gente,
+                "de_antes": de_antes,  # no se sabe quién está ahora: envio.py no deja escribir
                 "mensajes": previo.get("mensajes", []),
                 "info": previo.get("info", {}),
                 "lugares": previo.get("lugares", []),
@@ -176,6 +180,7 @@ def una_vuelta(cliente, estado, intento, ultimos_extras, pool=None):
     finally:
         if estado.sesion != sesion:  # la cuenta cambió a media vuelta: la lista es de la anterior
             rutas.borrar(rutas.archivo_circulos())
+            estado.forzar.set()  # y esta vuelta pudo gastar el aviso de la cuenta nueva
     publicar(circulos)
     if con_extras:
         try:
